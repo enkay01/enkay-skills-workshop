@@ -1,22 +1,34 @@
 #!/usr/bin/env python3
 """Council swarm board helper.
 
-Creates a swarm directory, renders the board from the member entries, and
-reports the consensus verdict for the latest round.
+Creates a swarm directory, renders the board from the member entries, reports
+the consensus verdict for the latest round, and removes swarms when they are
+done or abandoned.
 
-    swarm.py init <slug> [--request TEXT]
+    swarm.py init <slug> --request TEXT --member NAME [--member NAME ...]
     swarm.py render <slug>
     swarm.py status <slug> [--round N]
+    swarm.py clean <slug> [--dry-run]
+    swarm.py sweep [--older-than 7d] [--dry-run]
 
-The swarm directory lives at <project>/.swarm/<slug>/.
+Swarms live outside the project so they never dirty a repository:
+
+    ~/.local/share/opencode/swarm/<project>-<hash>/<slug>/
+
+Set COUNCIL_SWARM_HOME to put them somewhere else.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import math
+import os
 import re
+import shutil
 import sys
+import time
+from datetime import timedelta
 from pathlib import Path
 
 BOARD_NAME = "board.md"
@@ -24,7 +36,7 @@ ENTRIES_DIR = "entries"
 PROPOSAL_NAME = "proposal.md"
 CONCLUSION_NAME = "conclusion.md"
 ROSTER_NAME = "roster.md"
-SWARM_ROOT = ".swarm"
+SWARM_HOME_ENV = "COUNCIL_SWARM_HOME"
 
 SCORE_RE = re.compile(r"^score:[ \t]*([1-5])\b", re.IGNORECASE | re.MULTILINE)
 SECTION_RE = re.compile(
@@ -32,20 +44,53 @@ SECTION_RE = re.compile(
 )
 ENTRY_RE = re.compile(r"^r(?P<round>\d+)-(?P<member>.+)\.md$")
 MEMBER_RE = re.compile(r"^member:[ \t]*(.+)$", re.IGNORECASE | re.MULTILINE)
+AGE_RE = re.compile(r"^(?P<value>\d+(?:\.\d+)?)[ \t]*(?P<unit>[dhm]?)$", re.IGNORECASE)
+
+
+def swarm_home() -> Path:
+    """Where every swarm lives, outside any project directory."""
+    override = os.environ.get(SWARM_HOME_ENV)
+    if override:
+        return Path(override).expanduser()
+    return Path.home() / ".local" / "share" / "opencode" / "swarm"
+
+
+def project_root(base: Path | None = None) -> Path:
+    """The directory a swarm belongs to: the git root, or the current directory."""
+    here = (base or Path.cwd()).resolve()
+    for candidate in [here, *here.parents]:
+        if (candidate / ".git").exists():
+            return candidate
+    return here
+
+
+def project_key(root: Path) -> str:
+    """A readable, collision-free folder name for one project directory."""
+    digest = hashlib.sha256(str(root).encode("utf-8")).hexdigest()[:8]
+    name = re.sub(r"[^a-z0-9]+", "-", root.name.lower()).strip("-") or "project"
+    return f"{name}-{digest}"
 
 
 def swarm_dir(slug: str, base: Path | None = None) -> Path:
-    return (base or Path.cwd()) / SWARM_ROOT / slug
+    return swarm_home() / project_key(project_root(base)) / slug
+
+
+def candidate_roots(base: Path | None = None) -> list[Path]:
+    here = (base or Path.cwd()).resolve()
+    roots: list[Path] = []
+    for candidate in [project_root(here), here, *here.parents]:
+        if candidate not in roots:
+            roots.append(candidate)
+    return roots
 
 
 def find_swarm(slug: str, base: Path | None = None) -> Path:
-    """Locate the swarm directory, walking up from the current directory."""
-    here = (base or Path.cwd()).resolve()
-    for candidate in [here, *here.parents]:
-        target = candidate / SWARM_ROOT / slug
+    """Locate a swarm, trying the project root first so subdirectories work."""
+    for root in candidate_roots(base):
+        target = swarm_home() / project_key(root) / slug
         if target.is_dir():
             return target
-    raise SystemExit(f"swarm not found: {slug}")
+    raise SystemExit(f"swarm not found: {slug} (looked under {swarm_home()})")
 
 
 def parse_entry(path: Path) -> dict:
@@ -315,6 +360,50 @@ def render(slug: str, directory: Path) -> str:
     return text
 
 
+def parse_age(text: str) -> timedelta:
+    """Turn an age like 7d, 12h, or 30m into a duration. A bare number is days."""
+    found = AGE_RE.match(text.strip())
+    if not found:
+        raise SystemExit(f"bad age: {text} (use a number, or a number with d, h, or m)")
+    value = float(found.group("value"))
+    unit = (found.group("unit") or "d").lower()
+    return timedelta(seconds=value * {"d": 86400, "h": 3600, "m": 60}[unit])
+
+
+def last_activity(directory: Path) -> float:
+    """The newest modification time anywhere inside a swarm."""
+    newest = directory.stat().st_mtime
+    for path in directory.rglob("*"):
+        try:
+            newest = max(newest, path.stat().st_mtime)
+        except OSError:
+            continue
+    return newest
+
+
+def iter_swarms(home: Path):
+    """Yield every swarm directory under the swarm home."""
+    if not home.is_dir():
+        return
+    for project in sorted(home.iterdir()):
+        if not project.is_dir():
+            continue
+        for swarm in sorted(project.iterdir()):
+            if swarm.is_dir():
+                yield project, swarm
+
+
+def remove_swarm(directory: Path, dry_run: bool) -> None:
+    if dry_run:
+        print(f"would remove {directory}")
+        return
+    shutil.rmtree(directory)
+    print(f"removed {directory}")
+    project = directory.parent
+    if project.is_dir() and not any(project.iterdir()):
+        project.rmdir()
+
+
 def cmd_init(args: argparse.Namespace) -> int:
     directory = swarm_dir(args.slug)
     if directory.exists() and not args.force:
@@ -366,6 +455,42 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_clean(args: argparse.Namespace) -> int:
+    """Print the conclusion, then delete the swarm."""
+    directory = find_swarm(args.slug)
+    conclusion = read_conclusion(directory)
+    if conclusion:
+        print(f"conclusion for {args.slug}:")
+        for field in ("recommendation", "reason", "dissent"):
+            if conclusion.get(field):
+                print(f"  {field.capitalize()}: {conclusion[field]}")
+    else:
+        print(f"conclusion for {args.slug}: none recorded")
+    remove_swarm(directory, args.dry_run)
+    return 0
+
+
+def cmd_sweep(args: argparse.Namespace) -> int:
+    """Delete swarms nobody has touched for a while."""
+    home = swarm_home()
+    cutoff = time.time() - parse_age(args.older_than).total_seconds()
+    removed = 0
+    for project, swarm in iter_swarms(home):
+        try:
+            if last_activity(swarm) > cutoff:
+                continue
+        except OSError:
+            continue
+        remove_swarm(swarm, args.dry_run)
+        removed += 1
+    if not args.dry_run:
+        for project in sorted(home.iterdir()) if home.is_dir() else []:
+            if project.is_dir() and not any(project.iterdir()):
+                project.rmdir()
+    print(f"swept {removed} swarm(s) older than {args.older_than}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -385,6 +510,16 @@ def main() -> int:
     status.add_argument("slug")
     status.add_argument("--round", type=int, default=None)
     status.set_defaults(func=cmd_status)
+
+    clean = sub.add_parser("clean", help="print the conclusion, then delete one swarm")
+    clean.add_argument("slug")
+    clean.add_argument("--dry-run", action="store_true")
+    clean.set_defaults(func=cmd_clean)
+
+    sweep = sub.add_parser("sweep", help="delete swarms nobody has touched for a while")
+    sweep.add_argument("--older-than", default="7d", help="age such as 7d, 12h, or 30m")
+    sweep.add_argument("--dry-run", action="store_true")
+    sweep.set_defaults(func=cmd_sweep)
 
     args = parser.parse_args()
     return args.func(args)

@@ -25,10 +25,10 @@ The default council is GLM-5.3, MiniMax M4, and DeepSeek V4.1. Add or drop membe
 
 ## The swarm board
 
-The board is one compact file plus a folder of raw entries, both inside the project working directory:
+The board is one compact file plus a folder of raw entries. Both live outside the project, so a council never dirties a repository:
 
 ```
-.swarm/<slug>/
+~/.local/share/opencode/swarm/<project>-<hash>/<slug>/
   board.md
   proposal.md
   conclusion.md
@@ -39,15 +39,17 @@ The board is one compact file plus a folder of raw entries, both inside the proj
     r1-deepseek-v4.1.md
 ```
 
+`<project>-<hash>` comes from the project's git root, or the current directory when there is no git root. Set `COUNCIL_SWARM_HOME` to keep swarms somewhere else.
+
 `slug` is a short kebab-case label for the question, for example `auth-rewrite`.
+
+`init` prints the full path. Use that path everywhere, including in the member briefs, because it is absolute and outside the project. Members run in the same session and can write there. If the user has an `external_directory` permission rule set to `ask`, add an `allow` rule for the swarm home, otherwise every member write prompts.
 
 `board.md` is the file the user reads. It carries the request, the proposal, one entry per member with their score, and the conclusion with the reason. Start it from the template at `templates/swarm-board.md` relative to this skill's directory.
 
 Each member writes its own entry file under `entries/`, named `r<round>-<member>.md`. One file per member avoids two members writing the same board at once and losing each other's text. The orchestrator assembles `board.md` from those entries after each round, so the board always reflects the whole council. The board keeps the latest round in full and gives earlier rounds as one line of scores, so it stays readable however many rounds run. Every round's full entries stay on disk under `entries/`.
 
 The orchestrator writes `proposal.md` and `conclusion.md` by hand. The script reads them when it rebuilds the board.
-
-Add `.swarm/` to the project's `.gitignore` if it is not there already.
 
 ## The helper script
 
@@ -57,13 +59,17 @@ Add `.swarm/` to the project's `.gitignore` if it is not there already.
 python3 scripts/swarm.py init <slug> --request "<the request>" --member <name> --member <name>
 python3 scripts/swarm.py render <slug>
 python3 scripts/swarm.py status <slug>
+python3 scripts/swarm.py clean <slug>
+python3 scripts/swarm.py sweep --older-than 7d
 ```
 
-`init` writes `.swarm/<slug>/` with the board, the request, the roster, and an empty entries folder. Pass `--member` once per council member. The roster fixes the size of the council, so the two thirds threshold does not shift as members answer.
+`init` creates the swarm directory with the board, the request, the roster, and an empty entries folder, then prints its path. Pass `--member` once per council member. The roster fixes the size of the council, so the two thirds threshold does not shift as members answer.
 
 `render` rebuilds `board.md` from every entry and prints it. `status` prints the state for the latest round: `converged`, `blocked`, `undecided`, or `incomplete` when a member has not answered yet. It also prints a deadlock line when the last two rounds scored identically and a member is still blocking.
 
-The script needs the project root as its working directory. It finds the swarm directory by walking up from there, so it works from a subdirectory too.
+`clean` prints the conclusion, then deletes the swarm. `sweep` deletes every swarm nobody has touched for a while, which catches runs that were abandoned. Both take `--dry-run`.
+
+Run the script from inside the project. It works out which project it is in from the git root, so a subdirectory works too.
 
 ## Roles
 
@@ -78,7 +84,7 @@ Two ways to run this, depending on how long it takes:
 
 ## Running a round
 
-1. Run `init` with a slug, the request, and one `--member` flag per council member. Write the first proposal to `proposal.md`. For round one this is the position the council is being asked to agree with.
+1. Run `init` with a slug, the request, and one `--member` flag per council member. It prints the swarm path. Write the first proposal to `proposal.md` inside that path. For round one this is the position the council is being asked to agree with.
 2. Spawn every member in parallel with the `subagent` tool, one call per member, each with its own `model` id from the roster. Give each one the brief from `templates/member-brief.md` with the placeholders filled in. The brief carries the request, the paths, and the score table.
 3. Wait for every member. Do not start a second round while a member is still working.
 4. Read each entry file. If a member returned its text but never wrote the file, write the file yourself from the returned text. If a member produced neither, record it as missing and exclude it from the tally.
@@ -116,6 +122,14 @@ When two thirds of the council scores 4 or 5 but one member is still at 1 or 2, 
 
 If nobody blocks but fewer than two thirds score 4 or 5, hold one more round and ask the soft members to say whether their concerns were met. If the scores still do not move, conclude anyway and record the unmet concerns in the conclusion.
 
+## The round cap
+
+Cap a run at three rounds by default. The cap covers every path: a deadlocked council, and a council where nobody blocks but fewer than two thirds score 4 or 5.
+
+The orchestrator may raise the cap when it says why, and the reason goes in `conclusion.md` next to the recommendation, so it survives `clean`. A usable reason names what the next round can test, for example a blocking member named the condition that would move their score. Wanting to keep trying is not a reason.
+
+A round voided by a missing member does not count against the cap. An incomplete round cannot settle anything, so it should not push a council into a split.
+
 ## Deadlocks
 
 A deadlock is when the council stops converging: scores unchanged across two rounds while a member remains blocking, or two members holding opposite positions with no movement in their scores. The `status` command flags the first case.
@@ -125,7 +139,7 @@ Do not leave it running. Pick one of these:
 - Get it moving again. Narrow the question to the point the members actually disagree on and run a round on that. Ask the blocking member to state the one concrete change that would move their score up, then put that change to the council. A member that stays at 2 but names the condition that would move it to 3 or 4 has given the orchestrator the next proposal. Read that condition out of the entry and build the revised proposal around it.
 - End the swarm. When a disagreement looks fundamental rather than resolvable, conclude on the position most members hold and record the dissent in full, with each dissenting member's score and reasoning. Ending on a split is not consensus. Say so in the reply and in the conclusion.
 
-Cap the run at three rounds by default. If the council is still deadlocked after three, end it and record the split.
+If the council is still deadlocked when it reaches the cap, end it and record the split.
 
 ## Finishing
 
@@ -134,3 +148,19 @@ Write the conclusion to `conclusion.md` with three fields: `Recommendation:`, `R
 Name the dissent in the same file, and give any member who was outvoted at 3 the credit for their caveats.
 
 Then tell the user what the council decided, which members were on it, what each scored, and where the board lives. Mention any member that could not be reached. Keep it short. The board holds the detail.
+
+## Cleaning up
+
+Swarms sit outside the project, so a council never leaves files in a repository. They still take up space, so remove them when the run is done.
+
+After the reply, run `clean <slug>`. It prints the conclusion first, so the recommendation, the reason, and the dissent stay in the transcript after the files are gone. Skip `clean` when the user asks to keep the board, and tell them where it is.
+
+Do not clean a swarm mid-run. Members read the board between rounds, so it has to survive until the conclusion is written.
+
+Runs that were abandoned leave a swarm behind. `sweep --older-than 7d` removes them, and the plugin at `plugin/index.ts` runs that sweep when a session goes idle. Install it once by adding the plugin directory to `plugins` in `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+{
+  "plugins": ["file:///absolute/path/to/skills/council/plugin"]
+}
+```

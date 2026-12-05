@@ -9,4 +9,5 @@ My personal repository of skills I use for my side projects. Focused on making r
   - `council/`: A council of language-model subagents that confer about a request on a shared swarm board and settle on a recommendation.
     - `templates/swarm-board.md`: the board the user reads.
     - `templates/member-brief.md`: the brief given to each council member.
-    - `scripts/swarm.py`: creates the swarm directory, rebuilds the board from the entries, and applies the consensus rule.
+    - `scripts/swarm.py`: creates the swarm directory outside the project, rebuilds the board from the entries, applies the consensus rule, and removes swarms that are done or abandoned.
+    - `plugin/index.ts`: an opencode plugin that sweeps abandoned swarms after a session finishes a turn.

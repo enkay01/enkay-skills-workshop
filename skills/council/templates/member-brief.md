@@ -12,11 +12,11 @@ The question:
 
 Where the swarm board lives:
 
-<project path>/.swarm/<slug>/
+<swarm path>/
 
 Where your entry goes:
 
-<project path>/.swarm/<slug>/entries/r<round>-<member name>.md
+<swarm path>/entries/r<round>-<member name>.md
 
 What the council is deciding:
 
@@ -26,7 +26,7 @@ Score the proposal, not the question. The proposal is what the council is being 
 
 <for rounds after the first, add:>
 
-Read the board at <project path>/.swarm/<slug>/board.md first. It holds every member's entry from the earlier rounds.
+Read the board at <swarm path>/board.md first. It holds every member's entry from the earlier rounds.
 
 The concerns raised against your own position are:
 
