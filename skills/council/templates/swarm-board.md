@@ -9,25 +9,37 @@ Proposal:
 
 <the direction under discussion, revised each round based on raised concerns>
 
+Council: <the members, comma separated>
+
 ## Scores
 
 | Member | Score | Blocking | Concerns |
 | --- | --- | --- | --- |
-| <member> | <1-5> | <yes/no> | <short summary or none> |
+| <member> | <1-5> | <yes/no> | <first concern, plus a count of the rest> |
 
 Tally: <blocking> blocking, <in favour> in favour, <outvoteable> outvoteable. Two thirds in favour needs <n> of <total>.
 
 ## Entries
 
+Round <earlier round>: <member> <score>, <member> <score>
+
 ### <member>, round <n>
 
-Position: <one or two sentences on what should happen and why>
+Position:
 
-Reasoning: <the reasoning behind the position>
+<one or two sentences on what should happen and why>
 
-Concerns: <specific concerns, or none>
+Reasoning:
 
-Alternative: <only when you would go a different way>
+<the reasoning behind the position>
+
+Concerns:
+
+<the specific concerns you have, or none>
+
+Alternative:
+
+<only when you would go a different way>
 
 Score: <1-5>
 

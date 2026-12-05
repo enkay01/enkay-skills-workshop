@@ -23,6 +23,7 @@ BOARD_NAME = "board.md"
 ENTRIES_DIR = "entries"
 PROPOSAL_NAME = "proposal.md"
 CONCLUSION_NAME = "conclusion.md"
+ROSTER_NAME = "roster.md"
 SWARM_ROOT = ".swarm"
 
 SCORE_RE = re.compile(r"^score:[ \t]*([1-5])\b", re.IGNORECASE | re.MULTILINE)
@@ -66,16 +67,16 @@ def parse_entry(path: Path) -> dict:
         start = found.end()
         end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
         body = text[start:end].strip()
-        sections[found.group(1).lower()] = [line for line in body.splitlines() if line.strip()]
+        sections[found.group(1).lower()] = body
 
     return {
         "member": member,
         "round": int(match.group("round")),
         "score": score,
-        "position": " ".join(sections.get("position", [])).strip(),
-        "reasoning": " ".join(sections.get("reasoning", [])).strip(),
-        "concerns": " ".join(sections.get("concerns", [])).strip(),
-        "alternative": " ".join(sections.get("alternative", [])).strip(),
+        "position": sections.get("position", "").strip(),
+        "reasoning": sections.get("reasoning", "").strip(),
+        "concerns": sections.get("concerns", "").strip(),
+        "alternative": sections.get("alternative", "").strip(),
         "path": path,
     }
 
@@ -94,8 +95,15 @@ def group_by_round(entries: list[dict]) -> dict[int, list[dict]]:
     return rounds
 
 
-def council_size(rounds: dict[int, list[dict]]) -> int:
-    """How many distinct members have taken part in the swarm."""
+def council_size(rounds: dict[int, list[dict]], roster: list[str]) -> int:
+    """How big the council is.
+
+    The roster the orchestrator declared wins, so the two thirds threshold
+    stays stable even while members are still answering. Without a roster,
+    fall back to the members seen so far.
+    """
+    if roster:
+        return len(roster)
     members = set()
     for entries in rounds.values():
         for entry in entries:
@@ -141,7 +149,7 @@ def verdict(members: list[dict], council: int) -> dict:
     }
 
 
-def detect_deadlock(rounds: dict[int, list[dict]]) -> bool:
+def detect_deadlock(rounds: dict[int, list[dict]], roster: list[str]) -> bool:
     """True when the last two rounds scored identically and someone blocks."""
     if len(rounds) < 2:
         return False
@@ -149,12 +157,41 @@ def detect_deadlock(rounds: dict[int, list[dict]]) -> bool:
     last, previous = rounds[ordered[-1]], rounds[ordered[-2]]
     if len(last) != len(previous):
         return False
-    council = council_size(rounds)
+    council = council_size(rounds, roster)
     if verdict(last, council)["state"] != "blocked":
         return False
     last_scores = sorted((m["member"], m["score"]) for m in last)
     previous_scores = sorted((m["member"], m["score"]) for m in previous)
     return last_scores == previous_scores
+
+
+def summarise(text: str, limit: int = 90) -> str:
+    """Shorten a section for the scores table so the board stays compact."""
+    if not text:
+        return "none"
+    bullets = [line.strip().lstrip("-*").strip() for line in text.splitlines() if line.strip()]
+    if not bullets:
+        return "none"
+    first = bullets[0]
+    if len(bullets) > 1:
+        first = f"{first} (+{len(bullets) - 1} more)"
+    if len(first) > limit:
+        first = first[: limit - 1].rstrip() + "\u2026"
+    return first.replace("|", "\\|")
+
+
+def read_roster(directory: Path) -> list[str]:
+    """Read the council roster the orchestrator declared at setup."""
+    text = read_sidecar(directory, ROSTER_NAME)
+    members = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        line = line.lstrip("-*").strip()
+        if line:
+            members.append(line)
+    return members
 
 
 def read_sidecar(directory: Path, name: str) -> str:
@@ -187,7 +224,8 @@ def read_conclusion(directory: Path) -> dict:
 
 def render(slug: str, directory: Path) -> str:
     rounds = group_by_round(load_entries(directory / ENTRIES_DIR))
-    council = council_size(rounds)
+    roster = read_roster(directory)
+    council = council_size(rounds, roster)
     lines = [f"# Swarm board: {slug}", ""]
 
     request = read_sidecar(directory, "request.md")
@@ -212,6 +250,9 @@ def render(slug: str, directory: Path) -> str:
     if proposal:
         lines += ["Proposal:", "", proposal, ""]
 
+    if roster:
+        lines += ["Council: " + ", ".join(roster), ""]
+
     lines += ["## Scores", ""]
     if latest is not None:
         result = verdict(rounds[latest], council)
@@ -219,7 +260,7 @@ def render(slug: str, directory: Path) -> str:
         for member in sorted(rounds[latest], key=lambda m: m["member"]):
             score = member["score"] if member["score"] is not None else "none"
             blocking = "yes" if member["score"] is not None and member["score"] <= 2 else "no"
-            concerns = member["concerns"] or "none"
+            concerns = summarise(member["concerns"])
             lines.append(f"| {member['member']} | {score} | {blocking} | {concerns} |")
         lines += [
             "",
@@ -234,8 +275,17 @@ def render(slug: str, directory: Path) -> str:
     lines.append("")
 
     lines += ["## Entries", ""]
-    for round_number in sorted(rounds):
-        for member in sorted(rounds[round_number], key=lambda m: m["member"]):
+    ordered_rounds = sorted(rounds)
+    for round_number in ordered_rounds:
+        members = sorted(rounds[round_number], key=lambda m: m["member"])
+        if round_number != latest:
+            scores = ", ".join(
+                f"{m['member']} {m['score'] if m['score'] is not None else 'none'}" for m in members
+            )
+            lines.append(f"Round {round_number}: {scores}")
+            lines.append("")
+            continue
+        for member in members:
             lines.append(f"### {member['member']}, round {round_number}")
             lines.append("")
             for label, value in (
@@ -245,7 +295,9 @@ def render(slug: str, directory: Path) -> str:
                 ("Alternative", member["alternative"]),
             ):
                 if value:
-                    lines.append(f"{label}: {value}")
+                    lines.append(f"{label}:")
+                    lines.append("")
+                    lines.extend(value.splitlines())
                     lines.append("")
             score = member["score"] if member["score"] is not None else "none"
             lines.append(f"Score: {score}")
@@ -271,6 +323,8 @@ def cmd_init(args: argparse.Namespace) -> int:
     (directory / ENTRIES_DIR).mkdir(parents=True, exist_ok=True)
     if args.request:
         (directory / "request.md").write_text(args.request.strip() + "\n", encoding="utf-8")
+    if args.member:
+        (directory / ROSTER_NAME).write_text("\n".join(args.member) + "\n", encoding="utf-8")
     if args.force or not (directory / BOARD_NAME).exists():
         (directory / BOARD_NAME).write_text(f"# Swarm board: {args.slug}\n", encoding="utf-8")
     print(directory)
@@ -289,7 +343,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     if not rounds:
         print("no entries")
         return 0
-    council = council_size(rounds)
+    council = council_size(rounds, read_roster(directory))
     target = args.round if args.round is not None else max(rounds)
     if target not in rounds:
         print(f"no entries for round {target}")
@@ -307,7 +361,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         print("outvoteable: " + ", ".join(m["member"] for m in result["soft"]))
     if result["absent"] > 0:
         print(f"awaiting {result['absent']} member(s)")
-    if detect_deadlock(rounds):
+    if detect_deadlock(rounds, read_roster(directory)):
         print("deadlock: yes, scores did not move and a member is blocking")
     return 0
 
@@ -319,6 +373,7 @@ def main() -> int:
     init = sub.add_parser("init", help="create a swarm directory")
     init.add_argument("slug")
     init.add_argument("--request", default="")
+    init.add_argument("--member", action="append", default=[], help="council member name, repeat for each")
     init.add_argument("--force", action="store_true")
     init.set_defaults(func=cmd_init)
 

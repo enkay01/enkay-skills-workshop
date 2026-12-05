@@ -32,6 +32,7 @@ The board is one compact file plus a folder of raw entries, both inside the proj
   board.md
   proposal.md
   conclusion.md
+  roster.md
   entries/
     r1-glm-5.3.md
     r1-minimax-m4.md
@@ -42,7 +43,7 @@ The board is one compact file plus a folder of raw entries, both inside the proj
 
 `board.md` is the file the user reads. It carries the request, the proposal, one entry per member with their score, and the conclusion with the reason. Start it from the template at `templates/swarm-board.md` relative to this skill's directory.
 
-Each member writes its own entry file under `entries/`, named `r<round>-<member>.md`. One file per member avoids two members writing the same board at once and losing each other's text. The orchestrator assembles `board.md` from those entries after each round, so the board always reflects the whole council.
+Each member writes its own entry file under `entries/`, named `r<round>-<member>.md`. One file per member avoids two members writing the same board at once and losing each other's text. The orchestrator assembles `board.md` from those entries after each round, so the board always reflects the whole council. The board keeps the latest round in full and gives earlier rounds as one line of scores, so it stays readable however many rounds run. Every round's full entries stay on disk under `entries/`.
 
 The orchestrator writes `proposal.md` and `conclusion.md` by hand. The script reads them when it rebuilds the board.
 
@@ -53,12 +54,14 @@ Add `.swarm/` to the project's `.gitignore` if it is not there already.
 `scripts/swarm.py` relative to this skill's directory does the mechanical parts: it creates the swarm directory, rebuilds the board from the entries, and applies the consensus rule so the orchestrator does not count scores by hand.
 
 ```
-python3 scripts/swarm.py init <slug> --request "<the request>"
+python3 scripts/swarm.py init <slug> --request "<the request>" --member <name> --member <name>
 python3 scripts/swarm.py render <slug>
 python3 scripts/swarm.py status <slug>
 ```
 
-`init` writes `.swarm/<slug>/` with the board, the request, and an empty entries folder. `render` rebuilds `board.md` from every entry and prints it. `status` prints the state for the latest round: `converged`, `blocked`, `undecided`, or `incomplete` when a member has not answered yet. It also prints a deadlock line when the last two rounds scored identically and a member is still blocking.
+`init` writes `.swarm/<slug>/` with the board, the request, the roster, and an empty entries folder. Pass `--member` once per council member. The roster fixes the size of the council, so the two thirds threshold does not shift as members answer.
+
+`render` rebuilds `board.md` from every entry and prints it. `status` prints the state for the latest round: `converged`, `blocked`, `undecided`, or `incomplete` when a member has not answered yet. It also prints a deadlock line when the last two rounds scored identically and a member is still blocking.
 
 The script needs the project root as its working directory. It finds the swarm directory by walking up from there, so it works from a subdirectory too.
 
@@ -75,7 +78,7 @@ Two ways to run this, depending on how long it takes:
 
 ## Running a round
 
-1. Run `init` with a slug and the request. Write the first proposal to `proposal.md`. For round one this is the position the council is being asked to agree with.
+1. Run `init` with a slug, the request, and one `--member` flag per council member. Write the first proposal to `proposal.md`. For round one this is the position the council is being asked to agree with.
 2. Spawn every member in parallel with the `subagent` tool, one call per member, each with its own `model` id from the roster. Give each one the brief from `templates/member-brief.md` with the placeholders filled in. The brief carries the request, the paths, and the score table.
 3. Wait for every member. Do not start a second round while a member is still working.
 4. Read each entry file. If a member returned its text but never wrote the file, write the file yourself from the returned text. If a member produced neither, record it as missing and exclude it from the tally.
@@ -119,8 +122,8 @@ A deadlock is when the council stops converging: scores unchanged across two rou
 
 Do not leave it running. Pick one of these:
 
-- Get it moving again. Narrow the question to the point the members actually disagree on and run a round on that. Ask the blocking member to state the one concrete change that would move their score to 3, then put that change to the council.
-- End the swarm. When a disagreement looks fundamental rather than resolvable, conclude on the majority position and record the dissent in full, with the dissenting member's score and reasoning. Say in the reply that the council did not reach agreement.
+- Get it moving again. Narrow the question to the point the members actually disagree on and run a round on that. Ask the blocking member to state the one concrete change that would move their score up, then put that change to the council. A member that stays at 2 but names the condition that would move it to 3 or 4 has given the orchestrator the next proposal. Read that condition out of the entry and build the revised proposal around it.
+- End the swarm. When a disagreement looks fundamental rather than resolvable, conclude on the position most members hold and record the dissent in full, with each dissenting member's score and reasoning. Ending on a split is not consensus. Say so in the reply and in the conclusion.
 
 Cap the run at three rounds by default. If the council is still deadlocked after three, end it and record the split.
 
