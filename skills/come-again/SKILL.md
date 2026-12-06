@@ -21,3 +21,7 @@ Prioritise comprehension over brevity or stylistic novelty. Review the whole res
 6. **Separated sentence parts:** Keep related words, especially subjects and verbs, close together. Move interruptions or split the sentence when a long separation makes it hard to follow.
 
 Prefer simple subject-verb-object sentences where they help. Revise for clarity without forcing a rewrite of familiar, natural expressions. Apply the rules without explaining them unless the user asks.
+
+## Examples: 
+Abstract actors"
+- "Ask the alarm what it already knows" when scanning a car for fault codes related to the alarm should be "check for fault codes relevant to the alarm".
