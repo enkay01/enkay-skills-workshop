@@ -1,4 +1,4 @@
-import type { Annotation, GenerationSummary, ProjectSnapshot, Review, RunFile } from "../protocol";
+import type { Annotation, GenerationSummary, ProjectSnapshot, PruneReport, Review, RunFile } from "../protocol";
 
 export interface ExportResult {
   dir: string;
@@ -58,6 +58,11 @@ export const api = {
     if (!response.ok) throw new Error(await response.text());
     return (await response.json()) as { cropPath: string };
   },
+  deleteGeneration: (assetId: string, generationId: string, options: { cascade?: boolean } = {}) =>
+    request<PruneReport>(
+      `/api/assets/${encodeURIComponent(assetId)}/generations/${encodeURIComponent(generationId)}${options.cascade ? "?cascade=1" : ""}`,
+      { method: "DELETE" },
+    ),
   exportReview: (reviewId: string) => request<ExportResult>(`/api/reviews/${reviewId}/export`, json("POST", {})),
   reviseReview: (reviewId: string) => request<ReviseResult>(`/api/reviews/${reviewId}/revise`, json("POST", {})),
 };

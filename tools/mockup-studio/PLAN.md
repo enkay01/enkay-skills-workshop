@@ -186,4 +186,10 @@ P0 to P7 are complete for v0.1. The council converged with no blockers (GLM-5.3 
 
 A UX pass followed the first review of the studio itself: one-click Annotate that creates the review, a compact generation strip with an explicit compare mode, a dedicated mockup page with a floating generation switcher and arrow-key navigation, hash routes for every view, page scrolling in the workspace, and tighter 3D framing.
 
-The light-table direction was then locked from the `studio-look` review and folded into the live shell: a persistent asset rail, one stage, a filmstrip of generations and the review inspector, with the solo view kept as a secondary surface. The remaining caveats are in Next round.
+The light-table direction was then locked from the `studio-look` review and folded into the live shell: a persistent asset rail, one stage, a filmstrip of generations and the review inspector, with the solo view kept as a secondary surface.
+
+A second gauntlet replaced the look. Three builders, one per frontend design skill, produced Ledger, Night desk, Blueprint and then Harbor, Forest rail and Condition report. The accepted direction is Harbor: cool stone and navy, three type sizes, plain filmstrip thumbnails, no glow, no cream and no decorative grids. It is folded into the live studio and recorded in `docs/design-direction.md`. The permanent anti-slop bar is `docs/anti-slop.md`.
+
+Generation pruning shipped with it: `mockup prune` and a delete control on every filmstrip frame. A prune removes the bundle, the annotations and crops on it, clears links to it and removes exported packets that name it. It refuses to orphan later generations unless the delete cascades.
+
+The remaining caveats are in Next round.

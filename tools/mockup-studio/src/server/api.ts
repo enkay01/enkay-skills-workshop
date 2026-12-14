@@ -15,6 +15,7 @@ import { cropSource } from "./crop";
 import { mimeFor } from "./mime";
 import { defaultExportDir, revisePacket, writePacket } from "./packet";
 import { ProjectStore } from "./project";
+import { PruneConflictError, pruneGenerations } from "./prune";
 import { ReviewStore } from "./storage";
 
 export type Subscriber = (event: string, data: unknown) => void;
@@ -278,6 +279,30 @@ export function createApp(state: ServerState, webDist: string): Hono {
         template: revised.primary.template,
       },
     });
+  });
+
+  app.delete("/api/assets/:assetId/generations/:generationId", async (c) => {
+    if (!state.reviews || !state.project) return c.json({ error: "No project open" }, 400);
+    const assetId = c.req.param("assetId");
+    const generationId = c.req.param("generationId");
+    const entry = state.project.generation(generationId);
+    if (!entry) return c.json({ error: `Unknown generation: ${generationId}` }, 404);
+    if (entry.manifest.assetId !== assetId) {
+      return c.json({ error: `Generation ${generationId} is not part of asset ${assetId}` }, 404);
+    }
+    const cascade = c.req.query("cascade") === "1" || c.req.query("cascade") === "true";
+    try {
+      const report = await pruneGenerations(state.project, state.reviews, [generationId], { cascade });
+      await state.project.scan();
+      broadcast(state, "bundles", { removed: report.removed });
+      broadcast(state, "reviews", { annotationsRemoved: report.annotationsRemoved.length });
+      return c.json(report);
+    } catch (error) {
+      if (error instanceof PruneConflictError) {
+        return c.json({ error: error.message, descendants: error.descendants }, 409);
+      }
+      return c.json({ error: errorMessage(error) }, 400);
+    }
   });
 
   app.get("/files/*", async (c) => {

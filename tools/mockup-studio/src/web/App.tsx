@@ -122,21 +122,27 @@ export function App() {
     <div className="app">
       <header className="app-head">
         <div className="brand">
-          <span className="brand-mark">M</span>
-          <h1>Mockup Studio</h1>
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">Mockup Studio</span>
         </div>
-        <span className="project-path" title={snapshot.root}>
-          {projectName}
+        <nav className="crumbs" aria-label="Location">
+          <span className="crumb" title={snapshot.root}>
+            {projectName}
+          </span>
           {asset && (
             <>
-              <span className="crumb-sep">/</span>
-              <b>{asset.assetId}</b>
+              <span className="crumb-sep" aria-hidden="true">
+                /
+              </span>
+              <span className="crumb-here">{asset.assetId}</span>
             </>
           )}
-        </span>
-        <button type="button" className="ghost" onClick={() => setSnapshot(null)}>
-          Switch project
-        </button>
+        </nav>
+        <div className="top-right">
+          <button type="button" className="quiet" onClick={() => setSnapshot(null)}>
+            Switch project
+          </button>
+        </div>
       </header>
       {error && <div className="error-bar">{error}</div>}
       <main className="app-main">
@@ -171,6 +177,7 @@ export function App() {
                   onOpenSolo={() => navigate({ kind: "solo", assetId: asset.assetId, generationId: generation.generationId })}
                   onStartReview={startReview}
                   onReviewUpdated={updateReview}
+                  onGenerationsDeleted={refresh}
                 />
               ) : snapshot.assets.length ? (
                 <div className="boot">Opening...</div>

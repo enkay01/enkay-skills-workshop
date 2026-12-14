@@ -7,6 +7,7 @@ import { Command } from "commander";
 import { startServer } from "../server";
 import { defaultExportDir, revisePacket, writePacket } from "../server/packet";
 import { loadProjectConfig, ProjectStore } from "../server/project";
+import { pruneGenerations } from "../server/prune";
 import { ReviewStore } from "../server/storage";
 
 const program = new Command();
@@ -132,6 +133,61 @@ program
       console.log(`copied ${entry.manifest.generationId} -> ${destination}`);
     }
   });
+
+program
+  .command("prune")
+  .argument("<project>", "project root")
+  .argument("[generations...]", "generation ids to delete")
+  .option("--asset <assetId>", "select generations of one asset")
+  .option("--keep <count>", "with --asset, keep the newest N generations", "1")
+  .option("--cascade", "also delete later generations built on the removed ones")
+  .option("--keep-exports", "leave exported packets that reference removed generations")
+  .option("--dry-run", "print what would be removed without deleting anything")
+  .option("--json", "print JSON")
+  .description("Delete run bundles and the annotations, crops and exports that point at them")
+  .action(
+    async (
+      projectInput: string,
+      generations: string[],
+      options: { asset?: string; keep: string; cascade?: boolean; keepExports?: boolean; dryRun?: boolean; json?: boolean },
+    ) => {
+      const store = await ProjectStore.open(resolve(projectInput));
+      const reviews = new ReviewStore(join(store.root, ".mockup"), store.root);
+      const ids = [...generations];
+      if (options.asset) {
+        const asset = store.assetSummaries().find((item) => item.assetId === options.asset);
+        if (!asset) throw new Error(`Unknown asset: ${options.asset}`);
+        const keep = Number(options.keep);
+        if (!Number.isInteger(keep) || keep < 1) throw new Error("--keep must be a whole number of at least 1");
+        const drop = asset.generations.slice(0, Math.max(0, asset.generations.length - keep));
+        ids.push(...drop.map((generation) => generation.generationId));
+      }
+      if (!ids.length) {
+        throw new Error("No generations selected. Pass generation ids or --asset <id> --keep <n>.");
+      }
+      const report = await pruneGenerations(store, reviews, ids, {
+        cascade: options.cascade,
+        keepExports: options.keepExports,
+        dryRun: options.dryRun,
+      });
+      await store.close();
+      if (options.json) {
+        console.log(JSON.stringify(report, null, 2));
+        return;
+      }
+      const verb = report.dryRun ? "Would remove" : "Removed";
+      console.log(`${verb} ${report.removed.length} generation${report.removed.length === 1 ? "" : "s"}:`);
+      for (const id of report.removed) {
+        const entry = store.generation(id);
+        console.log(`  ${id}${entry ? `  (${entry.relDir})` : ""}`);
+      }
+      console.log(`Annotations removed: ${report.annotationsRemoved.length}`);
+      console.log(`Crops removed: ${report.cropsRemoved.length}`);
+      console.log(`Links to removed generations cleared: ${report.claimsCleared}`);
+      console.log(`${report.dryRun ? "Would remove" : "Removed"} exported packets: ${report.exportsRemoved.length}`);
+      console.log(`${report.dryRun ? "Would free" : "Freed"} ${(report.bytesFreed / 1024).toFixed(1)} KB`);
+    },
+  );
 
 program
   .command("export")

@@ -83,7 +83,9 @@ export function SoloPage({
                 <button
                   type="button"
                   key={item.path}
-                  className={item.path === file.path ? "active" : ""}
+                  className={`file-tab${item.path === file.path ? " active" : ""}`}
+                  aria-pressed={item.path === file.path}
+                  title={item.path}
                   onClick={() => {
                     setFilePath(item.path);
                     setDraft(null);
@@ -95,10 +97,20 @@ export function SoloPage({
               ))}
             </div>
           )}
-          <button type="button" className={drawMode ? "active" : ""} onClick={() => void annotate()}>
+          <button
+            type="button"
+            className={`primary${drawMode ? " drawing" : ""}`}
+            aria-pressed={drawMode}
+            onClick={() => void annotate()}
+          >
             {drawMode ? "Drawing region" : "Annotate"}
           </button>
-          <button type="button" className={reviewOpen ? "active" : ""} onClick={() => setReviewOpen((value) => !value)}>
+          <button
+            type="button"
+            className={reviewOpen ? "active" : ""}
+            aria-pressed={reviewOpen}
+            onClick={() => setReviewOpen((value) => !value)}
+          >
             Review ({review?.annotations.length ?? 0})
           </button>
         </div>

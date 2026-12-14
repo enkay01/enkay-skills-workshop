@@ -1,6 +1,38 @@
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const url = process.argv[2] ?? "http://127.0.0.1:4517";
+const demoRoot = "examples/demo-project";
+
+async function makeBundle(assetId, generationId, parent) {
+  const dir = join(demoRoot, "runs", assetId, generationId);
+  await mkdir(dir, { recursive: true });
+  await copyFile(join(demoRoot, "runs", "lighthouse", "lh-001", "lighthouse.png"), join(dir, "out.png"));
+  await writeFile(
+    join(dir, "manifest.json"),
+    JSON.stringify(
+      {
+        schema: "mockup/run@1",
+        assetId,
+        assetType: "image",
+        generationId,
+        parentGeneration: parent ?? null,
+        addresses: [],
+        prompt: "ui check prune fixture",
+        model: "test",
+        parameters: {},
+        createdAt: "2026-12-14T17:00:00Z",
+        notes: "temporary bundle for the delete check",
+        files: [{ path: "out.png", role: "primary", mediaType: "image/png", width: 1440, height: 900 }],
+      },
+      null,
+      2,
+    ),
+  );
+  return dir;
+}
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 const errors = [];
@@ -120,6 +152,61 @@ try {
   await page.waitForFunction(() => location.hash.includes("lh-003"));
   pass("arrow keys switch generations on the solo page");
 
+  // Prune: the filmstrip delete control, on throwaway bundles so the demo history survives.
+  const tempAsset = "ui-check-temp";
+  const chainAsset = "ui-check-chain";
+  const leaf = await makeBundle(tempAsset, "temp-001");
+  await makeBundle(chainAsset, "chain-a");
+  await makeBundle(chainAsset, "chain-b", "chain-a");
+
+  await page.goto(`${url}/#/asset/${tempAsset}/temp-001`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".rail-asset");
+  await page.waitForFunction(
+    (asset) => [...document.querySelectorAll(".rail-asset")].some((el) => el.textContent.includes(asset)),
+    tempAsset,
+  );
+  await page.locator(".rail-asset", { hasText: tempAsset }).click();
+  await page.waitForSelector(".stage-title");
+  await page.waitForFunction(
+    () => document.querySelector(".stage-title")?.textContent === "temp-001",
+  );
+  await page.getByRole("button", { name: "Delete generation temp-001" }).click();
+  await page.waitForSelector(".dialog");
+  assert(
+    (await page.locator(".dialog").innerText()).includes("Delete temp-001?"),
+    "the delete dialog does not name the generation",
+  );
+  await page.getByRole("button", { name: "Delete generation", exact: true }).last().click();
+  await page.waitForSelector(".dialog", { state: "detached" });
+  await page.waitForFunction(
+    (asset) => ![...document.querySelectorAll(".rail-asset")].some((el) => el.textContent.includes(asset)),
+    tempAsset,
+  );
+  assert(!existsSync(leaf), "the bundle directory survived the delete");
+  pass("delete removes a generation from the filmstrip, the rail and disk");
+
+  await page.goto(`${url}/#/asset/${chainAsset}/chain-a`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(
+    (asset) => [...document.querySelectorAll(".rail-asset")].some((el) => el.textContent.includes(asset)),
+    chainAsset,
+  );
+  await page.locator(".rail-asset", { hasText: chainAsset }).click();
+  await page.waitForSelector(".frame");
+  await page.getByRole("button", { name: "Delete generation chain-a" }).click();
+  await page.waitForSelector(".dialog");
+  const chainCopy = await page.locator(".dialog").innerText();
+  assert(chainCopy.includes("1 later generation"), "the dialog does not warn about the later generation");
+  assert(chainCopy.includes("chain-b"), "the dialog does not name the later generation");
+  await page.getByRole("button", { name: "Delete generation", exact: true }).last().click();
+  await page.waitForSelector(".dialog", { state: "detached" });
+  await page.waitForFunction(
+    (asset) => ![...document.querySelectorAll(".rail-asset")].some((el) => el.textContent.includes(asset)),
+    chainAsset,
+  );
+  assert(!existsSync(join(demoRoot, "runs", chainAsset, "chain-a")), "the parent survived a cascade delete");
+  assert(!existsSync(join(demoRoot, "runs", chainAsset, "chain-b")), "the descendant survived a cascade delete");
+  pass("cascade delete removes a generation and the ones built on it");
+
   const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert(desktopOverflow <= 1, `desktop horizontal overflow: ${desktopOverflow}px`);
   pass("no horizontal overflow at 1440px");
@@ -146,4 +233,6 @@ try {
   console.log(`\nUI check passed: ${passes} checks.`);
 } finally {
   await browser.close();
+  await rm(join(demoRoot, "runs", "ui-check-temp"), { recursive: true, force: true });
+  await rm(join(demoRoot, "runs", "ui-check-chain"), { recursive: true, force: true });
 }

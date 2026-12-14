@@ -46,6 +46,8 @@ mockup serve [project] [--port 4517] [--host 127.0.0.1] [--open]
 mockup validate <project-or-bundle>
 mockup list <project>
 mockup ingest <bundle-or-project> --into <project> [--dry-run]
+mockup prune <project> <generation...> [--cascade] [--dry-run]
+mockup prune <project> --asset <assetId> --keep <n> [--cascade] [--dry-run]
 mockup export <project> --review <id> [--out <dir>]
 mockup revise <packet.json> --out <dir>
 ```

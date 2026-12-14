@@ -180,7 +180,11 @@ export function ReviewPanel({
                 >
                   <p className="annotation-note">{annotation.note}</p>
                   <div className="annotation-meta">
-                    <span className={`annotation-kind kind-${annotation.kind}`}>
+                    <span
+                      className={`annotation-kind kind-${annotation.kind}${
+                        annotation.kind === "issue" ? ` severity-${annotation.severity}` : ""
+                      }`}
+                    >
                       {annotation.kind === "keep" ? "Keep" : severityLabel(annotation.severity)}
                     </span>
                     <span>{annotation.generationId}</span>

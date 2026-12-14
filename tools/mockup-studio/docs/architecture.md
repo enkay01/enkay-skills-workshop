@@ -2,7 +2,7 @@
 
 ## Processes
 
-- `mockup` CLI: validation, ingest, export, revise and serve.
+- `mockup` CLI: validation, ingest, prune, export, revise and serve.
 - Local server: project access, watching, storage, crops and exports.
 - Web app: the review surface.
 
@@ -16,6 +16,7 @@ The CLI and the app share code through `src/protocol` and `src/server`.
 4. The reviewer annotates. The app writes annotations through the server into `.mockup/`.
 5. Export reads the review, copies the crops and writes a packet.
 6. Revise reads the packet and writes a brief plus a manifest template.
+7. Prune, from the filmstrip or the CLI, deletes a run bundle and the review artefacts that point at it.
 
 ```
 agent -> run bundle -> server (scan, watch) -> web app (review) -> .mockup/ (annotations, crops)
@@ -27,7 +28,7 @@ agent -> run bundle -> server (scan, watch) -> web app (review) -> .mockup/ (ann
 
 ```
 <project>/
-  runs/                  run bundles, written by agents, read-only to the studio
+  runs/                  run bundles, written by agents; deleted only by an explicit prune
   mockup.config.json      optional project settings
   .mockup/
     reviews/<review-id>.json
@@ -43,6 +44,7 @@ agent -> run bundle -> server (scan, watch) -> web app (review) -> .mockup/ (ann
 | POST | `/api/project` | Open a project root |
 | GET | `/api/project` | Current project and config |
 | GET | `/api/assets` | Assets with their generations |
+| DELETE | `/api/assets/:assetId/generations/:generationId` | Delete a run bundle and the annotations, crops and packets that point at it. `?cascade=1` deletes later generations too, and a generation with descendants is refused with 409 without it |
 | GET | `/files/:generationId/*` | A run file, read-only, with relative assets for HTML mockups |
 | GET | `/api/events` | SSE stream of bundle and review changes |
 | GET | `/api/reviews` | Reviews in the project, optionally filtered by `assetId` |
@@ -68,5 +70,6 @@ agent -> run bundle -> server (scan, watch) -> web app (review) -> .mockup/ (ann
 - Local only. The server binds to `127.0.0.1` by default.
 - Served files must resolve inside the opened project root.
 - Run bundles are untrusted input. Validate the manifest and reject path escapes.
+- Prune only deletes bundle directories that resolve inside the project root, never the project root itself.
 - HTML mockups render in a sandboxed iframe.
 - No telemetry.

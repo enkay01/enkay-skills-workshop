@@ -21,8 +21,8 @@ export function AssetRail({
   return (
     <nav className="asset-rail" aria-label="Assets">
       <div className="rail-head">
-        <span>Assets</span>
-        <span>{assets.length}</span>
+        <span className="rail-title">Assets</span>
+        <span className="rail-count">{assets.length}</span>
       </div>
       {assets.map((asset) => {
         const latest = asset.generations[asset.generations.length - 1];

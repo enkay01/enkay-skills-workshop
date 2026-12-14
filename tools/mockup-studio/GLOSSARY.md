@@ -135,3 +135,7 @@ _Avoid_: focus mode, mockup page
 **Viewer**:
 A plugin that renders one visual type in a surface.
 _Avoid_: renderer, display
+
+**Prune**:
+Deleting a run bundle and the annotations, crops and exported packets that point at it. Refused for a generation with later generations unless the delete cascades.
+_Avoid_: remove, cleanup, garbage collect

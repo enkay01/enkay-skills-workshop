@@ -180,6 +180,17 @@ export const PacketSchema = z.object({
 });
 export type Packet = z.infer<typeof PacketSchema>;
 
+export const PruneReportSchema = z.object({
+  removed: z.array(z.string()),
+  annotationsRemoved: z.array(z.string()),
+  cropsRemoved: z.array(z.string()),
+  claimsCleared: z.number().int(),
+  exportsRemoved: z.array(z.string()),
+  bytesFreed: z.number().int(),
+  dryRun: z.boolean(),
+});
+export type PruneReport = z.infer<typeof PruneReportSchema>;
+
 export function makeId(prefix: string): string {
   const time = Date.now().toString(36);
   const rand = Math.random().toString(36).slice(2, 6);

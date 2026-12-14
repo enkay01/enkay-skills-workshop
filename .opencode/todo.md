@@ -27,6 +27,20 @@
 - [x] S2.2.1: Emit generations of studio-look and verify in the studio
 
 ### T2.3: Anti-slop gauntlet on MiniMax M4 | status: in_progress
-- [ ] S2.3.1: Three MiniMax M4 builds, one per frontend design skill (gemini-frontend-design, impeccable, ui-polish)
-- [ ] S2.3.2: GLM-5.3-Flash blind judging against the bars and the slop bar
-- [ ] S2.3.3: Emit the final directions to the studio
+- [x] S2.3.1: Three MiniMax M4 builds, one per frontend design skill (gemini-frontend-design, impeccable, ui-polish)
+- [x] S2.3.2: GLM-5.3-Flash blind judging against the bars and the slop bar
+  - all three lanes won their blind round; all three were sent back for slop repairs and re-verified
+- [x] S2.3.3: Emit the final directions to the studio
+  - look-g-harbor, look-h-condition-report, look-i-forest
+
+## M3: Prune generations and fold Harbor into the studio | status: completed
+
+### T3.1: Prune old generations | status: completed
+- [x] S3.1.1: prune module, review and export cleanup, cascade guard
+- [x] S3.1.2: mockup prune CLI and DELETE API route
+- [x] S3.1.3: filmstrip delete control with confirmation dialog
+
+### T3.2: Fold Harbor into the live studio | status: completed
+- [x] S3.2.1: Harbor tokens and stylesheet
+- [x] S3.2.2: top bar, rail, toolbar, filmstrip, inspector and solo restyled
+- [x] S3.2.3: verified with typecheck, 32 unit tests, acceptance, build, 19 browser checks and a contrast audit
