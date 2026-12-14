@@ -9,6 +9,13 @@ The loop:
 3. You compare candidates and annotate a region on one generation with a note, a severity and a status.
 4. You export a review packet. The revise step turns it into the next run brief, with the regions to change and an instruction to leave everything else alone.
 
+## Surfaces
+
+- Contact sheet: every asset with its generations and lineage.
+- Workspace: one asset at a time, with a compact generation strip, the viewer, and the review panel.
+- Mockup page: UI assets open on a dedicated full-size page with a floating generation switcher (arrow keys work) and a collapsible review drawer. Its URL is shareable, for example `#/mockup/landing-mock/ui-001`.
+- Annotate is one click. It creates the review if the asset has none yet, then enters region drawing.
+
 ## Quick start
 
 ```bash

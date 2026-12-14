@@ -11,12 +11,22 @@ interface Props {
   generationId: string;
   review: Review | null;
   onSelectGeneration: (id: string) => void;
+  onOpenMockupPage: () => void;
   onStartReview: () => Promise<void>;
   onReviewUpdated: (review: Review) => void;
   onBack: () => void;
 }
 
-export function Workspace({ asset, generationId, review, onSelectGeneration, onStartReview, onReviewUpdated, onBack }: Props) {
+export function Workspace({
+  asset,
+  generationId,
+  review,
+  onSelectGeneration,
+  onOpenMockupPage,
+  onStartReview,
+  onReviewUpdated,
+  onBack,
+}: Props) {
   const generation =
     asset.generations.find((item) => item.generationId === generationId) ??
     asset.generations[asset.generations.length - 1];
@@ -24,6 +34,7 @@ export function Workspace({ asset, generationId, review, onSelectGeneration, onS
   const [drawMode, setDrawMode] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
+  const [compareMode, setCompareMode] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [shared, setShared] = useState<ViewerSharedState>({});
@@ -56,6 +67,16 @@ export function Workspace({ asset, generationId, review, onSelectGeneration, onS
     });
   };
 
+  const toggleCompareMode = () => {
+    if (compareMode) setCompareOpen(false);
+    setCompareMode(!compareMode);
+  };
+
+  const annotate = async () => {
+    if (!review) await onStartReview();
+    setDrawMode((value) => !value);
+  };
+
   const locateAnnotation = (annotation: Annotation) => {
     if (annotation.generationId === generation.generationId) {
       setSelectedAnnotationId(annotation.id);
@@ -78,38 +99,38 @@ export function Workspace({ asset, generationId, review, onSelectGeneration, onS
       </header>
 
       <div className="generation-strip">
-        {asset.generations.map((item) => (
-          <div
-            className={`strip-card${item.generationId === generation.generationId ? " active" : ""}`}
-            key={item.generationId}
-          >
-            <button type="button" className="strip-main" onClick={() => onSelectGeneration(item.generationId)}>
+        <div className="strip-chips">
+          {asset.generations.map((item) => (
+            <button
+              type="button"
+              key={item.generationId}
+              className={`chip${item.generationId === generation.generationId ? " active" : ""}${
+                compareIds.includes(item.generationId) ? " picked" : ""
+              }`}
+              onClick={() => {
+                if (compareMode) toggleCompare(item.generationId);
+                else onSelectGeneration(item.generationId);
+              }}
+            >
               <strong>{item.generationId}</strong>
               <span>
                 Round {item.round}
                 {item.parentGeneration ? `, from ${item.parentGeneration}` : ""}
+                {item.addresses.length ? `, answers ${item.addresses.length}` : ""}
               </span>
-              {item.addresses.length > 0 && (
-                <span className="claim">
-                  answers {item.addresses.length} annotation{item.addresses.length === 1 ? "" : "s"}
-                </span>
-              )}
             </button>
-            <label className="strip-check">
-              <input
-                type="checkbox"
-                checked={compareIds.includes(item.generationId)}
-                onChange={() => toggleCompare(item.generationId)}
-              />
-              compare
-            </label>
-          </div>
-        ))}
-        {compareIds.length >= 2 && (
-          <button type="button" className="compare-open" onClick={() => setCompareOpen(true)}>
-            Compare {compareIds.length}
+          ))}
+        </div>
+        <div className="row-actions">
+          <button type="button" className={compareMode ? "active" : ""} onClick={toggleCompareMode}>
+            Compare
           </button>
-        )}
+          {compareMode && compareIds.length >= 2 && (
+            <button type="button" onClick={() => setCompareOpen(true)}>
+              Open {compareIds.length}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="workspace-body">
@@ -132,12 +153,16 @@ export function Workspace({ asset, generationId, review, onSelectGeneration, onS
               ))}
             </div>
             <div className="row-actions">
+              {asset.assetType === "ui" && (
+                <button type="button" onClick={onOpenMockupPage}>
+                  Mockup page
+                </button>
+              )}
               <button
                 type="button"
                 className={drawMode ? "active" : ""}
-                disabled={!review || compareOpen}
-                title={!review ? "Start a review first" : undefined}
-                onClick={() => setDrawMode((value) => !value)}
+                disabled={compareOpen}
+                onClick={() => void annotate()}
               >
                 {drawMode ? "Drawing region" : "Annotate"}
               </button>

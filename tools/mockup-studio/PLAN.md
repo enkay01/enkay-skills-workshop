@@ -167,7 +167,6 @@ From the council review and its open caveats:
 - Give non-image assets a preview image, or render a live thumbnail, instead of a type label in the contact sheet.
 - Extend live HTML annotation beyond the iframe capture limit.
 - Add a type fixture and browser coverage for type and icon annotation.
-- Commit the project to git before the redesign test.
 
 ## Verification
 
@@ -183,4 +182,6 @@ npm run ui:check
 
 ## Status
 
-P0 to P7 are complete for v0.1. The council converged with no blockers (GLM-5.3 5, DeepSeek V4.1 4, MiniMax M4 3), and the browser UI check passes. The remaining caveats are in Next round.
+P0 to P7 are complete for v0.1. The council converged with no blockers (GLM-5.3 5, DeepSeek V4.1 4, MiniMax M4 3), and the browser UI check passes.
+
+A UX pass followed the first review of the studio itself: one-click Annotate that creates the review, a compact generation strip with an explicit compare mode, a dedicated mockup page with a floating generation switcher and arrow-key navigation, hash routes for every view, page scrolling in the workspace, and tighter 3D framing. The remaining caveats are in Next round.

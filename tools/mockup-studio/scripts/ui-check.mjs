@@ -30,11 +30,9 @@ try {
   assert((await page.locator(".workspace-head h1").innerText()) === "lighthouse", "workspace opened the wrong asset");
   pass("workspace opens the latest lighthouse generation");
 
-  await page.getByRole("button", { name: "Start review" }).click();
-  await page.waitForSelector(".review-head");
-  pass("review created from the UI");
-
   await page.getByRole("button", { name: "Annotate" }).click();
+  await page.waitForSelector(".review-head");
+  pass("one click on Annotate creates the review and enters draw mode");
   const overlay = page.locator(".viewer-host .ann-layer").first();
   const box = await overlay.boundingBox();
   assert(box, "annotation overlay not found");
@@ -63,9 +61,10 @@ try {
   assert(brief.includes("Leave every unannotated region unchanged"), "brief lacks the unchanged-regions rule");
   pass("next brief names the generation, the annotation and the unchanged-regions rule");
 
-  await page.locator(".strip-check input").nth(0).check();
-  await page.locator(".strip-check input").nth(1).check();
-  await page.getByRole("button", { name: /Compare 2/ }).click();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await page.locator(".strip-chips .chip").nth(0).click();
+  await page.locator(".strip-chips .chip").nth(1).click();
+  await page.getByRole("button", { name: /Open 2/ }).click();
   await page.waitForSelector(".compare-pane");
   assert((await page.locator(".compare-pane").count()) === 2, "expected two compare panes");
   await page.getByRole("button", { name: "Show diff" }).click();
@@ -93,6 +92,15 @@ try {
   await page.locator(".asset-section", { hasText: "landing-mock" }).locator(".generation-card").first().click();
   await page.waitForSelector(".ui-stage iframe");
   pass("UI viewer renders the HTML mockup in an iframe");
+
+  await page.goto(`${url}/#/mockup/lighthouse/lh-001`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".mockup-switcher");
+  await page.getByRole("button", { name: "Next generation" }).click();
+  await page.waitForFunction(() => location.hash.includes("lh-002"));
+  pass("mockup page switcher moves to the next generation");
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => location.hash.includes("lh-003"));
+  pass("arrow keys switch generations on the mockup page");
 
   const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert(desktopOverflow <= 1, `desktop horizontal overflow: ${desktopOverflow}px`);

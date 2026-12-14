@@ -2,16 +2,29 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { ProjectSnapshot, Review } from "../protocol";
 import { api } from "./api";
 import { ContactSheet } from "./components/ContactSheet";
+import { MockupPage } from "./components/MockupPage";
 import { Workspace } from "./components/Workspace";
+import { parseHash, toHash, type Route } from "./routes";
 
 export function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<ProjectSnapshot | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [assetId, setAssetId] = useState<string | null>(null);
-  const [generationId, setGenerationId] = useState<string | null>(null);
   const [reviewId, setReviewId] = useState<string | null>(null);
+  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+
+  const navigate = (next: Route) => {
+    setRoute(next);
+    const hash = toHash(next);
+    if (window.location.hash !== hash) window.location.hash = hash;
+  };
+
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash(window.location.hash));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -37,24 +50,21 @@ export function App() {
     return () => source.close();
   }, [refresh]);
 
+  const assetId = route.kind === "home" ? null : route.assetId;
+
   useEffect(() => {
-    if (!snapshot) {
-      setAssetId(null);
-      setGenerationId(null);
+    if (!snapshot || route.kind === "home") return;
+    const asset = snapshot.assets.find((item) => item.assetId === route.assetId);
+    if (!asset) {
+      navigate({ kind: "home" });
       return;
     }
-    if (assetId && !snapshot.assets.some((asset) => asset.assetId === assetId)) {
-      setAssetId(null);
-      setGenerationId(null);
-      return;
+    if (!asset.generations.some((item) => item.generationId === route.generationId)) {
+      const latest = asset.generations[asset.generations.length - 1];
+      if (latest) navigate({ kind: route.kind, assetId: asset.assetId, generationId: latest.generationId });
     }
-    if (!assetId) return;
-    const asset = snapshot.assets.find((item) => item.assetId === assetId);
-    if (!asset) return;
-    if (!generationId || !asset.generations.some((item) => item.generationId === generationId)) {
-      setGenerationId(asset.generations[asset.generations.length - 1]?.generationId ?? null);
-    }
-  }, [snapshot, assetId, generationId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snapshot, route]);
 
   useEffect(() => {
     if (!assetId) {
@@ -71,9 +81,8 @@ export function App() {
     const project = await api.openProject(root);
     setSnapshot(project);
     setReviews(await api.reviews());
-    setAssetId(null);
-    setGenerationId(null);
     setReviewId(null);
+    navigate({ kind: "home" });
   };
 
   const startReview = async () => {
@@ -90,8 +99,10 @@ export function App() {
   if (loading) return <div className="boot">Opening studio...</div>;
   if (!snapshot) return <OpenProject onOpen={openProject} error={error} />;
 
-  const asset = snapshot.assets.find((item) => item.assetId === assetId);
-  const generation = asset?.generations.find((item) => item.generationId === generationId);
+  const asset = route.kind === "home" ? undefined : snapshot.assets.find((item) => item.assetId === route.assetId);
+  const generation = asset && route.kind !== "home"
+    ? asset.generations.find((item) => item.generationId === route.generationId)
+    : undefined;
   const review = reviews.find((item) => item.id === reviewId) ?? null;
 
   return (
@@ -110,26 +121,38 @@ export function App() {
       </header>
       {error && <div className="error-bar">{error}</div>}
       <main className="app-main">
-        {asset && generation ? (
+        {route.kind === "mockup" && asset && generation ? (
+          <MockupPage
+            asset={asset}
+            generation={generation}
+            review={review}
+            onSelectGeneration={(id) => navigate({ kind: "mockup", assetId: asset.assetId, generationId: id })}
+            onStartReview={startReview}
+            onReviewUpdated={updateReview}
+            onBack={() => navigate({ kind: "home" })}
+          />
+        ) : route.kind === "asset" && asset && generation ? (
           <Workspace
             asset={asset}
             generationId={generation.generationId}
             review={review}
-            onSelectGeneration={setGenerationId}
+            onSelectGeneration={(id) => navigate({ kind: "asset", assetId: asset.assetId, generationId: id })}
+            onOpenMockupPage={() => navigate({ kind: "mockup", assetId: asset.assetId, generationId: generation.generationId })}
             onStartReview={startReview}
             onReviewUpdated={updateReview}
-            onBack={() => {
-              setAssetId(null);
-              setGenerationId(null);
-            }}
+            onBack={() => navigate({ kind: "home" })}
           />
         ) : (
           <ContactSheet
             assets={snapshot.assets}
             issues={snapshot.issues}
             onOpen={(asset, generation) => {
-              setAssetId(asset);
-              setGenerationId(generation);
+              const type = snapshot.assets.find((item) => item.assetId === asset)?.assetType;
+              navigate(
+                type === "ui"
+                  ? { kind: "mockup", assetId: asset, generationId: generation }
+                  : { kind: "asset", assetId: asset, generationId: generation },
+              );
             }}
           />
         )}

@@ -29,7 +29,7 @@ export function UiViewer(props: ViewerProps) {
         <span className="tool-note">HTML preview. Region crops come from the DOM and may miss iframe content.</span>
       </div>
       <div className="ui-stage" style={{ width }}>
-        <iframe title={file.path} src={url} sandbox="allow-scripts allow-forms allow-popups" style={{ width, height: 640 }} />
+        <iframe title={file.path} src={url} sandbox="allow-scripts allow-forms allow-popups" style={{ width, height: "100%" }} />
         {overlay}
       </div>
     </div>
