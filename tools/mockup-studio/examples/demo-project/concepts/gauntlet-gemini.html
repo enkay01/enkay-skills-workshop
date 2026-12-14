@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Studio: lighthouse review</title>
+<style>
+  :root {
+    color-scheme: light;
+
+    /* Marine and stone. One deep marine block holds the library, cool stone is the table, ink carries every active state. */
+    --marine: #123c44;
+    --marine-2: #1a4c55;
+    --marine-3: #2b646d;
+    --marine-ink: #eef5f5;
+    --marine-soft: #d2e1e3;
+    --marine-muted: #a9c1c4;
+
+    --stone: #e1e6e6;
+    --paper: #f8f9f9;
+    --paper-2: #e9eeee;
+    --ink: #0f1a1c;
+    --muted: #4f5e63;
+    --line: #d2d9da;
+    --line-2: #aebabc;
+    --graph: #7a898d;
+
+    --accent: #1d6a55;
+    --major-ink: #8f5300;
+    --major-mark: #eeb04a;
+    --minor-ink: #4a5f73;
+    --minor-mark: #b9c7d3;
+    --keep-ink: #1d6a55;
+    --keep-mark: #7fcfb4;
+
+    --sans: ui-sans-serif, -apple-system, "Avenir Next", "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+
+    --t-meta: 13px;
+    --t-body: 16px;
+    --t-title: 20px;
+
+    --r-sm: 4px;
+    --r-md: 7px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --rail-w: 264px;
+    --insp-w: 360px;
+    --pad: 20px;
+    --gap: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--stone);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--t-body);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  img { display: block; max-width: 100%; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--paper-2); color: var(--ink); }
+
+  button, a, input {
+    transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rail :focus-visible { outline-color: var(--marine-ink); }
+
+  /* Masthead */
+  .app { height: 100vh; display: grid; grid-template-rows: 48px minmax(0, 1fr); }
+  .masthead { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 var(--pad);
+    background: var(--marine);
+    color: var(--marine-ink);
+  }
+  .mark {
+    position: relative; flex: none;
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--marine-ink);
+    border-radius: var(--r-sm);
+  }
+  .mark::after {
+    content: ""; position: absolute; left: 3px; top: 3px;
+    width: 8px; height: 6px;
+    background: var(--marine-ink);
+  }
+  .wordmark { font-size: var(--t-title); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .mast-main {
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-meta);
+    color: var(--muted);
+  }
+  .crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .crumbs .here { color: var(--ink); font-weight: 600; }
+  .mast-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .quiet { border: 0; background: none; padding: 8px 0; font-size: var(--t-meta); color: var(--muted); }
+  .quiet:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Shell */
+  .shell { min-height: 0; display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--insp-w); }
+
+  /* Asset rail */
+  .rail {
+    min-height: 0;
+    display: flex; flex-direction: column;
+    padding: 16px 12px;
+    background: var(--marine);
+    color: var(--marine-soft);
+  }
+  .rail-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 8px 8px; }
+  .rail-head h2 { font-size: var(--t-body); font-weight: 600; color: var(--marine-ink); }
+  .rail-count { font-size: var(--t-meta); color: var(--marine-muted); }
+  .rail-filter {
+    flex: none;
+    height: 36px; margin: 0 4px 8px; padding: 0 12px;
+    border: 1px solid var(--marine-3);
+    border-radius: var(--r-md);
+    background: var(--marine-2);
+    color: var(--marine-ink);
+    font-size: var(--t-meta);
+  }
+  .rail-filter::placeholder { color: var(--marine-muted); }
+  .rail-list {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column;
+    scrollbar-width: thin; scrollbar-color: var(--marine-3) transparent;
+  }
+  .asset {
+    position: relative; isolation: isolate;
+    flex: none;
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 4px 8px;
+    border: 0; border-radius: var(--r-sm);
+    background: none;
+    text-align: left;
+    color: var(--marine-soft);
+  }
+  .asset::before {
+    content: ""; position: absolute; inset: 0 -4px; z-index: -1;
+    border-radius: var(--r-sm);
+    background: transparent;
+    transition: background-color 160ms var(--ease);
+  }
+  .asset:hover::before { background: var(--marine-2); }
+  .asset.is-active::before { background: var(--marine-2); }
+  .asset-thumb {
+    flex: none;
+    display: grid; place-items: center;
+    width: 48px; height: 36px;
+    overflow: hidden;
+    border-radius: var(--r-sm);
+    background: var(--marine-2);
+    color: var(--marine-muted);
+    font-size: var(--t-meta); font-weight: 700;
+  }
+  .asset-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .asset-text { display: flex; flex-direction: column; min-width: 0; }
+  .asset-text strong {
+    font-size: var(--t-body); font-weight: 400; line-height: 20px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .asset-text span {
+    font-size: var(--t-meta); line-height: 17px; color: var(--marine-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .asset.is-active .asset-text strong { color: var(--marine-ink); font-weight: 600; }
+
+  /* Studio: toolbar, stage, filmstrip */
+  .studio { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--stone); }
+  .toolbar {
+    flex: none;
+    height: 48px;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .file-tabs { display: flex; align-items: stretch; gap: 20px; min-width: 0; height: 48px; }
+  .file-tab {
+    position: relative;
+    border: 0; background: none; padding: 0;
+    font-size: var(--t-meta); color: var(--muted);
+    white-space: nowrap;
+  }
+  .file-tab:hover { color: var(--ink); }
+  .file-tab.is-active { color: var(--ink); font-weight: 600; }
+  .file-tab.is-active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; background: var(--ink);
+  }
+  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .seg {
+    display: inline-flex; align-items: stretch;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+  }
+  .seg-item {
+    height: 30px; padding: 0 12px;
+    border: 0; border-radius: 5px; background: none;
+    font-size: var(--t-meta); color: var(--muted);
+    white-space: nowrap;
+  }
+  .seg-item:hover { color: var(--ink); }
+  .seg-item.is-active { background: var(--paper-2); color: var(--ink); font-weight: 600; }
+
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stage-head { flex: none; padding: 12px 24px 8px; }
+  .stage-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .stage-name { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .stage-name h1 { font-size: var(--t-title); font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+  .stage-meta, .stage-file { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; }
+  .run-note { margin-top: 2px; font-size: var(--t-meta); color: var(--muted); }
+  .run-note strong { margin-right: 8px; color: var(--ink); font-weight: 600; }
+  .stage-body {
+    flex: 1; min-height: 0;
+    container-type: size;
+    display: grid; place-items: center;
+    overflow: hidden;
+    padding: 4px 24px 8px;
+  }
+  .artboard {
+    position: relative;
+    width: 100%;
+    width: min(100cqw, calc(100cqh * 4 / 3));
+    aspect-ratio: 4 / 3;
+    box-shadow: 0 16px 40px -20px rgba(15, 26, 28, 0.4);
+  }
+  .artboard img { width: 100%; height: 100%; object-fit: cover; }
+  .region {
+    position: absolute;
+    padding: 0;
+    border: 2px solid var(--major-mark);
+    background: rgba(238, 176, 74, 0.12);
+  }
+  .region-minor { border: 1.5px solid var(--minor-mark); background: rgba(185, 199, 211, 0.1); }
+  .region-keep { border: 1.5px dashed var(--keep-mark); background: none; }
+  .region.is-selected { outline: 2px solid rgba(255, 255, 255, 0.85); outline-offset: 2px; }
+  .region-tag {
+    position: absolute; left: -2px; bottom: 100%;
+    margin-bottom: 4px; padding: 8px 12px;
+    border-radius: var(--r-sm);
+    background: var(--major-mark);
+    color: var(--ink);
+    font-size: var(--t-meta); font-weight: 600; line-height: 1.35;
+    white-space: nowrap;
+  }
+  .region-minor .region-tag { background: var(--minor-mark); }
+  .region-keep .region-tag { left: -1.5px; background: var(--keep-mark); }
+  .filmstrip { flex: none; padding: 12px 24px; background: var(--paper); border-top: 1px solid var(--line); }
+  .strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+  .strip-head h2 { font-size: var(--t-body); font-weight: 600; }
+  .strip-head h2 span { margin-left: 8px; font-size: var(--t-meta); font-weight: 400; color: var(--muted); }
+  .strip-head p { font-size: var(--t-meta); color: var(--muted); }
+  .frames { display: flex; gap: var(--gap); }
+  .frame {
+    position: relative;
+    flex: 0 1 112px; min-width: 0;
+    display: flex; flex-direction: column;
+    padding: 22px 0 0;
+    border: 0; background: none;
+    text-align: left;
+    color: var(--muted);
+  }
+  .frame::before {
+    content: ""; position: absolute; top: 6px; left: 0; right: calc(-1 * var(--gap));
+    height: 1px; background: var(--graph);
+  }
+  .frame:first-child::before { left: 50%; }
+  .frame:last-child::before { right: 50%; }
+  .frame::after {
+    content: ""; position: absolute; top: 1px; left: 50%;
+    width: 10px; height: 10px; margin-left: -5px;
+    border: 1px solid var(--graph); border-radius: 50%;
+    background: var(--paper);
+  }
+  .stem { position: absolute; top: 11px; left: 50%; width: 1px; height: 11px; background: var(--graph); }
+  .frame img {
+    width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+    border: 1px solid var(--line); border-radius: var(--r-sm);
+    background: var(--stone);
+  }
+  .frame-id { margin-top: 4px; font-family: var(--mono); font-size: var(--t-meta); line-height: 18px; }
+  .frame-note { font-size: var(--t-meta); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .frame.is-current { color: var(--ink); }
+  .frame.is-current img { border: 2px solid var(--ink); }
+  .frame.is-current::after { border-color: var(--ink); background: var(--ink); }
+  .frame.is-current .frame-id { font-weight: 600; }
+  .frame.is-current .frame-note { color: var(--ink); }
+  .frame.is-fork::before { display: none; }
+  .frame.is-fork::after { top: 12px; }
+  .frame.is-fork .stem { display: none; }
+  .elbow {
+    position: absolute; top: 6px; right: 50%;
+    width: calc(100% + var(--gap)); height: 11px;
+    border-left: 1px solid var(--graph); border-bottom: 1px solid var(--graph);
+  }
+  .pass { position: absolute; top: 6px; left: 0; right: calc(-1 * var(--gap)); height: 1px; background: var(--graph); }
+
+  /* Review inspector */
+  .inspector {
+    min-height: 0;
+    display: flex; flex-direction: column;
+    padding: 12px var(--pad);
+    background: var(--paper);
+    border-left: 1px solid var(--line);
+  }
+  .insp-scroll {
+    flex: 1; min-height: 0; overflow-y: auto;
+    margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad);
+    scrollbar-width: thin; scrollbar-color: var(--line-2) transparent;
+  }
+  .sec { padding-top: 12px; }
+  .sec:first-child { padding-top: 0; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .sec-head h2 { font-size: var(--t-body); font-weight: 600; }
+  .sec-head p { font-size: var(--t-meta); color: var(--muted); }
+
+  .note { padding: 12px 0; }
+  .note + .note { border-top: 1px solid var(--line); }
+  .note.is-selected { margin: 0 calc(-1 * var(--pad)); padding: 12px var(--pad); background: var(--paper-2); }
+  .note-meta {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 4px;
+    font-size: var(--t-meta); line-height: 20px; color: var(--muted);
+  }
+  .note-key { font-family: var(--mono); font-weight: 700; }
+  .key-major { color: var(--major-ink); }
+  .key-minor { color: var(--minor-ink); }
+  .key-keep { color: var(--keep-ink); }
+  .note-meta strong { color: var(--ink); font-weight: 600; }
+  .note-meta time { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .note-text { font-size: var(--t-body); line-height: 1.45; text-wrap: pretty; }
+  .crop {
+    width: 100%; height: 44px; margin-top: 8px;
+    object-fit: cover;
+    border: 1px solid var(--line); border-radius: var(--r-sm);
+  }
+  .note-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
+  .claim { font-size: var(--t-meta); color: var(--accent); }
+  .note-actions { display: flex; gap: 12px; margin-left: auto; }
+  .act { border: 0; background: none; padding: 0; font-size: var(--t-meta); color: var(--muted); }
+  .act:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .act-strong { color: var(--ink); font-weight: 600; }
+
+  .props {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) 64px minmax(0, 1fr);
+    column-gap: 12px; row-gap: 4px;
+    font-size: var(--t-meta); line-height: 22px;
+  }
+  .props dt { color: var(--muted); }
+  .props dd { color: var(--ink); }
+  .props .wide { grid-column: 2 / -1; }
+
+  .tree li { position: relative; }
+  .tree ol { margin-left: 12px; }
+  .tree li::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px; background: var(--graph);
+  }
+  .tree li:last-child::before, .tree li:has(> ol)::before { bottom: auto; height: 11px; }
+  .tree li::after {
+    content: ""; position: absolute; left: 0; top: 11px;
+    width: 8px; height: 1px; background: var(--graph);
+  }
+  .tree-row {
+    display: flex; align-items: baseline; gap: 8px;
+    height: 22px; padding-left: 16px;
+    font-size: var(--t-meta); line-height: 22px; color: var(--muted);
+  }
+  .tree-row .mono { color: var(--ink); }
+  .tree-row time { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .tree li.is-current > .tree-row { font-weight: 600; }
+  .tree li.is-current > .tree-row .mono { color: var(--ink); }
+  .tree li.is-current > .tree-row span { color: var(--ink); }
+
+  .export { flex: none; margin-top: 12px; border-top: 1px solid var(--line); }
+  .export-rows { display: grid; grid-template-columns: 148px minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: center; }
+  .export-rows p { font-size: var(--t-meta); line-height: 1.4; color: var(--muted); }
+  .btn {
+    height: 34px; padding: 0 12px;
+    border: 1px solid var(--line-2); border-radius: var(--r-md);
+    background: var(--paper);
+    font-size: var(--t-meta); color: var(--ink);
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn-primary { border-color: var(--ink); background: var(--ink); color: var(--paper); font-weight: 600; }
+  .btn-primary:hover { border-color: var(--ink); background: #000; }
+
+  @media (max-width: 1320px) {
+    :root { --rail-w: 240px; --insp-w: 336px; }
+    .asset-thumb { width: 44px; height: 33px; }
+    .toolbar { padding: 0 20px; }
+    .stage-head, .filmstrip { padding-left: 20px; padding-right: 20px; }
+    .stage-body { padding-left: 20px; padding-right: 20px; }
+  }
+  @media (max-width: 1100px) {
+    :root { --rail-w: 208px; --insp-w: 304px; --pad: 16px; }
+    .asset-thumb { width: 40px; height: 30px; }
+    .asset-text span { display: none; }
+    .file-tabs { gap: 12px; }
+    .toolbar-right { gap: 12px; }
+    .stage-file { display: none; }
+    .export-rows { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; grid-template-rows: 48px auto; }
+    .masthead { grid-template-columns: auto minmax(0, 1fr); }
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .rail { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; }
+    .rail-head { padding: 0 8px 0 0; gap: 8px; }
+    .rail-filter { margin: 0; width: 200px; }
+    .rail-list { flex-direction: row; overflow-x: auto; gap: 8px; }
+    .asset { width: auto; }
+    .asset-text span { display: none; }
+    .stage { height: 520px; }
+    .inspector { border-left: 0; border-top: 1px solid var(--line); }
+    .insp-scroll { overflow: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="wordmark">Mockup Studio</span>
+    </div>
+    <div class="mast-main">
+      <nav class="crumbs" aria-label="Location">
+        <span>demo-project</span>
+        <span aria-hidden="true">/</span>
+        <span class="here">lighthouse</span>
+      </nav>
+      <div class="mast-right">
+        <span class="num">Saved 13:10</span>
+        <button class="quiet" type="button">Switch project</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="rail" aria-label="Assets">
+      <div class="rail-head">
+        <h2>Assets</h2>
+        <span class="rail-count num">14</span>
+      </div>
+      <input class="rail-filter" type="search" placeholder="Filter assets" aria-label="Filter assets">
+      <div class="rail-list">
+        <button class="asset is-active" type="button" aria-current="true">
+          <span class="asset-thumb"><img src="lh-003.png" alt=""></span>
+          <span class="asset-text"><strong>lighthouse</strong><span>image · 5 generations</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">UI</span>
+          <span class="asset-text"><strong>studio-look</strong><span>ui · 10 generations</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">3D</span>
+          <span class="asset-text"><strong>orbit-cube</strong><span>model3d · 1 generation</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">ICO</span>
+          <span class="asset-text"><strong>check-icon</strong><span>icon-set · 1 generation</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">UI</span>
+          <span class="asset-text"><strong>landing-mock</strong><span>ui · 1 generation</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb"><img src="lh-001.png" alt="" style="object-position: 80% 20%"></span>
+          <span class="asset-text"><strong>hero-comp</strong><span>image · 2 generations</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">ICO</span>
+          <span class="asset-text"><strong>beacon-mark</strong><span>icon-set · 4 generations</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">Aa</span>
+          <span class="asset-text"><strong>type-specimen</strong><span>type · 2 generations</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">UI</span>
+          <span class="asset-text"><strong>nav-sketch</strong><span>ui · 3 generations</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb"><img src="lh-002.png" alt="" style="object-position: 30% 80%"></span>
+          <span class="asset-text"><strong>shadow-test</strong><span>image · 1 generation</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">ICO</span>
+          <span class="asset-text"><strong>favicon-set</strong><span>icon-set · 1 generation</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb"><img src="lh-001.png" alt="" style="object-position: 20% 70%"></span>
+          <span class="asset-text"><strong>poster-draft</strong><span>image · 2 generations</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">UI</span>
+          <span class="asset-text"><strong>og-card</strong><span>ui · 1 generation</span></span>
+        </button>
+        <button class="asset" type="button">
+          <span class="asset-thumb">ICO</span>
+          <span class="asset-text"><strong>icon-grid</strong><span>icon-set · 1 generation</span></span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="studio">
+      <div class="toolbar">
+        <div class="file-tabs" role="group" aria-label="Files in this generation">
+          <button class="file-tab is-active" type="button" aria-pressed="true">lighthouse.png</button>
+          <button class="file-tab" type="button" aria-pressed="false">thumb.png</button>
+          <button class="file-tab" type="button" aria-pressed="false">manifest.json</button>
+        </div>
+        <div class="toolbar-right">
+          <div class="seg" role="group" aria-label="Stage mode">
+            <button class="seg-item is-active" type="button" aria-pressed="true">Review</button>
+            <button class="seg-item" type="button" aria-pressed="false">Annotate</button>
+            <button class="seg-item" type="button" aria-pressed="false">Compare</button>
+          </div>
+          <button class="quiet" type="button">Solo view</button>
+        </div>
+      </div>
+
+      <section class="stage" aria-label="Generation preview">
+        <div class="stage-head">
+          <div class="stage-title">
+            <div class="stage-name">
+              <h1>lighthouse</h1>
+              <p class="stage-meta"><span class="mono">lh-003</span> · round 3 · from <span class="mono">lh-002</span></p>
+            </div>
+            <p class="stage-file num">1024 × 768 · PNG · 90 KB</p>
+          </div>
+          <p class="run-note"><strong>Generation note</strong>More contrast. The sky band and the beam still look off.</p>
+        </div>
+
+        <div class="stage-body">
+          <figure class="artboard">
+            <img src="lh-003.png" alt="Lighthouse generation lh-003 with three annotated regions">
+            <button class="region is-selected" type="button" style="left:0;top:8.3%;width:43%;height:18.4%" aria-label="Annotation A, major, sky band">
+              <span class="region-tag">A · Sky band</span>
+            </button>
+            <button class="region region-minor" type="button" style="left:76%;top:27%;width:20%;height:18%" aria-label="Annotation B, minor, beam">
+              <span class="region-tag">B · Beam</span>
+            </button>
+            <button class="region region-keep" type="button" style="left:38%;top:66%;width:28%;height:14%" aria-label="Annotation C, keep, tower base">
+              <span class="region-tag">C · Keep</span>
+            </button>
+          </figure>
+        </div>
+
+      </section>
+
+      <section class="filmstrip" aria-label="Generations">
+        <div class="strip-head">
+          <h2>Generations<span class="num">5</span></h2>
+          <p>2 revisions</p>
+        </div>
+        <div class="frames">
+          <button class="frame" type="button" aria-label="lh-001, round 1, root">
+            <span class="stem" aria-hidden="true"></span>
+            <img src="lh-001.png" alt="">
+            <span class="frame-id">lh-001</span>
+            <span class="frame-note num">09:00</span>
+          </button>
+          <button class="frame" type="button" aria-label="lh-002, round 2, from lh-001">
+            <span class="stem" aria-hidden="true"></span>
+            <img src="lh-002.png" alt="">
+            <span class="frame-id">lh-002</span>
+            <span class="frame-note num">09:20</span>
+          </button>
+          <button class="frame is-current" type="button" aria-current="true" aria-label="lh-003, round 3, from lh-002, current">
+            <span class="stem" aria-hidden="true"></span>
+            <img src="lh-003.png" alt="">
+            <span class="frame-id">lh-003</span>
+            <span class="frame-note">3 annotations</span>
+          </button>
+          <button class="frame is-fork" type="button" aria-label="lh-004, round 4, from lh-003, addresses annotation A">
+            <span class="pass" aria-hidden="true"></span>
+            <span class="elbow" aria-hidden="true"></span>
+            <img src="lh-002.png" alt="" style="object-position: 30% 20%">
+            <span class="frame-id">lh-004</span>
+            <span class="frame-note">addresses A</span>
+          </button>
+          <button class="frame" type="button" aria-label="lh-005, round 4, from lh-003, addresses annotation B">
+            <span class="stem" aria-hidden="true"></span>
+            <img src="lh-001.png" alt="" style="object-position: 80% 30%">
+            <span class="frame-id">lh-005</span>
+            <span class="frame-note">addresses B</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="inspector" aria-label="Review inspector">
+      <div class="insp-scroll">
+        <section class="sec" aria-labelledby="notes-h">
+          <div class="sec-head">
+            <h2 id="notes-h">Annotations</h2>
+            <p>2 open · 1 accepted</p>
+          </div>
+
+          <article class="note is-selected">
+            <p class="note-meta"><span class="note-key key-major">A</span><strong>Major</strong><span>Open</span><time datetime="2026-12-14T11:39">11:39</time></p>
+            <p class="note-text">The sky band is too cold and green. It fights the warm beam.</p>
+            <img class="crop" src="lh-003.png" alt="Crop of the sky band region in lh-003" style="object-position: 21% 17%">
+            <div class="note-foot">
+              <p class="claim"><span class="mono">lh-004</span> addresses this</p>
+              <div class="note-actions">
+                <button class="act act-strong" type="button">Accept</button>
+                <button class="act" type="button">Reject</button>
+                <button class="act" type="button">Edit</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="note">
+            <p class="note-meta"><span class="note-key key-minor">B</span><strong>Minor</strong><span>Open</span><time datetime="2026-12-14T12:23">12:23</time></p>
+            <p class="note-text">The beam fades before the frame edge.</p>
+            <div class="note-foot">
+              <p class="claim"><span class="mono">lh-005</span> addresses this</p>
+              <div class="note-actions">
+                <button class="act act-strong" type="button">Accept</button>
+                <button class="act" type="button">Reject</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="note">
+            <p class="note-meta"><span class="note-key key-keep">C</span><strong>Keep</strong><span>Accepted</span><time datetime="2026-12-14T11:39">11:39</time></p>
+            <p class="note-text">Tower base and waterline are clean.</p>
+          </article>
+        </section>
+
+        <section class="sec" aria-labelledby="props-h">
+          <div class="sec-head">
+            <h2 id="props-h">Properties</h2>
+          </div>
+          <dl class="props">
+            <dt>Prompt</dt><dd class="wide">A lighthouse at dusk, painterly poster</dd>
+            <dt>Model</dt><dd class="wide mono">demo-svg-renderer</dd>
+            <dt>Seed</dt><dd class="mono">13</dd>
+            <dt>Variant</dt><dd class="mono">contrast</dd>
+          </dl>
+        </section>
+
+        <section class="sec" aria-labelledby="lineage-h">
+          <div class="sec-head">
+            <h2 id="lineage-h">Lineage</h2>
+          </div>
+          <ol class="tree">
+            <li>
+              <div class="tree-row"><span class="mono">lh-001</span><span>round 1</span><time datetime="2026-12-14T09:00">09:00</time></div>
+            </li>
+            <li>
+              <div class="tree-row"><span class="mono">lh-002</span><span>round 2</span><time datetime="2026-12-14T09:20">09:20</time></div>
+            </li>
+            <li class="is-current">
+              <div class="tree-row"><span class="mono">lh-003</span><span>round 3</span><time datetime="2026-12-14T09:40">09:40</time></div>
+              <ol>
+                <li>
+                  <div class="tree-row"><span class="mono">lh-004</span><span>round 4 · addresses A</span><time datetime="2026-12-14T12:50">12:50</time></div>
+                </li>
+                <li>
+                  <div class="tree-row"><span class="mono">lh-005</span><span>round 4 · addresses B</span><time datetime="2026-12-14T13:05">13:05</time></div>
+                </li>
+              </ol>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="sec export" aria-labelledby="export-h">
+        <div class="sec-head">
+          <h2 id="export-h">Export</h2>
+          <p class="mono">rev_mxn79r4phcsh</p>
+        </div>
+        <div class="export-rows">
+          <button class="btn btn-primary" type="button">Prepare next run</button>
+          <p>Brief and manifest template for the agent.</p>
+          <button class="btn" type="button">Export packet</button>
+          <p>JSON, summary, instruction and crops.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

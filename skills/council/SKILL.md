@@ -21,8 +21,11 @@ These are the only members allowed on a council. Pick the ids at run time from t
 | MiniMax M4 | `opencode-go/minimax-m4` | general reasoning |
 | MiMo V2.6 Pro | `opencode-go/mimo-v2.6-pro` | general reasoning |
 | SubQ Savant 1.4 | `opencode-go/subq-savant-1.4-free` | general reasoning |
+| Qwen4 Ultrafast | `colab-qwen/colab-qwen-ultrafast` | general reasoning, fast local engine |
 
 SubQ Savant 1.4 is free-tier and in beta, so it can hit a usage limit. If it does, report that and run the council without it.
+
+Qwen4 Ultrafast runs on your own Colab session, not on a hosted provider. Start it with `qwen-colab up ultrafast` before the council, and if it is not running, say so and run the council without it.
 
 The default council is GLM-5.3, MiniMax M4, and DeepSeek V4.1. Add or drop members when the user names them, when the work is multi-modal (use GLM-5.3 Flash in place of GLM-5.3), or when the question is narrow enough that three would waste tokens.
 
