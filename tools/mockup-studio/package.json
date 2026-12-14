@@ -24,6 +24,7 @@
     "demo:emit": "tsx examples/demo-project/scripts/emit.ts",
     "demo:verify": "tsx examples/demo-project/scripts/verify.ts",
     "demo:accept": "tsx examples/demo-project/scripts/acceptance.ts",
+    "demo:concepts": "tsx scripts/emit-concepts.ts",
     "ui:check": "node scripts/ui-check.mjs http://127.0.0.1:4517"
   },
   "dependencies": {
