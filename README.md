@@ -14,7 +14,7 @@ My personal repository of skills I use for my side projects. Focused on making r
   - `mockup-studio/`: Put visual work in Mockup Studio. Emit a run bundle for any image, 3D model, UI mockup, type specimen or icon set, open the studio, and give the user the link.
   - `mockup-revise/`: Act on a Mockup Studio revision brief or review packet and emit the next generation bundle that answers every annotation.
   - `mockup-prune/`: Delete old generations and the annotations, crops and exported packets that point at them.
-  - `come-again/`, `converge/`, `google-developer-docs-style/`, `mac-computer-use/`, `speak-normal/`: writing, review and desktop helpers.
+  - `come-again/`, `converge/`, `google-developer-docs-style/`, `speak-normal/`: writing and review helpers.
 - `tools/mockup-studio/`: the local visual review studio behind the `mockup` CLI.
 
 Run `make install` to symlink the skills into your agent runtimes and put `mockup` on PATH (it needs `npm --prefix tools/mockup-studio run build` once).
