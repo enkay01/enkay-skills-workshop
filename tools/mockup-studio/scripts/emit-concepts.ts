@@ -129,6 +129,33 @@ const CONCEPTS: Concept[] = [
     createdAt: "2026-12-14T13:50:00Z",
     sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }],
   },
+  {
+    id: "look-g-harbor",
+    html: "gauntlet-polish.html",
+    pngBase: "gauntlet-polish",
+    title: "Harbor",
+    note: "Cool stone and navy in the ui-polish lane. Three type sizes, no nested cards, and the filmstrip as plain thumbnails under the canvas.",
+    createdAt: "2026-12-14T14:20:00Z",
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }],
+  },
+  {
+    id: "look-h-condition-report",
+    html: "gauntlet-impeccable.html",
+    pngBase: "gauntlet-impeccable",
+    title: "Condition report",
+    note: "Paper and stone around a marine stage in the impeccable lane. Numbered annotation markers map the stage, the crops and the inspector list.",
+    createdAt: "2026-12-14T14:30:00Z",
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }],
+  },
+  {
+    id: "look-i-forest",
+    html: "gauntlet-gemini.html",
+    pngBase: "gauntlet-gemini",
+    title: "Forest rail",
+    note: "Forest rail over silver and paper in the gemini-frontend-design lane. The workspace is the first screen, with one segmented stage control and a lineage strip.",
+    createdAt: "2026-12-14T14:40:00Z",
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }],
+  },
 ];
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });

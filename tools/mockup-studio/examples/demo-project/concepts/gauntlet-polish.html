@@ -7,20 +7,18 @@
 <style>
   :root {
     color-scheme: light;
-    --ground: #e4e8eb;
-    --surface: #f7f8f9;
-    --surface-2: #eceff2;
-    --ink: #141a1f;
-    --ink-2: #3a444d;
-    --muted: #56606a;
-    --line: #d4d9de;
-    --line-2: #b8c0c8;
-    --accent: #0e5a63;
-    --accent-strong: #0a4a52;
+    --ground: #e1e7ee;
+    --surface: #f6f8fb;
+    --surface-2: #e9eef4;
+    --ink: #121820;
+    --ink-2: #38434f;
+    --line: #d1d9e2;
+    --line-2: #b5c0cc;
+    --accent: #0d3a5c;
+    --accent-strong: #0a2f4b;
     --accent-ink: #ffffff;
-    --major: #a35a00;
-    --minor: #4a5a6a;
-    --danger: #a32d22;
+    --major: #7d4700;
+    --minor: #4b5a6b;
     --sans: "Avenir Next", "Segoe UI", sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --r-card: 10px;
@@ -86,41 +84,41 @@
     background: var(--surface);
   }
   .brand-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-  .crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--muted); }
+  .crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; color: var(--ink-2); }
   .crumbs a { text-decoration: none; white-space: nowrap; }
   .crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .crumb-here { color: var(--ink); font-weight: 600; white-space: nowrap; }
   .top-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
-  .save { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .save { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
   .quiet {
     border: 0;
     background: none;
     padding: 8px 4px;
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--ink-2);
     white-space: nowrap;
     transition: color 150ms var(--ease);
   }
   .quiet:hover { color: var(--ink); }
   .avatar {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     flex: none;
     display: grid;
     place-items: center;
     border: 1px solid var(--line);
     border-radius: 50%;
     background: var(--surface-2);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--ink-2);
   }
 
   /* Shell */
   .shell {
     height: calc(100vh - 48px);
     display: grid;
-    grid-template-columns: 248px minmax(0, 1fr) 360px;
+    grid-template-columns: 256px minmax(0, 1fr) 400px;
   }
 
   /* Asset rail */
@@ -137,8 +135,8 @@
     justify-content: space-between;
     padding: 16px 16px 8px;
   }
-  .rail-title { font-size: 13px; font-weight: 600; }
-  .rail-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rail-title { font-size: 16px; font-weight: 600; }
+  .rail-count { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .assets {
     flex: 1;
     min-height: 0;
@@ -149,15 +147,15 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 52px;
+    min-height: 56px;
     padding: 8px;
     border-radius: var(--r-control);
     text-decoration: none;
-    color: var(--muted);
-    transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    color: var(--ink-2);
+    transition: background-color 150ms var(--ease);
   }
-  .asset:hover { background: var(--surface-2); color: var(--ink); }
-  .asset[aria-current="page"] { background: var(--surface-2); color: var(--ink); }
+  .asset:hover { background: var(--surface-2); }
+  .asset[aria-current="page"] { background: var(--surface-2); }
   .thumb {
     width: 40px;
     height: 30px;
@@ -168,7 +166,7 @@
     border: 1px solid var(--line);
     border-radius: var(--r-inner);
     background: var(--surface-2);
-    color: var(--muted);
+    color: var(--ink-2);
   }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .thumb svg { width: 16px; height: 16px; }
@@ -182,14 +180,7 @@
     white-space: nowrap;
   }
   .asset[aria-current="page"] .asset-name { font-weight: 600; }
-  .asset-meta { font-size: 13px; line-height: 1.25; color: var(--muted); white-space: nowrap; }
-  .asset-time {
-    margin-left: auto;
-    flex: none;
-    font-size: 13px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
+  .asset-meta { font-size: 15px; line-height: 1.25; color: var(--ink-2); white-space: nowrap; }
   .rail-foot {
     display: flex;
     flex-direction: column;
@@ -205,12 +196,12 @@
     padding: 8px 0;
     border: 0;
     background: none;
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--ink-2);
     transition: color 150ms var(--ease);
   }
   .new-asset:hover { color: var(--ink); }
-  .storage { font-size: 13px; color: var(--muted); }
+  .storage { font-size: 15px; color: var(--ink-2); }
 
   /* Centre column */
   .studio {
@@ -221,7 +212,7 @@
     background: var(--ground);
   }
   .toolbar {
-    height: 48px;
+    height: 56px;
     flex: none;
     display: flex;
     align-items: center;
@@ -229,31 +220,6 @@
     padding: 0 24px;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
-  }
-  .file-tabs { display: flex; align-items: center; gap: 16px; min-width: 0; }
-  .file-tab {
-    position: relative;
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    border: 0;
-    background: none;
-    padding: 0;
-    font-size: 13px;
-    color: var(--muted);
-    white-space: nowrap;
-    transition: color 150ms var(--ease);
-  }
-  .file-tab:hover { color: var(--ink); }
-  .file-tab[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-  .file-tab[aria-pressed="true"]::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -6px;
-    height: 2px;
-    background: var(--ink);
   }
   .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 
@@ -266,11 +232,11 @@
   }
   .seg-item {
     position: relative;
+    padding: 8px 12px;
     border: 0;
     background: none;
-    padding: 8px 12px;
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--ink-2);
     white-space: nowrap;
     transition: color 150ms var(--ease);
   }
@@ -288,25 +254,25 @@
   }
 
   .btn {
-    height: 32px;
+    height: 40px;
     padding: 0 12px;
     border: 1px solid var(--line-2);
     border-radius: var(--r-control);
     background: var(--surface);
-    font-size: 13px;
+    font-size: 15px;
     color: var(--ink);
     white-space: nowrap;
     transition: border-color 150ms var(--ease), background-color 150ms var(--ease), color 150ms var(--ease);
   }
-  .btn:hover { border-color: var(--muted); }
+  .btn:hover { border-color: var(--ink-2); }
   .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
   .btn-primary {
-    height: 32px;
+    height: 40px;
     padding: 0 16px;
     border: 1px solid var(--accent);
     border-radius: var(--r-control);
     background: var(--accent);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--accent-ink);
     white-space: nowrap;
@@ -320,15 +286,27 @@
     flex: none;
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 24px 12px;
+    gap: 24px;
+    padding: 12px 24px 8px;
   }
   .stage-head h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+  .file-tabs { display: flex; align-items: baseline; gap: 16px; }
+  .file-tab {
+    border: 0;
+    background: none;
+    padding: 0;
+    font-size: 15px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    transition: color 150ms var(--ease);
+  }
+  .file-tab:hover { color: var(--ink); }
+  .file-tab[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
   .stage-meta {
+    margin-left: auto;
     font-family: var(--mono);
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--ink-2);
     white-space: nowrap;
   }
   .stage-body {
@@ -369,11 +347,11 @@
     top: 0;
     display: inline-flex;
     align-items: center;
-    height: 24px;
+    height: 30px;
     padding: 0 8px;
     border-radius: 2px;
     background: var(--major);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     color: #fff;
     white-space: nowrap;
@@ -389,8 +367,8 @@
     border-top: 1px solid var(--line);
   }
   .strip-head { display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; }
-  .strip-title { font-size: 13px; font-weight: 600; }
-  .strip-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .strip-title { font-size: 15px; font-weight: 600; }
+  .strip-count { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .frames { display: flex; gap: 16px; }
   .frame {
     flex: none;
@@ -398,29 +376,21 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-card);
-    background: var(--surface);
+    padding: 0;
+    border: 0;
+    background: none;
     text-align: left;
-    transition: border-color 150ms var(--ease);
   }
-  .frame:hover { border-color: var(--line-2); }
-  .frame[aria-pressed="true"] { border-color: var(--ink); }
-  .frame img { width: 120px; height: 90px; object-fit: cover; border-radius: var(--r-inner); }
+  .frame img { width: 136px; height: 102px; object-fit: cover; border-radius: 2px; }
+  .frame[aria-pressed="true"] img { outline: 2px solid var(--ink); outline-offset: 2px; }
   .frame-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .frame-id { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+  .frame-id { font-family: var(--mono); font-size: 15px; color: var(--ink-2); }
   .frame[aria-pressed="true"] .frame-id { color: var(--ink); font-weight: 600; }
-  .frame-from { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .frame-new {
-    justify-content: center;
-    gap: 4px;
-    border-style: dashed;
-    color: var(--muted);
-  }
-  .frame-new:hover { color: var(--ink); border-color: var(--muted); }
-  .frame-new-title { font-size: 13px; font-weight: 600; }
-  .frame-new-meta { font-size: 13px; }
+  .frame-from { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+  .frame-new { justify-content: center; gap: 4px; color: var(--ink-2); }
+  .frame-new:hover { color: var(--ink); }
+  .frame-new-title { font-size: 15px; font-weight: 600; }
+  .frame-new-meta { font-size: 15px; }
 
   /* Inspector */
   .inspector {
@@ -446,10 +416,10 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
   }
   .notes { display: flex; flex-direction: column; gap: 8px; }
-  .notes-empty { font-size: 13px; color: var(--muted); }
+  .notes-empty { font-size: 15px; color: var(--ink-2); }
 
   .note {
     display: flex;
@@ -462,22 +432,22 @@
     transition: border-color 150ms var(--ease);
   }
   .note[aria-current="true"] { border-color: var(--ink); }
-  .note-head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+  .note-head { display: flex; align-items: center; gap: 8px; }
   .note-key {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     flex: none;
     display: grid;
     place-items: center;
     border-radius: var(--r-inner);
     background: var(--surface-2);
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--ink-2);
   }
   .note[aria-current="true"] .note-key { background: var(--ink); color: var(--surface); }
-  .sev { font-size: 13px; font-weight: 600; }
+  .sev { font-size: 15px; font-weight: 600; }
   .sev[data-severity="major"] { color: var(--major); }
   .sev[data-severity="minor"] { color: var(--minor); }
   .sev[data-severity="keep"] { color: var(--accent); }
@@ -487,43 +457,21 @@
     border: 1px solid var(--line);
     border-radius: var(--r-control);
     background: var(--surface);
-    font-size: 13px;
+    font-size: 15px;
     color: var(--ink);
   }
-  .note-body { display: flex; align-items: flex-start; gap: 12px; }
   .note-text { font-size: 16px; line-height: 1.45; text-wrap: pretty; }
-  .note[data-status="resolved"] .note-text { color: var(--muted); }
-
-  .crop {
-    position: relative;
-    display: none;
-    flex: none;
-    width: 96px;
-    height: 68px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--r-inner);
-    background: var(--surface-2);
-  }
-  .note[aria-current="true"] .crop { display: block; }
-  .crop img {
-    position: absolute;
-    max-width: none;
-    width: calc(96px / var(--rw));
-    height: auto;
-    left: calc(-96px * var(--rx) / var(--rw));
-    top: calc(34px - (var(--ry) + var(--rh) / 2) * 72px / var(--rw));
-  }
+  .note[data-status="resolved"] .note-text { color: var(--ink-2); }
 
   .block { display: flex; flex-direction: column; gap: 8px; }
-  .block h3 { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .block h3 { font-size: 15px; font-weight: 600; color: var(--ink-2); }
   .props {
     display: grid;
     grid-template-columns: 76px minmax(0, 1fr);
     gap: 4px 12px;
   }
-  .props dt { font-size: 13px; color: var(--muted); }
-  .props dd { font-size: 13px; color: var(--ink); }
+  .props dt { font-size: 15px; color: var(--ink-2); }
+  .props dd { font-size: 15px; color: var(--ink); }
 
   .chain { position: relative; padding-left: 16px; }
   .chain::before {
@@ -540,8 +488,8 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    padding: 4px 0;
-    font-size: 13px;
+    padding: 2px 0;
+    font-size: 15px;
   }
   .chain li::before {
     content: "";
@@ -557,28 +505,27 @@
   .chain li[aria-current="true"]::before { background: var(--ink); border-color: var(--ink); }
   .chain-id { font-family: var(--mono); color: var(--ink-2); }
   .chain li[aria-current="true"] .chain-id { color: var(--ink); font-weight: 600; }
-  .chain-time { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .chain-state { margin-left: auto; color: var(--muted); }
+  .chain-time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .chain-state { margin-left: auto; color: var(--ink-2); }
 
   .checks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-2); cursor: pointer; }
   .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
   .export-row { display: flex; align-items: center; gap: 12px; }
   .link {
     border: 0;
     background: none;
     padding: 0;
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--ink-2);
     text-decoration: underline;
     text-underline-offset: 3px;
     transition: color 150ms var(--ease);
   }
   .link:hover { color: var(--ink); }
 
-  @media (max-width: 1320px) {
-    .shell { grid-template-columns: 224px minmax(0, 1fr) 336px; }
-    .asset-time { display: none; }
+  @media (max-width: 1400px) {
+    .shell { grid-template-columns: 256px minmax(0, 1fr) 360px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -608,63 +555,48 @@
     <nav class="rail" aria-label="Assets">
       <div class="rail-head">
         <span class="rail-title">Assets</span>
-        <span class="rail-count">11</span>
+        <span class="rail-count">10</span>
       </div>
       <div class="assets">
         <a class="asset" href="#" aria-current="page">
           <span class="thumb"><img src="lh-003.png" data-fallback="../runs/lighthouse/lh-003/lighthouse.png" alt=""></span>
           <span class="asset-text"><span class="asset-name">lighthouse</span><span class="asset-meta">image · 3 generations</span></span>
-          <span class="asset-time">2m</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6.5h12"/></svg></span>
           <span class="asset-text"><span class="asset-name">studio-look</span><span class="asset-meta">ui · 11 generations</span></span>
-          <span class="asset-time">18m</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 13.5 5v6L8 14 2.5 11V5z"/><path d="M2.5 5 8 8l5.5-3M8 8v6"/></svg></span>
           <span class="asset-text"><span class="asset-name">orbit-cube</span><span class="asset-meta">model3d · 1 generation</span></span>
-          <span class="asset-time">1h</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></span>
           <span class="asset-text"><span class="asset-name">check-icon</span><span class="asset-meta">icon-set · 1 generation</span></span>
-          <span class="asset-time">3h</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6.5h12"/></svg></span>
           <span class="asset-text"><span class="asset-name">landing-mock</span><span class="asset-meta">ui · 1 generation</span></span>
-          <span class="asset-time">1d</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><img src="lh-002.png" data-fallback="../runs/lighthouse/lh-002/lighthouse.png" alt=""></span>
           <span class="asset-text"><span class="asset-name">dusk-poster</span><span class="asset-meta">image · 2 generations</span></span>
-          <span class="asset-time">1d</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></span>
           <span class="asset-text"><span class="asset-name">lantern-mark</span><span class="asset-meta">icon-set · 3 generations</span></span>
-          <span class="asset-time">2d</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5c2.4 2.9 4 4.7 4 6.8a4 4 0 0 1-8 0c0-2.1 1.6-3.9 4-6.8z"/></svg></span>
           <span class="asset-text"><span class="asset-name">tide-palette</span><span class="asset-meta">palette · 1 generation</span></span>
-          <span class="asset-time">2d</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h8M8 4v8.5"/></svg></span>
           <span class="asset-text"><span class="asset-name">type-poster</span><span class="asset-meta">type · 1 generation</span></span>
-          <span class="asset-time">3d</span>
         </a>
         <a class="asset" href="#">
           <span class="thumb"><img src="lh-001.png" data-fallback="../runs/lighthouse/lh-001/lighthouse.png" alt="" style="object-position: 50% 78%"></span>
           <span class="asset-text"><span class="asset-name">swell-study</span><span class="asset-meta">image · 1 generation</span></span>
-          <span class="asset-time">5d</span>
-        </a>
-        <a class="asset" href="#">
-          <span class="thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg></span>
-          <span class="asset-text"><span class="asset-name">run-brief</span><span class="asset-meta">markdown · 1 generation</span></span>
-          <span class="asset-time">6d</span>
         </a>
       </div>
       <div class="rail-foot">
@@ -675,16 +607,12 @@
 
     <main class="studio">
       <div class="toolbar">
-        <div class="file-tabs" role="group" aria-label="Files in this generation">
-          <button class="file-tab" type="button" aria-pressed="true" data-file="primary">lighthouse.png</button>
-          <button class="file-tab" type="button" aria-pressed="false" data-file="preview">thumb.png</button>
+        <div class="seg" role="group" aria-label="View">
+          <button class="seg-item" type="button" aria-pressed="true">Fit</button>
+          <button class="seg-item" type="button" aria-pressed="false">100%</button>
+          <button class="seg-item" type="button" aria-pressed="false">Compare</button>
         </div>
         <div class="toolbar-right">
-          <div class="seg" role="group" aria-label="View">
-            <button class="seg-item" type="button" aria-pressed="true">Fit</button>
-            <button class="seg-item" type="button" aria-pressed="false">100%</button>
-            <button class="seg-item" type="button" aria-pressed="false">Compare</button>
-          </div>
           <button class="btn" type="button" aria-pressed="false">Annotate</button>
           <button class="btn-primary" type="button">Prepare next run</button>
         </div>
@@ -693,7 +621,11 @@
       <section class="stage" aria-label="Generation preview">
         <div class="stage-head">
           <h1>lighthouse</h1>
-          <p class="stage-meta" id="stage-meta">lh-003 · 1024 × 768 · PNG · 90 KB</p>
+          <div class="file-tabs" role="group" aria-label="Files in this generation">
+            <button class="file-tab" type="button" aria-pressed="true" data-file="primary">lighthouse.png</button>
+            <button class="file-tab" type="button" aria-pressed="false" data-file="preview">thumb.png</button>
+          </div>
+          <p class="stage-meta" id="stage-meta">lh-003 · 1024 × 768 · 90 KB</p>
         </div>
         <div class="stage-body">
           <figure class="artboard">
@@ -713,19 +645,19 @@
         <div class="frames">
           <button class="frame" type="button" data-gen="lh-001" aria-pressed="false">
             <img src="lh-001.png" data-fallback="../runs/lighthouse/lh-001/lighthouse.png" alt="">
-            <span class="frame-cap"><span class="frame-id">lh-001</span><span class="frame-from">root</span></span>
+            <span class="frame-cap"><span class="frame-id">lh-001</span><span class="frame-from">Root</span></span>
           </button>
           <button class="frame" type="button" data-gen="lh-002" aria-pressed="false">
             <img src="lh-002.png" data-fallback="../runs/lighthouse/lh-002/lighthouse.png" alt="">
-            <span class="frame-cap"><span class="frame-id">lh-002</span><span class="frame-from">from 001</span></span>
+            <span class="frame-cap"><span class="frame-id">lh-002</span><span class="frame-from">From 001</span></span>
           </button>
           <button class="frame" type="button" data-gen="lh-003" aria-pressed="true">
             <img src="lh-003.png" data-fallback="../runs/lighthouse/lh-003/lighthouse.png" alt="">
-            <span class="frame-cap"><span class="frame-id">lh-003</span><span class="frame-from">from 002</span></span>
+            <span class="frame-cap"><span class="frame-id">lh-003</span><span class="frame-from">From 002</span></span>
           </button>
           <button class="frame frame-new" type="button">
             <span class="frame-new-title">New generation</span>
-            <span class="frame-new-meta">parent lh-003</span>
+            <span class="frame-new-meta">Parent lh-003</span>
           </button>
         </div>
       </section>
@@ -753,12 +685,7 @@
                 <option>Rejected</option>
               </select>
             </div>
-            <div class="note-body">
-              <figure class="crop" style="--rx:.2;--ry:.2;--rw:.35;--rh:.25">
-                <img src="lh-003.png" data-fallback="../runs/lighthouse/lh-003/lighthouse.png" alt="Crop of the sky band region in lh-003">
-              </figure>
-              <p class="note-text">The sky band is too cold and green.</p>
-            </div>
+            <p class="note-text">The sky band is too cold and green.</p>
           </article>
 
           <article class="note" data-region="b" data-status="open">
@@ -771,12 +698,7 @@
                 <option>Rejected</option>
               </select>
             </div>
-            <div class="note-body">
-              <figure class="crop" style="--rx:.55;--ry:.29;--rw:.42;--rh:.15">
-                <img src="lh-003.png" data-fallback="../runs/lighthouse/lh-003/lighthouse.png" alt="Crop of the beam region in lh-003">
-              </figure>
-              <p class="note-text">The beam stops short of the frame and reads as a flat wedge.</p>
-            </div>
+            <p class="note-text">The beam stops short of the frame and reads as a flat wedge.</p>
           </article>
 
           <article class="note" data-region="c" data-status="resolved">
@@ -789,12 +711,7 @@
                 <option>Rejected</option>
               </select>
             </div>
-            <div class="note-body">
-              <figure class="crop" style="--rx:.6;--ry:.6;--rw:.25;--rh:.2">
-                <img src="lh-003.png" data-fallback="../runs/lighthouse/lh-003/lighthouse.png" alt="Crop of the sea region in lh-003">
-              </figure>
-              <p class="note-text">Horizon and swell lines hold. Keep them.</p>
-            </div>
+            <p class="note-text">Horizon and swell lines hold. Keep them.</p>
           </article>
         </div>
 
@@ -812,10 +729,9 @@
         <section class="block">
           <h3>Lineage</h3>
           <ol class="chain" id="chain">
-            <li data-gen="lh-001"><span class="chain-id">lh-001</span><span class="chain-time">09:00</span><span class="chain-state">root</span></li>
+            <li data-gen="lh-001"><span class="chain-id">lh-001</span><span class="chain-time">09:00</span><span class="chain-state">Root</span></li>
             <li data-gen="lh-002"><span class="chain-id">lh-002</span><span class="chain-time">09:20</span><span class="chain-state"></span></li>
-            <li data-gen="lh-003" aria-current="true"><span class="chain-id">lh-003</span><span class="chain-time">09:40</span><span class="chain-state">current</span></li>
-            <li data-gen="lh-004"><span class="chain-id">lh-004</span><span class="chain-time">draft</span><span class="chain-state"></span></li>
+            <li data-gen="lh-003" aria-current="true"><span class="chain-id">lh-003</span><span class="chain-time">09:40</span><span class="chain-state">Current</span></li>
           </ol>
         </section>
 
@@ -839,7 +755,7 @@
   var RUNS = "../runs/lighthouse/";
   var generations = {
     "lh-001": { src: "lh-001.png", fallback: RUNS + "lh-001/lighthouse.png", preview: "thumb.png", previewFallback: RUNS + "lh-001/thumb.png", seed: "11", variant: "base", created: "09:00", size: "90 KB" },
-    "lh-002": { src: "lh-002.png", fallback: RUNS + "lh-002/lighthouse.png", preview: "thumb.png", previewFallback: RUNS + "lh-002/thumb.png", seed: "12", variant: "warm", created: "09:20", size: "88 KB" },
+    "lh-002": { src: "lh-002.png", fallback: RUNS + "lh-002/lighthouse.png", preview: "thumb.png", previewFallback: RUNS + "lh-002/thumb.png", seed: "12", variant: "warm", created: "09:20", size: "87 KB" },
     "lh-003": { src: "lh-003.png", fallback: RUNS + "lh-003/lighthouse.png", preview: "thumb.png", previewFallback: RUNS + "lh-003/thumb.png", seed: "13", variant: "contrast", created: "09:40", size: "90 KB" }
   };
   var state = { gen: "lh-003", file: "primary" };
@@ -896,7 +812,7 @@
     var primary = state.file === "primary";
     setImage(stageImg, primary ? gen.src : gen.preview, primary ? gen.fallback : gen.previewFallback);
     stageImg.alt = "Lighthouse at dusk, painterly poster. Generation " + state.gen + ".";
-    stageMeta.textContent = state.gen + (primary ? " · 1024 × 768 · PNG · " + gen.size : " · 320 × 240 · PNG · 17 KB");
+    stageMeta.textContent = state.gen + (primary ? " · 1024 × 768 · " + gen.size : " · 320 × 240 · 17 KB");
     document.getElementById("prop-seed").textContent = gen.seed;
     document.getElementById("prop-variant").textContent = gen.variant;
     document.getElementById("prop-created").textContent = gen.created;
@@ -912,8 +828,8 @@
       var stateCell = row.querySelector(".chain-state");
       if (id === state.gen) { row.setAttribute("aria-current", "true"); }
       else { row.removeAttribute("aria-current"); }
-      if (id === "lh-001") { stateCell.textContent = "root"; }
-      else { stateCell.textContent = id === state.gen ? "current" : ""; }
+      if (id === "lh-001") { stateCell.textContent = "Root"; }
+      else { stateCell.textContent = id === state.gen ? "Current" : ""; }
     });
 
     var annotated = state.gen === "lh-003" && primary;
