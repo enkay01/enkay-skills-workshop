@@ -15,7 +15,7 @@ interface Props {
   onBack: () => void;
 }
 
-export function MockupPage({
+export function SoloPage({
   asset,
   generation,
   review,
@@ -67,10 +67,10 @@ export function MockupPage({
   };
 
   return (
-    <div className={`mockup-page${reviewOpen ? " with-review" : ""}`}>
-      <header className="mockup-bar">
+    <div className={`solo-page${reviewOpen ? " with-review" : ""}`}>
+      <header className="solo-bar">
         <button type="button" className="ghost" onClick={onBack}>
-          All assets
+          Back to studio
         </button>
         <h1>{asset.assetId}</h1>
         <span className="tool-note">
@@ -104,7 +104,7 @@ export function MockupPage({
         </div>
       </header>
 
-      <section className="mockup-stage">
+      <section className="solo-stage">
         <ViewerHost
           generation={generation}
           file={file}
@@ -124,7 +124,7 @@ export function MockupPage({
       </section>
 
       {reviewOpen && (
-        <aside className="mockup-review">
+        <aside className="solo-review">
           <ReviewPanel
             asset={asset}
             review={review}
@@ -145,7 +145,7 @@ export function MockupPage({
         </aside>
       )}
 
-      <div className="mockup-switcher" role="group" aria-label="Generation switcher">
+      <div className="solo-switcher" role="group" aria-label="Generation switcher">
         <button type="button" onClick={() => onSelectGeneration(previous.generationId)} aria-label="Previous generation">
           ←
         </button>

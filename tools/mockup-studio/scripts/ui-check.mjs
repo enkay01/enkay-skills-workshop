@@ -21,19 +21,20 @@ function assert(condition, message) {
 
 try {
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForSelector(".asset-section");
-  const sectionCount = await page.locator(".asset-section").count();
-  assert(sectionCount >= 4, `expected at least four asset sections, got ${sectionCount}`);
-  pass("contact sheet lists the demo assets");
+  await page.waitForSelector(".rail-asset");
+  const railCount = await page.locator(".rail-asset").count();
+  assert(railCount >= 4, `expected at least four rail assets, got ${railCount}`);
+  pass("asset rail lists the demo assets");
 
-  await page.locator(".asset-section", { hasText: "lighthouse" }).locator(".generation-card").last().click();
+  await page.locator(".rail-asset", { hasText: "lighthouse" }).click();
   await page.waitForSelector(".workspace");
-  assert((await page.locator(".workspace-head h1").innerText()) === "lighthouse", "workspace opened the wrong asset");
-  pass("workspace opens the latest lighthouse generation");
+  assert((await page.locator(".rail-asset.active").innerText()).includes("lighthouse"), "the rail did not activate lighthouse");
+  pass("the rail opens the lighthouse workspace");
 
   await page.getByRole("button", { name: "Annotate" }).click();
   await page.waitForSelector(".review-head");
   pass("one click on Annotate creates the review and enters draw mode");
+
   const overlay = page.locator(".viewer-host .ann-layer").first();
   const box = await overlay.boundingBox();
   assert(box, "annotation overlay not found");
@@ -63,11 +64,11 @@ try {
   await page.getByPlaceholder("What is wrong in this region?").fill("The filmstrip and wide stage work. Keep them.");
   await page.getByRole("button", { name: "Save annotation" }).click();
   await page.waitForFunction(() => document.querySelectorAll(".annotation-card").length >= 2);
-  assert((await page.locator(".severity-keep").count()) >= 1, "expected a Keep label");
+  assert((await page.locator(".annotation-kind.kind-keep").count()) >= 1, "expected a Keep label");
   pass("keep annotation saved");
 
   await page.getByRole("button", { name: "Export packet" }).click();
-  await page.waitForSelector("text=Packet:");
+  await page.waitForSelector("text=Packet written");
   pass("packet exported from the UI");
 
   await page.getByRole("button", { name: "Prepare next run" }).click();
@@ -80,8 +81,8 @@ try {
   pass("next brief names the generation, the annotation and the unchanged-regions rule");
 
   await page.getByRole("button", { name: "Compare", exact: true }).click();
-  await page.locator(".strip-chips .chip").nth(0).click();
-  await page.locator(".strip-chips .chip").nth(1).click();
+  await page.locator(".filmstrip .frame").nth(0).click();
+  await page.locator(".filmstrip .frame").nth(1).click();
   await page.getByRole("button", { name: /Open 2/ }).click();
   await page.waitForSelector(".compare-pane");
   assert((await page.locator(".compare-pane").count()) === 2, "expected two compare panes");
@@ -94,33 +95,30 @@ try {
 
   await page.screenshot({ path: ".shots/workspace-desktop.png" });
 
-  await page.getByRole("button", { name: "All assets" }).click();
-  await page.locator(".asset-section", { hasText: "orbit-cube" }).locator(".generation-card").first().click();
+  await page.locator(".rail-asset", { hasText: "orbit-cube" }).click();
   await page.waitForSelector(".model-viewer canvas");
   await page.waitForTimeout(1200);
   pass("3D viewer mounts a canvas");
   await page.screenshot({ path: ".shots/model-desktop.png" });
 
-  await page.getByRole("button", { name: "All assets" }).click();
-  await page.locator(".asset-section", { hasText: "check-icon" }).locator(".generation-card").first().click();
+  await page.locator(".rail-asset", { hasText: "check-icon" }).click();
   await page.waitForSelector(".icon-frame img");
   assert((await page.locator(".icon-frame img").count()) === 5, "expected five icon sizes");
   pass("icon viewer renders five sizes");
 
-  await page.getByRole("button", { name: "All assets" }).click();
-  await page.locator(".asset-section", { hasText: "landing-mock" }).locator(".generation-card").first().click();
+  await page.locator(".rail-asset", { hasText: "landing-mock" }).click();
   await page.waitForSelector(".ui-stage iframe");
-  await page.screenshot({ path: ".shots/mockup-page.png" });
+  await page.screenshot({ path: ".shots/workspace-ui.png" });
   pass("UI viewer renders the HTML mockup in an iframe");
 
-  await page.goto(`${url}/#/mockup/lighthouse/lh-001`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector(".mockup-switcher");
+  await page.goto(`${url}/#/solo/lighthouse/lh-001`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".solo-switcher");
   await page.getByRole("button", { name: "Next generation" }).click();
   await page.waitForFunction(() => location.hash.includes("lh-002"));
-  pass("mockup page switcher moves to the next generation");
+  pass("solo page switcher moves to the next generation");
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(() => location.hash.includes("lh-003"));
-  pass("arrow keys switch generations on the mockup page");
+  pass("arrow keys switch generations on the solo page");
 
   const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert(desktopOverflow <= 1, `desktop horizontal overflow: ${desktopOverflow}px`);
@@ -128,24 +126,18 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForSelector(".asset-section");
-  await page.screenshot({ path: ".shots/contact-mobile.png", fullPage: false });
+  await page.waitForSelector(".rail-asset");
   const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert(mobileOverflow <= 1, `mobile horizontal overflow: ${mobileOverflow}px`);
   pass("no horizontal overflow at 390px");
 
-  await page.locator(".asset-section", { hasText: "lighthouse" }).locator(".generation-card").last().click();
+  await page.locator(".rail-asset", { hasText: "lighthouse" }).click();
   await page.waitForSelector(".workspace");
   await page.waitForTimeout(400);
-  await page.screenshot({ path: ".shots/workspace-mobile.png", fullPage: false });
+  await page.screenshot({ path: ".shots/workspace-mobile.png" });
   const mobileWorkspaceOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   assert(mobileWorkspaceOverflow <= 1, `mobile workspace horizontal overflow: ${mobileWorkspaceOverflow}px`);
   pass("no horizontal overflow in the mobile workspace");
-
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForSelector(".asset-section");
-  await page.screenshot({ path: ".shots/contact-desktop.png" });
 
   if (errors.length) {
     console.log("Console errors:");

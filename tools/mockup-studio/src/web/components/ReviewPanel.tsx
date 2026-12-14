@@ -51,6 +51,7 @@ export function ReviewPanel({
   const [exportResult, setExportResult] = useState<ExportResult | null>(null);
   const [reviseResult, setReviseResult] = useState<ReviseResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedPath, setCopiedPath] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
@@ -133,6 +134,12 @@ export function ReviewPanel({
     window.setTimeout(() => setCopied(false), 1400);
   };
 
+  const copyPath = async (path: string) => {
+    await navigator.clipboard.writeText(path);
+    setCopiedPath(true);
+    window.setTimeout(() => setCopiedPath(false), 1400);
+  };
+
   return (
     <aside className="review-panel">
       <div className="review-head">
@@ -171,19 +178,18 @@ export function ReviewPanel({
                   className={`annotation-card${selectedAnnotationId === annotation.id ? " selected" : ""}`}
                   key={annotation.id}
                 >
-                  <div className="annotation-head">
-                    {annotation.kind === "keep" ? (
-                      <span className="severity severity-keep">
-                        <span className="dot" />
-                        Keep
-                      </span>
-                    ) : (
-                      <span className={`severity severity-${annotation.severity}`}>
-                        <span className="dot" />
-                        {severityLabel(annotation.severity)}
-                      </span>
-                    )}
+                  <p className="annotation-note">{annotation.note}</p>
+                  <div className="annotation-meta">
+                    <span className={`annotation-kind kind-${annotation.kind}`}>
+                      {annotation.kind === "keep" ? "Keep" : severityLabel(annotation.severity)}
+                    </span>
+                    <span>{annotation.generationId}</span>
+                    <span>{annotation.file}</span>
+                    <button type="button" className="ghost small" onClick={() => onSelectAnnotation(annotation)}>
+                      Show
+                    </button>
                     <select
+                      className="plain"
                       value={annotation.status}
                       disabled={busy === annotation.id}
                       onChange={(event) => void updateStatus(annotation, event.target.value as AnnotationStatus)}
@@ -193,14 +199,6 @@ export function ReviewPanel({
                       <option value="accepted">Accepted</option>
                       <option value="rejected">Rejected</option>
                     </select>
-                  </div>
-                  <p className="annotation-note">{annotation.note}</p>
-                  <div className="annotation-meta">
-                    <span>{annotation.generationId}</span>
-                    <span>{annotation.file}</span>
-                    <button type="button" className="ghost small" onClick={() => onSelectAnnotation(annotation)}>
-                      Show
-                    </button>
                   </div>
                   {claim && claim.generationId !== annotation.generationId && (
                     <p className="claim-line">{claim.generationId} was made for this annotation</p>
@@ -280,9 +278,12 @@ export function ReviewPanel({
           instruction and crops.
         </p>
         {exportResult && (
-          <p className="tool-note">
-            Packet: {exportResult.dir} ({exportResult.annotationCount} annotations)
-          </p>
+          <div className="row-actions">
+            <span className="tool-note">Packet written, {exportResult.annotationCount} annotations</span>
+            <button type="button" className="ghost small" onClick={() => void copyPath(exportResult.dir)}>
+              {copiedPath ? "Copied" : "Copy path"}
+            </button>
+          </div>
         )}
         {reviseResult && (
           <details className="brief-box" open>

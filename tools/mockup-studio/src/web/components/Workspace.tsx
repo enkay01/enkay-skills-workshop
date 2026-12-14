@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Annotation, AssetSummary, GenerationSummary, Review } from "../../protocol";
 import type { ViewerSharedState } from "../../viewers/types";
-import { primaryFile } from "../api";
+import { fileUrl, previewFile, primaryFile } from "../api";
 import { CompareView } from "./CompareView";
 import { ReviewPanel, type Draft } from "./ReviewPanel";
 import { ViewerHost } from "./ViewerHost";
@@ -11,10 +11,17 @@ interface Props {
   generationId: string;
   review: Review | null;
   onSelectGeneration: (id: string) => void;
-  onOpenMockupPage: () => void;
+  onOpenSolo: () => void;
   onStartReview: () => Promise<void>;
   onReviewUpdated: (review: Review) => void;
-  onBack: () => void;
+}
+
+function glyph(assetType: string): string {
+  if (assetType === "model3d") return "3D";
+  if (assetType === "type") return "Aa";
+  if (assetType === "icon-set") return "ICO";
+  if (assetType === "ui") return "UI";
+  return "FILE";
 }
 
 export function Workspace({
@@ -22,10 +29,9 @@ export function Workspace({
   generationId,
   review,
   onSelectGeneration,
-  onOpenMockupPage,
+  onOpenSolo,
   onStartReview,
   onReviewUpdated,
-  onBack,
 }: Props) {
   const generation =
     asset.generations.find((item) => item.generationId === generationId) ??
@@ -88,128 +94,120 @@ export function Workspace({
 
   return (
     <div className="workspace">
-      <header className="workspace-head">
-        <button type="button" className="ghost" onClick={onBack}>
-          All assets
-        </button>
-        <div>
-          <h1>{asset.assetId}</h1>
-          <span className="tool-note">{asset.assetType}</span>
-        </div>
-      </header>
-
-      <div className="generation-strip">
-        <div className="strip-chips">
-          {asset.generations.map((item) => (
-            <button
-              type="button"
-              key={item.generationId}
-              className={`chip${item.generationId === generation.generationId ? " active" : ""}${
-                compareIds.includes(item.generationId) ? " picked" : ""
-              }`}
-              onClick={() => {
-                if (compareMode) toggleCompare(item.generationId);
-                else onSelectGeneration(item.generationId);
-              }}
-            >
-              <strong>{item.generationId}</strong>
-              <span>
-                Round {item.round}
-                {item.parentGeneration ? `, from ${item.parentGeneration}` : ""}
-                {item.addresses.length ? `, addresses ${item.addresses.length}` : ""}
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="row-actions">
-          <button type="button" className={compareMode ? "active" : ""} onClick={toggleCompareMode}>
-            Compare
-          </button>
-          {compareMode && compareIds.length >= 2 && (
-            <button type="button" onClick={() => setCompareOpen(true)}>
-              Open {compareIds.length}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="workspace-body">
-        <section className="viewer-column">
-          <div className="viewer-toolbar">
-            <div className="file-tabs">
-              {generation.files.map((item) => (
-                <button
-                  type="button"
-                  key={item.path}
-                  className={item.path === file.path ? "active" : ""}
-                  onClick={() => {
-                    setFilePath(item.path);
-                    setDraft(null);
-                    setSelectedAnnotationId(null);
-                  }}
-                >
-                  {item.label ?? item.path}
-                </button>
-              ))}
-            </div>
-            <div className="row-actions">
-              {asset.assetType === "ui" && (
-                <button type="button" onClick={onOpenMockupPage}>
-                  Mockup page
-                </button>
-              )}
+      <section className="viewer-column">
+        <div className="viewer-toolbar">
+          <div className="file-tabs">
+            {generation.files.map((item) => (
               <button
                 type="button"
-                className={drawMode ? "active" : ""}
-                disabled={compareOpen}
-                onClick={() => void annotate()}
+                key={item.path}
+                className={item.path === file.path ? "active" : ""}
+                onClick={() => {
+                  setFilePath(item.path);
+                  setDraft(null);
+                  setSelectedAnnotationId(null);
+                }}
               >
-                {drawMode ? "Drawing region" : "Annotate"}
+                {item.label ?? item.path}
               </button>
-            </div>
+            ))}
           </div>
+          <div className="row-actions">
+            <button type="button" onClick={onOpenSolo}>
+              Solo view
+            </button>
+            <button
+              type="button"
+              className={compareMode ? "active" : ""}
+              disabled={asset.generations.length < 2}
+              onClick={toggleCompareMode}
+            >
+              Compare
+            </button>
+            {compareMode && compareIds.length >= 2 && (
+              <button type="button" onClick={() => setCompareOpen(true)}>
+                Open {compareIds.length}
+              </button>
+            )}
+            <button
+              type="button"
+              className={drawMode ? "active" : ""}
+              disabled={compareOpen}
+              onClick={() => void annotate()}
+            >
+              {drawMode ? "Drawing region" : "Annotate"}
+            </button>
+          </div>
+        </div>
 
-          {compareOpen ? (
-            <CompareView
-              generations={compareGenerations}
-              annotations={review?.annotations ?? []}
-              onClose={() => setCompareOpen(false)}
-            />
-          ) : (
-            <ViewerHost
-              generation={generation}
-              file={file}
-              annotations={annotations}
-              selectedId={selectedAnnotationId}
-              drawMode={drawMode}
-              mode="review"
-              sharedState={shared}
-              onSharedStateChange={setShared}
-              onRegionDrawn={(result) => {
-                setDraft({ ...result, generationId: generation.generationId, file });
-                setDrawMode(false);
-              }}
-              onSelectAnnotation={(id) => setSelectedAnnotationId(id)}
-            />
-          )}
-          {draft && <p className="draft-hint">Region drawn. Add the note in the review panel.</p>}
-        </section>
+        {compareOpen ? (
+          <CompareView
+            generations={compareGenerations}
+            annotations={review?.annotations ?? []}
+            onClose={() => setCompareOpen(false)}
+          />
+        ) : (
+          <ViewerHost
+            generation={generation}
+            file={file}
+            annotations={annotations}
+            selectedId={selectedAnnotationId}
+            drawMode={drawMode}
+            mode="review"
+            sharedState={shared}
+            onSharedStateChange={setShared}
+            onRegionDrawn={(result) => {
+              setDraft({ ...result, generationId: generation.generationId, file });
+              setDrawMode(false);
+            }}
+            onSelectAnnotation={(id) => setSelectedAnnotationId(id)}
+          />
+        )}
 
-        <ReviewPanel
-          asset={asset}
-          review={review}
-          generations={asset.generations}
-          draft={draft}
-          selectedAnnotationId={selectedAnnotationId}
-          onStartReview={onStartReview}
-          onReviewUpdated={onReviewUpdated}
-          onSelectAnnotation={locateAnnotation}
-          onAnnotationDeleted={(id) => {
-            if (selectedAnnotationId === id) setSelectedAnnotationId(null);
-          }}
-          onClearDraft={() => setDraft(null)}
-        />
-      </div>
+        {!compareOpen && (
+          <div className="filmstrip" aria-label="Generations">
+            {asset.generations.map((item) => {
+              const preview = previewFile(item);
+              const isImage = Boolean(preview && preview.mediaType.startsWith("image/"));
+              return (
+                <button
+                  type="button"
+                  key={item.generationId}
+                  className={`frame${item.generationId === generation.generationId ? " active" : ""}${
+                    compareIds.includes(item.generationId) ? " picked" : ""
+                  }`}
+                  title={`Round ${item.round}${item.parentGeneration ? `, from ${item.parentGeneration}` : ""}${
+                    item.addresses.length ? `, addresses ${item.addresses.length}` : ""
+                  }`}
+                  onClick={() => (compareMode ? toggleCompare(item.generationId) : onSelectGeneration(item.generationId))}
+                >
+                  {isImage && preview ? (
+                    <img src={fileUrl(item.generationId, preview.path)} alt="" />
+                  ) : (
+                    <span className="frame-glyph">{glyph(item.assetType)}</span>
+                  )}
+                  <span className="frame-id">{item.generationId}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <ReviewPanel
+        asset={asset}
+        review={review}
+        generations={asset.generations}
+        draft={draft}
+        selectedAnnotationId={selectedAnnotationId}
+        onStartReview={onStartReview}
+        onReviewUpdated={onReviewUpdated}
+        onSelectAnnotation={locateAnnotation}
+        onAnnotationDeleted={(id) => {
+          if (selectedAnnotationId === id) setSelectedAnnotationId(null);
+        }}
+        onClearDraft={() => setDraft(null)}
+      />
     </div>
   );
 }

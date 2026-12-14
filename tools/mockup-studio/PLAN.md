@@ -184,4 +184,6 @@ npm run ui:check
 
 P0 to P7 are complete for v0.1. The council converged with no blockers (GLM-5.3 5, DeepSeek V4.1 4, MiniMax M4 3), and the browser UI check passes.
 
-A UX pass followed the first review of the studio itself: one-click Annotate that creates the review, a compact generation strip with an explicit compare mode, a dedicated mockup page with a floating generation switcher and arrow-key navigation, hash routes for every view, page scrolling in the workspace, and tighter 3D framing. The remaining caveats are in Next round.
+A UX pass followed the first review of the studio itself: one-click Annotate that creates the review, a compact generation strip with an explicit compare mode, a dedicated mockup page with a floating generation switcher and arrow-key navigation, hash routes for every view, page scrolling in the workspace, and tighter 3D framing.
+
+The light-table direction was then locked from the `studio-look` review and folded into the live shell: a persistent asset rail, one stage, a filmstrip of generations and the review inspector, with the solo view kept as a secondary surface. The remaining caveats are in Next round.

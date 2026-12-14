@@ -1,7 +1,7 @@
 export type Route =
   | { kind: "home" }
   | { kind: "asset"; assetId: string; generationId: string }
-  | { kind: "mockup"; assetId: string; generationId: string };
+  | { kind: "solo"; assetId: string; generationId: string };
 
 export function parseHash(hash: string): Route {
   const parts = hash
@@ -12,8 +12,8 @@ export function parseHash(hash: string): Route {
   if (parts[0] === "asset" && parts[1] && parts[2]) {
     return { kind: "asset", assetId: parts[1], generationId: parts[2] };
   }
-  if (parts[0] === "mockup" && parts[1] && parts[2]) {
-    return { kind: "mockup", assetId: parts[1], generationId: parts[2] };
+  if (parts[0] === "solo" && parts[1] && parts[2]) {
+    return { kind: "solo", assetId: parts[1], generationId: parts[2] };
   }
   return { kind: "home" };
 }

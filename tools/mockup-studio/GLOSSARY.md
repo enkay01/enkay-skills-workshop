@@ -112,17 +112,25 @@ _Avoid_: instruction, next prompt
 
 ## Surfaces
 
-**Contact sheet**:
-The overview surface that groups generations by asset.
-_Avoid_: gallery, wall
+**Studio**:
+The main surface: the asset rail, the workspace and the solo view.
+_Avoid_: dashboard, gallery
 
 **Workspace**:
-The per-asset surface with the generation strip, the viewer and the review panel.
+The per-asset surface inside the studio, pairing the stage and filmstrip with the review inspector.
 _Avoid_: detail page, asset page
+
+**Stage**:
+The area that shows one generation file at full size.
+_Avoid_: canvas, viewport
+
+**Filmstrip**:
+The row of generations under the stage.
+_Avoid_: timeline, carousel
 
 **Solo view**:
 The full-size surface for one generation with a generation switcher.
-_Avoid_: focus mode, stage
+_Avoid_: focus mode, mockup page
 
 **Viewer**:
 A plugin that renders one visual type in a surface.

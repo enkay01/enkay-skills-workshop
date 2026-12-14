@@ -11,10 +11,8 @@ The loop:
 
 ## Surfaces
 
-- Contact sheet: every asset with its generations and lineage.
-- Workspace: one asset at a time, with a compact generation strip, the viewer, and the review panel.
-- Mockup page: UI assets open on a dedicated full-size page with a floating generation switcher (arrow keys work) and a collapsible review drawer. Its URL is shareable, for example `#/mockup/landing-mock/ui-001`.
-- Annotate is one click. It creates the review if the asset has none yet, then enters region drawing.
+- Studio: a persistent asset rail, the stage for one generation, a filmstrip of generations, and the review inspector. Annotate is one click and creates the review if the asset has none.
+- Solo view: a full-size page for one generation with a floating generation switcher (arrow keys work) and a collapsible review drawer. Its URL is shareable, for example `#/solo/landing-mock/ui-001`.
 
 ## Quick start
 
@@ -97,4 +95,5 @@ Each source folder has a README that states what it owns.
 - [docs/review-packet.md](docs/review-packet.md): annotations, statuses and the exported packet.
 - [docs/viewer-plugins.md](docs/viewer-plugins.md): the viewer plugin interface.
 - [docs/architecture.md](docs/architecture.md): processes, storage and the API sketch.
+- [docs/design-direction.md](docs/design-direction.md): the locked visual direction.
 - [docs/onboarding.md](docs/onboarding.md): setup, first project and configuration.

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { ProjectSnapshot, Review } from "../protocol";
 import { api } from "./api";
+import { AssetRail } from "./components/AssetRail";
 import { ContactSheet } from "./components/ContactSheet";
-import { MockupPage } from "./components/MockupPage";
+import { SoloPage } from "./components/SoloPage";
 import { Workspace } from "./components/Workspace";
 import { parseHash, toHash, type Route } from "./routes";
 
@@ -52,6 +53,16 @@ export function App() {
 
   const assetId = route.kind === "home" ? null : route.assetId;
 
+  // The rail is the overview, so an open project lands on its first asset.
+  useEffect(() => {
+    if (!snapshot || route.kind !== "home" || !snapshot.assets.length) return;
+    const asset = snapshot.assets[0];
+    const generation = asset.generations[asset.generations.length - 1];
+    if (generation) navigate({ kind: "asset", assetId: asset.assetId, generationId: generation.generationId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snapshot, route]);
+
+  // A route that points at a deleted asset or generation falls back.
   useEffect(() => {
     if (!snapshot || route.kind === "home") return;
     const asset = snapshot.assets.find((item) => item.assetId === route.assetId);
@@ -100,10 +111,12 @@ export function App() {
   if (!snapshot) return <OpenProject onOpen={openProject} error={error} />;
 
   const asset = route.kind === "home" ? undefined : snapshot.assets.find((item) => item.assetId === route.assetId);
-  const generation = asset && route.kind !== "home"
-    ? asset.generations.find((item) => item.generationId === route.generationId)
-    : undefined;
+  const generation =
+    asset && route.kind !== "home"
+      ? asset.generations.find((item) => item.generationId === route.generationId)
+      : undefined;
   const review = reviews.find((item) => item.id === reviewId) ?? null;
+  const projectName = snapshot.root.split(/[\\/]/).filter(Boolean).pop() ?? snapshot.root;
 
   return (
     <div className="app">
@@ -113,7 +126,13 @@ export function App() {
           <h1>Mockup Studio</h1>
         </div>
         <span className="project-path" title={snapshot.root}>
-          {snapshot.root}
+          {projectName}
+          {asset && (
+            <>
+              <span className="crumb-sep">/</span>
+              <b>{asset.assetId}</b>
+            </>
+          )}
         </span>
         <button type="button" className="ghost" onClick={() => setSnapshot(null)}>
           Switch project
@@ -121,40 +140,45 @@ export function App() {
       </header>
       {error && <div className="error-bar">{error}</div>}
       <main className="app-main">
-        {route.kind === "mockup" && asset && generation ? (
-          <MockupPage
+        {route.kind === "solo" && asset && generation ? (
+          <SoloPage
             asset={asset}
             generation={generation}
             review={review}
-            onSelectGeneration={(id) => navigate({ kind: "mockup", assetId: asset.assetId, generationId: id })}
+            onSelectGeneration={(id) => navigate({ kind: "solo", assetId: asset.assetId, generationId: id })}
             onStartReview={startReview}
             onReviewUpdated={updateReview}
-            onBack={() => navigate({ kind: "home" })}
-          />
-        ) : route.kind === "asset" && asset && generation ? (
-          <Workspace
-            asset={asset}
-            generationId={generation.generationId}
-            review={review}
-            onSelectGeneration={(id) => navigate({ kind: "asset", assetId: asset.assetId, generationId: id })}
-            onOpenMockupPage={() => navigate({ kind: "mockup", assetId: asset.assetId, generationId: generation.generationId })}
-            onStartReview={startReview}
-            onReviewUpdated={updateReview}
-            onBack={() => navigate({ kind: "home" })}
+            onBack={() => navigate({ kind: "asset", assetId: asset.assetId, generationId: generation.generationId })}
           />
         ) : (
-          <ContactSheet
-            assets={snapshot.assets}
-            issues={snapshot.issues}
-            onOpen={(asset, generation) => {
-              const type = snapshot.assets.find((item) => item.assetId === asset)?.assetType;
-              navigate(
-                type === "ui"
-                  ? { kind: "mockup", assetId: asset, generationId: generation }
-                  : { kind: "asset", assetId: asset, generationId: generation },
-              );
-            }}
-          />
+          <div className="studio-shell">
+            <AssetRail
+              assets={snapshot.assets}
+              activeAssetId={asset?.assetId ?? null}
+              onSelect={(id) => {
+                const target = snapshot.assets.find((item) => item.assetId === id);
+                const latest = target?.generations[target.generations.length - 1];
+                if (latest) navigate({ kind: "asset", assetId: id, generationId: latest.generationId });
+              }}
+            />
+            <div className="studio-main">
+              {asset && generation ? (
+                <Workspace
+                  asset={asset}
+                  generationId={generation.generationId}
+                  review={review}
+                  onSelectGeneration={(id) => navigate({ kind: "asset", assetId: asset.assetId, generationId: id })}
+                  onOpenSolo={() => navigate({ kind: "solo", assetId: asset.assetId, generationId: generation.generationId })}
+                  onStartReview={startReview}
+                  onReviewUpdated={updateReview}
+                />
+              ) : snapshot.assets.length ? (
+                <div className="boot">Opening...</div>
+              ) : (
+                <ContactSheet assets={[]} issues={snapshot.issues} onOpen={() => undefined} />
+              )}
+            </div>
+          </div>
         )}
       </main>
     </div>
