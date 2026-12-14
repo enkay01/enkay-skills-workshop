@@ -11,7 +11,7 @@
   --major: #9a5c00;
   --minor: #5f6b66;
   --text-sm: 13px;
-  --text-body: 15px;
+  --text-body: 16px;
   --text-heading: 20px;
   --radius: 10px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -51,7 +51,7 @@ button {
   background: var(--surface);
   color: var(--ink);
   border-radius: 7px;
-  padding: 5px 10px;
+  padding: 4px 8px;
   font-size: var(--text-sm);
   cursor: pointer;
   transition:
@@ -87,7 +87,7 @@ button.ghost:hover:not(:disabled) {
 }
 
 button.small {
-  padding: 2px 7px;
+  padding: 2px 8px;
 }
 
 button:disabled {
@@ -102,7 +102,7 @@ textarea {
   background: var(--surface);
   color: var(--ink);
   border-radius: 7px;
-  padding: 6px 9px;
+  padding: 8px;
   font-size: var(--text-sm);
 }
 
@@ -128,7 +128,7 @@ code {
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 4px;
-  padding: 1px 4px;
+  padding: 2px 4px;
   font-size: 0.92em;
 }
 
@@ -142,17 +142,16 @@ code {
 .app-head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 18px;
+  gap: 16px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--surface);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .brand h1 {
@@ -192,7 +191,7 @@ code {
 }
 
 .error-bar {
-  padding: 7px 18px;
+  padding: 8px 20px;
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   color: var(--danger);
   border-bottom: 1px solid var(--line);
@@ -218,7 +217,7 @@ code {
   width: min(620px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .wordmark {
@@ -245,7 +244,7 @@ code {
 .open-card form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .open-card label {
@@ -261,7 +260,7 @@ code {
 .open-row input {
   flex: 1;
   min-width: 0;
-  padding: 9px 11px;
+  padding: 8px 12px;
 }
 
 .hint {
@@ -279,7 +278,7 @@ code {
 .contact-sheet {
   height: 100%;
   overflow: auto;
-  padding: 28px clamp(18px, 4vw, 48px) 64px;
+  padding: 28px clamp(20px, 4vw, 48px) 64px;
 }
 
 .asset-section {
@@ -308,7 +307,7 @@ code {
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   scrollbar-width: thin;
 }
 
@@ -357,7 +356,7 @@ code {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px 12px;
+  padding: 12px 12px 12px;
   font-size: var(--text-sm);
   color: var(--muted);
 }
@@ -375,7 +374,7 @@ code {
 .issues {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px 14px;
+  padding: 12px 16px;
   background: var(--surface);
   margin-bottom: 20px;
   font-size: var(--text-sm);
@@ -388,7 +387,7 @@ code {
 
 .issues ul {
   margin: 8px 0 0;
-  padding-left: 18px;
+  padding-left: 20px;
   color: var(--muted);
 }
 
@@ -405,7 +404,7 @@ code {
 
 .empty-state h2 {
   font-size: var(--text-heading);
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 .empty-state p {
@@ -423,8 +422,8 @@ code {
 .workspace-head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 18px 6px;
+  gap: 16px;
+  padding: 16px 20px 8px;
 }
 
 .workspace-head h1 {
@@ -438,13 +437,13 @@ code {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 8px 18px;
+  padding: 8px 20px;
   border-bottom: 1px solid var(--line);
 }
 
 .strip-chips {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
   flex: 1;
   min-width: 0;
@@ -457,8 +456,8 @@ code {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
-  padding: 5px 9px;
+  gap: 2px;
+  padding: 4px 8px;
   border-radius: 7px;
   background: var(--surface);
   text-align: left;
@@ -496,7 +495,7 @@ code {
   min-height: 420px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding: 12px 16px 16px;
 }
 
@@ -566,8 +565,8 @@ code {
 .viewer-tools {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
+  gap: 12px;
+  padding: 8px 12px;
   border-top: 1px solid var(--line);
   font-size: var(--text-sm);
 }
@@ -596,8 +595,8 @@ code {
 .type-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 10px 14px;
+  gap: 16px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--line);
   font-size: var(--text-sm);
 }
@@ -641,7 +640,7 @@ code {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .icon-frame {
@@ -712,7 +711,7 @@ code {
 .file-panel dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 4px 14px;
+  gap: 4px 16px;
   margin: 0 0 16px;
   font-size: var(--text-sm);
 }
@@ -800,7 +799,7 @@ code {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .compare-bar {
@@ -813,14 +812,14 @@ code {
 .compare-bar > div {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 12px;
 }
 
 .compare-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .compare-grid.count-2 {
@@ -846,7 +845,7 @@ code {
 
 .diff-picker label {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
 }
 
@@ -865,7 +864,7 @@ code {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   font-size: var(--text-sm);
 }
@@ -879,7 +878,7 @@ code {
 .image-diff {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px;
+  padding: 12px;
   background: var(--surface);
   max-height: 38vh;
   overflow: auto;
@@ -898,7 +897,7 @@ code {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px 16px 24px;
+  padding: 16px 16px 24px;
   border-left: 1px solid var(--line);
   background: var(--surface);
 }
@@ -925,16 +924,16 @@ code {
 .annotation-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .annotation-card {
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   background: var(--surface);
 }
 
@@ -952,7 +951,7 @@ code {
 .severity {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -1006,7 +1005,7 @@ code {
 .brief-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .brief-box summary {
@@ -1017,7 +1016,7 @@ code {
 
 .brief {
   margin: 0;
-  padding: 10px;
+  padding: 12px;
   background: var(--surface-2);
   border-radius: 6px;
   max-height: 240px;
@@ -1043,7 +1042,7 @@ code {
   flex-wrap: wrap;
   gap: 4px;
   border-top: 1px solid var(--line);
-  padding-top: 6px;
+  padding-top: 8px;
 }
 
 button.danger {
@@ -1054,8 +1053,8 @@ button.danger {
 .annotation-edit {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 6px;
+  gap: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
 }
 
@@ -1068,14 +1067,14 @@ button.danger {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   font-size: var(--text-sm);
 }
 
 .row-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -1094,8 +1093,8 @@ button.danger {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 18px;
+  gap: 16px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   flex-wrap: wrap;
@@ -1115,7 +1114,7 @@ button.danger {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 12px 16px 62px;
+  padding: 12px 16px 64px;
 }
 
 .mockup-stage .viewer-host {
@@ -1142,8 +1141,8 @@ button.danger {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 7px 10px;
-  border-radius: 999px;
+  padding: 8px 12px;
+  border-radius: 16px;
   background: #1b201d;
   color: #f7f8f5;
   box-shadow: 0 8px 24px rgba(16, 24, 20, 0.24);
@@ -1241,7 +1240,7 @@ button.danger {
   }
 
   .viewer-column {
-    padding: 10px 12px;
+    padding: 12px 12px;
   }
 
   .open-row {

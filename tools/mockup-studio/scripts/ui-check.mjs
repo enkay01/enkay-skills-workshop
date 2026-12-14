@@ -69,6 +69,7 @@ try {
   assert((await page.locator(".compare-pane").count()) === 2, "expected two compare panes");
   await page.getByRole("button", { name: "Show diff" }).click();
   await page.waitForSelector(".image-diff canvas");
+  await page.screenshot({ path: ".shots/compare.png" });
   pass("compare and pixel diff open for two generations");
   await page.locator(".compare-bar").getByRole("button", { name: "Close" }).click();
   await page.waitForSelector(".compare-view", { state: "detached" });
@@ -91,6 +92,7 @@ try {
   await page.getByRole("button", { name: "All assets" }).click();
   await page.locator(".asset-section", { hasText: "landing-mock" }).locator(".generation-card").first().click();
   await page.waitForSelector(".ui-stage iframe");
+  await page.screenshot({ path: ".shots/mockup-page.png" });
   pass("UI viewer renders the HTML mockup in an iframe");
 
   await page.goto(`${url}/#/mockup/lighthouse/lh-001`, { waitUntil: "domcontentloaded" });
