@@ -1,3 +1,0 @@
-[submodule "tools/macos-use-sdk"]
-	path = tools/macos-use-sdk
-	url = https://github.com/mediar-ai/MacosUseSDK.git

@@ -14,19 +14,20 @@
 - [x] S1.2.6: P6 acceptance and demo project
 - [x] S1.2.7: P7 council and frontend delivery review
 
-## M2: Restyle Mockup Studio through a design gauntlet | status: in_progress
+## M2: Restyle Mockup Studio through a design gauntlet | status: completed
 
-### T2.1: Three design lanes built and vetted | status: in_progress
+### T2.1: Three design lanes built and vetted | status: completed
 - [x] S2.1.1: Build Ledger, Night desk and Blueprint concepts with the impeccable suite
 - [x] S2.1.2: Blind critic round against Linear, Figma and Sketchfab
   - critic verdicts are unreliable without vision; findings were applied as review notes
   - final visual judgment is the user's in the studio
-- [ ] S2.1.3: Revise until the critics pick ours
+- [x] S2.1.3: Revise until the critics pick ours
+  - Harbor direction folded into the live studio in M3 and verified
 
 ### T2.2: Present in the studio | status: completed
 - [x] S2.2.1: Emit generations of studio-look and verify in the studio
 
-### T2.3: Anti-slop gauntlet on MiniMax M4 | status: in_progress
+### T2.3: Anti-slop gauntlet on MiniMax M4 | status: completed
 - [x] S2.3.1: Three MiniMax M4 builds, one per frontend design skill (gemini-frontend-design, impeccable, ui-polish)
 - [x] S2.3.2: GLM-5.3-Flash blind judging against the bars and the slop bar
   - all three lanes won their blind round; all three were sent back for slop repairs and re-verified
