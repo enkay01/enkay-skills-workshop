@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup Studio concept A: light table</title>
+<style>
+  :root {
+    --bg: #eceee9;
+    --surface: #fbfcf9;
+    --surface-2: #f2f4ef;
+    --ink: #161b18;
+    --muted: #5d675f;
+    --line: #d5dbd3;
+    --accent: #1f6a55;
+    --major: #9a5c00;
+    --danger: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 ui-sans-serif, -apple-system, "Avenir Next", "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  button { font: inherit; color: inherit; }
+  .topbar {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; letter-spacing: -0.02em; }
+  .mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .crumb { color: var(--muted); font-size: 13px; }
+  .crumb b { color: var(--ink); font-weight: 600; }
+  .topbar .push { margin-left: auto; }
+  .quiet {
+    border: 1px solid transparent; background: transparent;
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted);
+  }
+  .quiet:hover { background: var(--surface-2); color: var(--ink); }
+
+  .shell {
+    height: calc(100vh - 56px);
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr) 336px;
+  }
+
+  .rail { border-right: 1px solid var(--line); padding: 20px 12px; background: var(--surface); overflow: hidden; }
+  .rail-title { display: flex; justify-content: space-between; padding: 0 8px 12px; font-size: 13px; color: var(--muted); }
+  .asset {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 0; text-decoration: none; color: var(--muted);
+  }
+  .asset:hover { color: var(--ink); }
+  .asset.active { color: var(--ink); font-weight: 600; }
+  .asset-thumb {
+    width: 40px; height: 32px; flex: none; overflow: hidden;
+    background: var(--bg); display: grid; place-items: center;
+  }
+  .asset-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .glyph { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+  .asset-text { display: flex; flex-direction: column; min-width: 0; }
+  .asset-text strong { font-size: 14px; font-weight: 600; }
+  .asset-text span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .table { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .toolbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface);
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab { border: 1px solid transparent; background: transparent; padding: 4px 12px; border-radius: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .tab.active { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
+  .tools { margin-left: auto; display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .stage {
+    flex: 1; min-height: 0; display: grid; place-items: center;
+    padding: 32px; overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #f7f8f3 0%, var(--bg) 70%);
+  }
+  .artboard { position: relative; max-width: 100%; max-height: 100%; box-shadow: 0 18px 50px rgba(22, 27, 24, 0.16); border-radius: 2px; overflow: hidden; }
+  .artboard > img { display: block; max-width: 100%; max-height: 56vh; object-fit: contain; }
+  .box { position: absolute; border: 2px solid var(--major); background: rgba(154, 92, 0, 0.12); border-radius: 2px; }
+  .box.minor { border-color: var(--accent); background: rgba(31, 106, 85, 0.1); }
+  .flag {
+    position: absolute; top: -26px; left: -2px;
+    background: var(--major); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px 4px 4px 0; white-space: nowrap;
+  }
+  .box.minor .flag { background: var(--accent); }
+
+  .filmstrip {
+    display: flex; gap: 12px; align-items: center;
+    padding: 12px 16px; border-top: 1px solid var(--line); background: var(--surface);
+    overflow: hidden;
+  }
+  .frame {
+    display: flex; flex-direction: column; gap: 4px; align-items: center;
+    border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px;
+    cursor: pointer; flex: none;
+  }
+  .frame img { width: 92px; height: 56px; object-fit: cover; border-radius: 4px; display: block; }
+  .frame span { font-size: 12px; color: var(--muted); }
+  .frame.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .frame.active span { color: var(--accent); font-weight: 600; }
+  .frame.add { width: 104px; height: 86px; justify-content: center; border-style: dashed; color: var(--muted); font-size: 13px; }
+
+  .inspector {
+    border-left: 1px solid var(--line); background: var(--surface);
+    padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; overflow: hidden;
+  }
+  .inspector-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .inspector-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+  .inspector-head span { font-size: 12px; color: var(--muted); }
+  .counts { display: flex; gap: 12px; font-size: 13px; color: var(--muted); }
+  .note-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .note-head { display: flex; align-items: center; justify-content: flex-end; }
+  select { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 8px; }
+  select.plain { border: 0; background: transparent; padding: 0; color: var(--muted); }
+  .note-card p { margin: 0; font-size: 15px; line-height: 1.4; }
+  .note-meta { display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+  .crop { width: 100%; height: 96px; object-fit: cover; object-position: 20% 20%; border-radius: 6px; border: 1px solid var(--line); display: block; }
+  .inspector-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .path { font-size: 12px; color: var(--muted); margin: 0; word-break: break-all; }
+
+  @media (max-width: 1180px) {
+    .shell { grid-template-columns: 200px minmax(0, 1fr) 296px; }
+    .inspector { padding: 16px 12px; }
+  }
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 232px; }
+    .rail { padding: 12px 8px; }
+    .rail-title, .asset-text { display: none; }
+    .asset { justify-content: center; padding: 8px 4px; }
+    .inspector {
+      grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line);
+      flex-direction: row; align-items: flex-start; overflow-x: auto; padding: 12px; gap: 12px;
+    }
+    .inspector-head, .counts { display: none; }
+    .note-card { min-width: 260px; }
+    .inspector-actions { margin: 0; min-width: 200px; }
+  }
+  @media (max-width: 720px) {
+    .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 220px; }
+    .rail { display: none; }
+    .inspector { grid-row: 2; }
+    .toolbar { flex-wrap: wrap; }
+    .tools { margin-left: 0; }
+    .frame img { width: 68px; height: 44px; }
+    .stage { padding: 12px; }
+    .artboard > img { max-height: 38vh; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark">M</span><span>Mockup Studio</span></div>
+    <div class="crumb">demo-project <b>/ lighthouse</b></div>
+    <button class="quiet push">Switch project</button>
+  </header>
+
+  <div class="shell">
+    <nav class="rail">
+      <div class="rail-title"><span>Assets</span><span>4</span></div>
+      <a class="asset active" href="#">
+        <span class="asset-thumb"><img src="lh-003.png" alt=""></span>
+        <span class="asset-text"><strong>lighthouse</strong><span>image, 3 generations</span></span>
+      </a>
+      <a class="asset" href="#">
+        <span class="asset-thumb"><span class="glyph">3D</span></span>
+        <span class="asset-text"><strong>orbit-cube</strong><span>model3d, 1 generation</span></span>
+      </a>
+      <a class="asset" href="#">
+        <span class="asset-thumb"><span class="glyph">ICO</span></span>
+        <span class="asset-text"><strong>check-icon</strong><span>icon-set, 1 generation</span></span>
+      </a>
+      <a class="asset" href="#">
+        <span class="asset-thumb"><span class="glyph">UI</span></span>
+        <span class="asset-text"><strong>landing-mock</strong><span>ui, 1 generation</span></span>
+      </a>
+    </nav>
+
+    <main class="table">
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active">lighthouse.png</button>
+          <button class="tab">thumb.png</button>
+        </div>
+        <div class="tools">
+          <button class="btn">Annotate</button>
+          <button class="btn">Compare 2</button>
+          <button class="btn primary">Export packet</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <figure class="artboard">
+          <img src="lh-003.png" alt="Lighthouse generation lh-003">
+          <div class="box" style="left:8%;top:10%;width:34%;height:16%"><span class="flag">Major, sky band</span></div>
+          <div class="box minor" style="left:56%;top:30%;width:30%;height:14%"><span class="flag">Minor, beam</span></div>
+        </figure>
+      </div>
+
+      <div class="filmstrip">
+        <button class="frame"><img src="lh-001.png" alt=""><span>lh-001</span></button>
+        <button class="frame"><img src="lh-002.png" alt=""><span>lh-002</span></button>
+        <button class="frame active"><img src="lh-003.png" alt=""><span>lh-003</span></button>
+        <button class="frame add">+ generation</button>
+      </div>
+    </main>
+
+    <aside class="inspector">
+      <div class="inspector-head"><h2>lighthouse review</h2><span>rev_8f2k</span></div>
+      <div class="counts"><span>2 open</span><span>0 accepted</span><span>0 rejected</span></div>
+
+      <article class="note-card">
+        <div class="note-head"><select class="plain"><option>Open</option><option>Accepted</option><option>Rejected</option></select></div>
+        <p>The sky band is too cold and green.</p>
+        <div class="note-meta"><span>lh-003</span><span>lighthouse.png</span></div>
+        <img class="crop" src="lh-003.png" alt="">
+      </article>
+
+      <article class="note-card">
+        <div class="note-head"><select class="plain"><option>Open</option><option>Accepted</option><option>Rejected</option></select></div>
+        <p>The lighthouse beam is too faint.</p>
+        <div class="note-meta"><span>lh-003</span><span>lighthouse.png</span></div>
+      </article>
+
+      <div class="inspector-actions">
+        <button class="btn primary">Prepare next run</button>
+        <button class="btn">Export packet</button>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

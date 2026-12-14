@@ -81,6 +81,17 @@ const CONCEPTS: Concept[] = [
     sizes: [DESKTOP],
   },
   {
+    id: "look-a-rev2",
+    html: "concept-a-light-table-v3.html",
+    pngBase: "concept-a-rev2",
+    title: "Light table, third pass",
+    note: "Removes the rail accent sliver and thumbnail chrome, drops the severity badge, and removes the raw export path.",
+    createdAt: "2026-12-14T12:40:00Z",
+    parent: "look-a-rev",
+    addresses: ["ann_mxn7vxhfs9ye", "ann_mxn7whnsiu4z", "ann_mxn7x45lfqtu"],
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }, { width: 390, height: 844, suffix: "-mobile" }],
+  },
+  {
     id: "look-c-rev",
     html: "concept-c-review-queue-v2.html",
     pngBase: "concept-c-rev",
