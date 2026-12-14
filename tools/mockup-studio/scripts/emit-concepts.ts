@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -10,42 +9,87 @@ const DEMO = join(TOOL_ROOT, "examples", "demo-project");
 const CONCEPTS_DIR = join(DEMO, "concepts");
 const SOURCE_RUNS = join(DEMO, "runs", "lighthouse");
 const TARGET = join(DEMO, "runs", "studio-look");
-const WIDTH = 1440;
-const HEIGHT = 900;
+
+interface Size {
+  width: number;
+  height: number;
+  suffix: string;
+}
 
 interface Concept {
   id: string;
   html: string;
-  png: string;
+  pngBase: string;
   title: string;
   note: string;
   createdAt: string;
+  parent?: string;
+  addresses?: string[];
+  sizes: Size[];
 }
+
+const DESKTOP: Size = { width: 1440, height: 900, suffix: "" };
 
 const CONCEPTS: Concept[] = [
   {
     id: "look-a",
     html: "concept-a-light-table.html",
-    png: "concept-a.png",
+    pngBase: "concept-a",
     title: "Light table",
     note: "Artifact-first: asset rail, full-bleed stage, generation filmstrip, review inspector.",
     createdAt: "2026-12-14T11:00:00Z",
+    sizes: [DESKTOP],
   },
   {
     id: "look-b",
     html: "concept-b-contact-wall.html",
-    png: "concept-b.png",
+    pngBase: "concept-b",
     title: "Contact wall",
     note: "Wall-first: a dense grid of candidates, numbered annotation pins, one detail rail.",
     createdAt: "2026-12-14T11:10:00Z",
+    sizes: [DESKTOP],
   },
   {
     id: "look-c",
     html: "concept-c-review-queue.html",
-    png: "concept-c.png",
+    pngBase: "concept-c",
     title: "Review queue",
     note: "Queue-first: one artifact at a time, a ticket queue, and a composer that is always ready.",
     createdAt: "2026-12-14T11:20:00Z",
+    sizes: [DESKTOP],
+  },
+  {
+    id: "look-a-rev",
+    html: "concept-a-light-table-v2.html",
+    pngBase: "concept-a-rev",
+    title: "Light table, revised",
+    note: "Responsive pass: the rail collapses, the inspector becomes a bottom tray, and the stage keeps priority at laptop and phone widths.",
+    createdAt: "2026-12-14T12:00:00Z",
+    parent: "look-a",
+    addresses: ["ann_mxn5nor4p2xh"],
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }, { width: 390, height: 844, suffix: "-mobile" }],
+  },
+  {
+    id: "look-b-rev",
+    html: "concept-b-contact-wall-v2.html",
+    pngBase: "concept-b-rev",
+    title: "Contact wall, revised",
+    note: "Adds keep annotations, shortens the packet copy, and names the next action in plain words.",
+    createdAt: "2026-12-14T12:10:00Z",
+    parent: "look-b",
+    addresses: ["ann_mxn5ow58018w", "ann_mxn5pravq7bb", "ann_mxn5qqg5fqd0"],
+    sizes: [DESKTOP],
+  },
+  {
+    id: "look-c-rev",
+    html: "concept-c-review-queue-v2.html",
+    pngBase: "concept-c-rev",
+    title: "Review queue, revised",
+    note: "New palette, no dotted metadata, hints moved into help, and read versus unread queue states with a matching count.",
+    createdAt: "2026-12-14T12:20:00Z",
+    parent: "look-c",
+    addresses: ["ann_mxn5r6mkfy21"],
+    sizes: [DESKTOP],
   },
 ];
 
@@ -61,34 +105,47 @@ try {
     }
     await copyFile(join(CONCEPTS_DIR, concept.html), join(dir, concept.html));
 
-    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
+    const first = concept.sizes[0];
+    const page = await browser.newPage({ viewport: { width: first.width, height: first.height }, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(join(dir, concept.html)).href, { waitUntil: "networkidle" });
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: join(dir, concept.png) });
+
+    const files: Record<string, unknown>[] = [];
+    for (const [index, size] of concept.sizes.entries()) {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await page.waitForTimeout(250);
+      const path = `${concept.pngBase}${size.suffix}.png`;
+      await page.screenshot({ path: join(dir, path) });
+      files.push({
+        path,
+        role: index === 0 ? "primary" : "view",
+        mediaType: "image/png",
+        width: size.width,
+        height: size.height,
+      });
+    }
     await page.close();
 
-    await sharp(join(dir, concept.png)).resize(320, 200).png().toFile(join(dir, "thumb.png"));
+    const primary = files[0].path as string;
+    await sharp(join(dir, primary)).resize(320, 200).png().toFile(join(dir, "thumb.png"));
+    files.push({ path: "thumb.png", role: "preview", mediaType: "image/png", width: 320, height: 200 });
+    files.push({ path: concept.html, role: "source", mediaType: "text/html" });
 
     const manifest = {
       schema: "mockup/run@1",
       assetId: "studio-look",
       assetType: "ui",
       generationId: concept.id,
-      parentGeneration: null,
-      addresses: [],
+      parentGeneration: concept.parent ?? null,
+      addresses: concept.addresses ?? [],
       prompt: "Three structural directions for the Mockup Studio workspace",
       model: "hand-built-prototype",
       parameters: { concept: concept.title },
       createdAt: concept.createdAt,
-      notes: `Concept ${concept.id.slice(-1).toUpperCase()}: ${concept.note}`,
-      files: [
-        { path: concept.png, role: "primary", mediaType: "image/png", width: WIDTH, height: HEIGHT },
-        { path: "thumb.png", role: "preview", mediaType: "image/png", width: 320, height: 200 },
-        { path: concept.html, role: "source", mediaType: "text/html" },
-      ],
+      notes: concept.note,
+      files,
     };
     await writeFile(join(dir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-    console.log(`emitted ${concept.id} at ${dir}`);
+    console.log(`emitted ${concept.id} (${files.length} files) at ${dir}`);
   }
 } finally {
   await browser.close();

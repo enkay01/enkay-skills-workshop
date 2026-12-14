@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup Studio concept C: review queue, revised</title>
+<style>
+  :root {
+    --page: #23211e;
+    --panel: #2b2824;
+    --panel-2: #322e29;
+    --line: #3d3832;
+    --text: #f2ecdf;
+    --muted: #b0a89a;
+    --accent: #93b0bd;
+    --accent-ink: #182220;
+    --keep: #9fb79b;
+    --issue: #d08a6a;
+    --paper: #f3ecdc;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--page); color: var(--text);
+    font: 16px/1.45 ui-sans-serif, -apple-system, "Avenir Next", "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  button, textarea { font: inherit; color: inherit; }
+  .topbar {
+    height: 52px; display: flex; align-items: center; gap: 16px;
+    padding: 0 20px; border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 650; letter-spacing: -0.02em; }
+  .mark { width: 26px; height: 26px; border-radius: 13px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .crumb { font-size: 13px; color: var(--muted); }
+  .crumb .sep { padding: 0 4px; }
+  .help {
+    margin-left: auto; width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    cursor: help; display: grid; place-items: center; font-size: 13px;
+  }
+  .help:hover { border-color: var(--accent); color: var(--text); }
+
+  .shell { height: calc(100vh - 52px); display: grid; grid-template-columns: 264px minmax(0, 1fr); }
+
+  .queue { border-right: 1px solid var(--line); padding: 16px 12px; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+  .queue-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 8px 8px; font-size: 13px; color: var(--muted); }
+  .queue-head strong { color: var(--text); font-size: 14px; }
+  .ticket {
+    display: flex; gap: 12px; align-items: center; padding: 8px;
+    border-radius: 6px; border: 1px solid transparent; background: transparent;
+    cursor: pointer; text-align: left;
+  }
+  .ticket:hover { background: var(--panel); }
+  .ticket.active { background: var(--panel-2); border-color: var(--line); box-shadow: inset 3px 0 0 var(--accent); }
+  .ticket img { width: 52px; height: 36px; object-fit: cover; border-radius: 3px; display: block; }
+  .ticket .glyph { width: 52px; height: 36px; border-radius: 3px; background: var(--panel-2); display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+  .ticket-text { display: flex; flex-direction: column; min-width: 0; }
+  .ticket-text strong { font-size: 13px; }
+  .ticket-text span { font-size: 12px; color: var(--muted); }
+  .ticket.read .ticket-text strong { color: var(--muted); font-weight: 500; }
+  .state { margin-left: auto; flex: none; }
+  .state.unread { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .state.read { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--muted); }
+
+  .right { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px 32px; }
+  .stage-head { width: min(820px, 100%); display: flex; align-items: baseline; gap: 16px; }
+  .stage-head h1 { margin: 0; font: 400 34px/1.1 Georgia, "Times New Roman", serif; letter-spacing: -0.02em; }
+  .stage-head .meta { font-size: 13px; color: var(--muted); }
+  .push { margin-left: auto; }
+  .btn {
+    border: 1px solid var(--line); background: transparent; border-radius: 6px;
+    padding: 8px 12px; font-size: 13px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn.primary:hover { background: #a5c0cb; }
+  .paper {
+    position: relative; width: min(820px, 100%); background: var(--paper);
+    border-radius: 3px; padding: 12px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  }
+  .paper img { display: block; width: 100%; height: auto; }
+  .pin {
+    position: absolute; width: 24px; height: 24px; border-radius: 50%;
+    font-size: 12px; font-weight: 700; display: grid; place-items: center;
+    border: 2px solid var(--paper);
+  }
+  .pin.issue { background: var(--issue); color: #241a16; }
+  .pin.keep { background: var(--keep); color: #17211a; }
+
+  .composer { border-top: 1px solid var(--line); background: var(--panel); padding: 16px 32px 20px; }
+  .composer-inner { width: min(820px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .composer-head { display: flex; align-items: center; gap: 12px; }
+  .composer-head strong { font-size: 14px; }
+  .composer-head span { font-size: 13px; color: var(--muted); }
+  .kind-group, .sev-group { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .kind-group button, .sev-group button {
+    border: 0; background: transparent; padding: 4px 12px; font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  .kind-group button + button, .sev-group button + button { border-left: 1px solid var(--line); }
+  .kind-group button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .sev-group button.on { background: var(--issue); color: #241a16; font-weight: 600; }
+  .composer-row { display: flex; align-items: center; gap: 12px; }
+  .muted { font-size: 13px; color: var(--muted); }
+  textarea {
+    width: 100%; min-height: 64px; resize: none; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--page); color: var(--text);
+    padding: 12px 12px; font-size: 15px; line-height: 1.4;
+  }
+  .composer-actions { display: flex; align-items: center; gap: 12px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark">M</span><span>Mockup Studio</span></div>
+    <div class="crumb">lighthouse<span class="sep">/</span>lh-003</div>
+    <button class="help" title="Keyboard: left and right switch generation, J and K move, Space accepts">?</button>
+  </header>
+
+  <div class="shell">
+    <nav class="queue">
+      <div class="queue-head"><strong>Review queue</strong><span>4 unread</span></div>
+
+      <button class="ticket read">
+        <img src="lh-001.png" alt="">
+        <span class="ticket-text"><strong>lh-001</strong><span>Round 1</span></span>
+        <span class="state read" aria-label="Read"></span>
+      </button>
+
+      <button class="ticket read">
+        <img src="lh-002.png" alt="">
+        <span class="ticket-text"><strong>lh-002</strong><span>Round 2</span></span>
+        <span class="state read" aria-label="Read"></span>
+      </button>
+
+      <button class="ticket active">
+        <img src="lh-003.png" alt="">
+        <span class="ticket-text"><strong>lh-003</strong><span>Round 3</span></span>
+        <span class="state unread" aria-label="Unread"></span>
+      </button>
+
+      <button class="ticket">
+        <span class="glyph">3D</span>
+        <span class="ticket-text"><strong>cube-001</strong><span>model3d</span></span>
+        <span class="state unread" aria-label="Unread"></span>
+      </button>
+
+      <button class="ticket">
+        <span class="glyph">ICO</span>
+        <span class="ticket-text"><strong>icon-001</strong><span>icon-set</span></span>
+        <span class="state unread" aria-label="Unread"></span>
+      </button>
+
+      <button class="ticket">
+        <span class="glyph">UI</span>
+        <span class="ticket-text"><strong>ui-001</strong><span>ui mockup</span></span>
+        <span class="state unread" aria-label="Unread"></span>
+      </button>
+    </nav>
+
+    <div class="right">
+      <section class="stage">
+        <div class="stage-head">
+          <h1>lh-003</h1>
+          <span class="meta">Round 3, from lh-002</span>
+          <button class="btn push">Compare</button>
+        </div>
+        <figure class="paper">
+          <img src="lh-003.png" alt="Lighthouse generation lh-003">
+          <span class="pin issue" style="left: 10%; top: 15%">1</span>
+          <span class="pin keep" style="left: 58%; top: 33%">2</span>
+        </figure>
+      </section>
+
+      <section class="composer">
+        <div class="composer-inner">
+          <div class="composer-head">
+            <strong>New annotation</strong>
+            <span>Region 34% by 16%</span>
+            <div class="kind-group push"><button class="on">Issue</button><button>Keep</button></div>
+          </div>
+          <div class="composer-row">
+            <div class="sev-group"><button>Blocker</button><button class="on">Major</button><button>Minor</button></div>
+            <span class="muted">Severity applies to issues.</span>
+          </div>
+          <textarea>The sky band is too cold and green. Warm it and keep the horizon soft.</textarea>
+          <div class="composer-actions">
+            <button class="btn primary">Save annotation</button>
+            <button class="btn">Cancel</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

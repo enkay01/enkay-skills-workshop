@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup Studio concept B: contact wall</title>
+<style>
+  :root {
+    --paper: #f6f4ee;
+    --surface: #fffdf8;
+    --ink: #191a17;
+    --muted: #63625a;
+    --line: #ddd8ca;
+    --select: #243f8f;
+    --note: #b23a2f;
+    --major: #9a5c00;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.45 ui-sans-serif, -apple-system, "Avenir Next", "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  button, select { font: inherit; color: inherit; }
+  .topbar {
+    height: 56px; display: flex; align-items: center; gap: 16px;
+    padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--surface);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; letter-spacing: -0.02em; }
+  .mark { width: 28px; height: 28px; border-radius: 4px; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .path { font-size: 13px; color: var(--muted); }
+  .topbar .push { margin-left: auto; }
+  .quiet { border: 0; background: transparent; padding: 8px 12px; border-radius: 4px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .quiet:hover { background: var(--paper); color: var(--ink); }
+
+  .shell {
+    height: calc(100vh - 56px);
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr) 352px;
+  }
+
+  .index { border-right: 1px solid var(--line); padding: 20px 12px; overflow: hidden; }
+  .index h2 { margin: 0 8px 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .index a { display: flex; justify-content: space-between; gap: 8px; padding: 8px 8px; border-radius: 4px; text-decoration: none; color: var(--ink); font-size: 14px; }
+  .index a:hover { background: var(--surface); }
+  .index a.active { background: var(--surface); box-shadow: inset 2px 0 0 var(--select); font-weight: 600; }
+  .index a span { color: var(--muted); font-size: 13px; }
+  .index .meta { margin: 20px 8px 0; font-size: 13px; color: var(--muted); }
+
+  .wall { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .wall-head { display: flex; align-items: flex-end; gap: 16px; padding: 20px 20px 16px; }
+  .wall-head h1 { margin: 0 8px 0 0; display: inline; font-size: 26px; letter-spacing: -0.03em; }
+  .wall-head .sub { font-size: 13px; color: var(--muted); }
+  .wall-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--surface); }
+  .seg button { border: 0; background: transparent; padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--ink); color: var(--surface); }
+  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 4px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--select); border-color: var(--select); color: #fff; }
+
+  .grid {
+    flex: 1; min-height: 0; overflow: hidden;
+    padding: 0 20px 20px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    align-content: start;
+  }
+  .candidate {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 4px; overflow: hidden;
+    display: flex; flex-direction: column; cursor: pointer;
+  }
+  .candidate.wide { grid-column: span 2; }
+  .candidate.selected { border-color: var(--select); box-shadow: 0 0 0 1px var(--select); }
+  .candidate:hover { border-color: var(--ink); }
+  .shot { position: relative; background: #e9e6dc; overflow: hidden; }
+  .candidate.wide .shot { height: 330px; }
+  .candidate:not(.wide) .shot { height: 150px; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pin {
+    position: absolute; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--major); color: #fff; font-size: 12px; font-weight: 700;
+    display: grid; place-items: center; border: 2px solid #fff;
+  }
+  .pin.minor { background: var(--select); }
+  .candidate footer { display: flex; align-items: center; gap: 12px; padding: 8px 12px; font-size: 13px; color: var(--muted); }
+  .candidate footer strong { color: var(--ink); font-size: 14px; }
+  .answers { margin-left: auto; color: var(--note); }
+  .drop {
+    border: 1px dashed var(--line); border-radius: 4px; min-height: 150px;
+    display: grid; place-items: center; color: var(--muted); font-size: 14px; background: transparent;
+  }
+
+  .detail {
+    border-left: 1px solid var(--line); background: var(--surface);
+    padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; overflow: hidden;
+  }
+  .detail-head { display: flex; flex-direction: column; gap: 2px; }
+  .detail-head .label { font-size: 12px; color: var(--muted); }
+  .detail-head strong { font-size: 20px; letter-spacing: -0.02em; }
+  .detail-head span { font-size: 13px; color: var(--muted); }
+  .ann-list { display: flex; flex-direction: column; gap: 12px; }
+  .ann { display: flex; gap: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 12px; }
+  .num {
+    width: 22px; height: 22px; flex: none; border-radius: 50%;
+    background: var(--major); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  }
+  .ann.blue .num { background: var(--select); }
+  .ann-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .ann-head { display: flex; align-items: center; gap: 8px; }
+  .ann-head strong { font-size: 13px; }
+  .ann-head .major { color: var(--major); }
+  .ann-head .minor { color: var(--select); }
+  .ann-head select { margin-left: auto; font-size: 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 4px; padding: 2px 4px; }
+  .ann-body p { margin: 0; font-size: 14px; line-height: 1.4; }
+  .ann-meta { display: flex; gap: 8px; font-size: 12px; color: var(--muted); }
+  .packet { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .packet h3 { margin: 0; font-size: 14px; }
+  .packet p { margin: 0; font-size: 13px; color: var(--muted); }
+  .packet .row { display: flex; gap: 8px; }
+  .pin.keep { background: #4f7d5f; }
+  .ann.keep .num { background: #4f7d5f; }
+  .ann-head .keep { color: #3f6b4f; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark">M</span><span>Mockup Studio</span></div>
+    <span class="path">demo-project / runs / lighthouse</span>
+    <button class="quiet push">Switch project</button>
+  </header>
+
+  <div class="shell">
+    <nav class="index">
+      <h2>Assets</h2>
+      <a class="active" href="#">lighthouse <span>3</span></a>
+      <a href="#">orbit-cube <span>1</span></a>
+      <a href="#">check-icon <span>1</span></a>
+      <a href="#">landing-mock <span>1</span></a>
+      <div class="meta">6 generations<br>0 bundle issues</div>
+    </nav>
+
+    <main class="wall">
+      <div class="wall-head">
+        <div>
+          <h1>lighthouse</h1>
+          <span class="sub">image, 3 generations, 2 annotations</span>
+        </div>
+        <div class="wall-actions">
+          <div class="seg"><button class="on">Wall</button><button>Compare</button><button>Diff</button></div>
+          <button class="btn">Annotate</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="candidate wide selected">
+          <div class="shot">
+            <img src="lh-003.png" alt="">
+            <span class="pin" style="left: 12%; top: 16%">1</span>
+            <span class="pin keep" style="left: 60%; top: 34%">2</span>
+          </div>
+          <footer><strong>lh-003</strong><span>Round 3</span><span>warm sky, bigger bird</span><span class="answers">addresses 2</span></footer>
+        </article>
+
+        <article class="candidate">
+          <div class="shot"><img src="lh-002.png" alt=""></div>
+          <footer><strong>lh-002</strong><span>Round 2</span></footer>
+        </article>
+
+        <article class="candidate">
+          <div class="shot"><img src="lh-001.png" alt=""></div>
+          <footer><strong>lh-001</strong><span>Round 1</span></footer>
+        </article>
+
+        <div class="drop">Drop a run bundle to add a generation</div>
+      </div>
+    </main>
+
+    <aside class="detail">
+      <div class="detail-head">
+        <span class="label">Selected generation</span>
+        <strong>lh-003</strong>
+        <span>Round 3, from lh-002</span>
+      </div>
+
+      <div class="ann-list">
+        <article class="ann">
+          <span class="num">1</span>
+          <div class="ann-body">
+            <div class="ann-head"><strong class="major">Major</strong><select><option>Open</option><option>Accepted</option><option>Rejected</option></select></div>
+            <p>The sky band is too cold and green.</p>
+            <div class="ann-meta"><span>lighthouse.png</span><span>x 0.08 y 0.10 w 0.34 h 0.16</span></div>
+          </div>
+        </article>
+
+        <article class="ann keep">
+          <span class="num">2</span>
+          <div class="ann-body">
+            <div class="ann-head"><strong class="keep">Keep</strong><select><option>Open</option><option>Accepted</option><option>Rejected</option></select></div>
+            <p>The filmstrip and the wide stage are working. Keep them.</p>
+            <div class="ann-meta"><span>lighthouse.png</span><span>x 0.56 y 0.30 w 0.30 h 0.14</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="packet">
+        <h3>Next step</h3>
+        <p>2 annotations ready for the next run.</p>
+        <div class="row">
+          <button class="btn primary">Prepare next run</button>
+          <button class="btn">Export packet</button>
+        </div>
+        <p>The packet carries the annotations, crops, summary and instructions.</p>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
