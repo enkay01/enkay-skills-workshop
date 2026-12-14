@@ -45,4 +45,15 @@ for skill_dir in "$SKILLS_SRC"/*; do
   installed=$((installed + 1))
 done
 
+# Put the mockup CLI on PATH so the mockup skills work from any project.
+MOCKUP_BIN="$REPO_ROOT/tools/mockup-studio/dist/cli.js"
+if [ -d "$HOME/.local/bin" ]; then
+  ln -sf "$MOCKUP_BIN" "$HOME/.local/bin/mockup"
+  if [ -f "$MOCKUP_BIN" ]; then
+    echo "linked mockup -> $HOME/.local/bin/mockup"
+  else
+    echo "linked mockup -> $HOME/.local/bin/mockup (build it first: npm --prefix tools/mockup-studio run build)"
+  fi
+fi
+
 echo "Done. Installed $installed skill(s)."
