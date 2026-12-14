@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Studio: lighthouse review</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --void: #05080e;
+    --stage: #070c15;
+    --panel: #0a101a;
+    --panel-2: #0d1521;
+    --panel-3: #111b2a;
+    --raise: #162234;
+    --line: #1a2433;
+    --line-2: #243245;
+    --line-3: #33455d;
+    --ink: #d7e3f0;
+    --ink-2: #aabccf;
+    --muted: #8194a9;
+    --dim: #71869c;
+    --signal: #5fe3d0;
+    --signal-2: #33b8a8;
+    --signal-dim: #1d5e58;
+    --signal-glow: rgba(95, 227, 208, .30);
+    --warn: #f0b356;
+    --warn-dim: #6b5127;
+    --warn-glow: rgba(240, 179, 86, .16);
+    --sans: "DIN Alternate", "Avenir Next", "Segoe UI", ui-sans-serif, sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --r: 2px;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--void);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-size: 13px; }
+  :focus-visible { outline: 1px solid var(--signal); outline-offset: 2px; }
+  ::selection { background: rgba(95, 227, 208, .26); color: #fff; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-3);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); background-clip: padding-box; }
+
+  /* ---------- topbar ---------- */
+  .topbar {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    z-index: 5;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; }
+  .brand svg { color: var(--signal); flex: none; }
+  .brand-name { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .crumbs b { color: var(--ink-2); font-weight: 500; }
+  .crumbs .sep { color: var(--line-3); }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .watch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .watch i { width: 5px; height: 5px; border-radius: 50%; background: var(--signal); flex: none; }
+
+  /* ---------- controls ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    background: var(--panel-2);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: border-color .16s var(--ease), background .16s var(--ease), color .16s var(--ease);
+  }
+  .btn svg { flex: none; opacity: .8; }
+  .btn:hover { border-color: var(--line-3); background: var(--panel-3); color: var(--ink); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: #04211d;
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: #7cecdd; border-color: #7cecdd; color: #04211d; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover { border-color: var(--line-2); background: var(--panel-2); color: var(--ink); }
+  .btn.signal { border-color: var(--signal-dim); color: var(--signal); background: transparent; }
+  .btn.signal:hover { border-color: var(--signal-2); background: rgba(95, 227, 208, .07); color: var(--signal); }
+  .count {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 0 4px;
+    background: var(--panel-3);
+    border: 1px solid var(--line-2);
+    border-radius: 2px;
+    color: var(--muted);
+  }
+
+  /* ---------- shell ---------- */
+  .shell {
+    height: calc(100dvh - 48px);
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 360px;
+  }
+
+  /* ---------- asset rail ---------- */
+  .rail {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 8px 10px;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .rail-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 8px 10px; }
+  .rail-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .rail-head .mono { font-size: 11px; color: var(--dim); }
+  .rail-filter {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    margin: 0 4px 12px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--void);
+    color: var(--dim);
+  }
+  .rail-filter svg { flex: none; }
+  .rail-filter input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    outline: none;
+  }
+  .rail-filter input::placeholder { color: var(--dim); }
+  .rail-group { display: flex; flex-direction: column; margin-bottom: 8px; min-height: 0; }
+  .rail-label {
+    margin: 0;
+    padding: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .asset {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: var(--r);
+    color: var(--muted);
+    text-decoration: none;
+    min-width: 0;
+  }
+  .asset:hover { background: var(--panel-2); color: var(--ink-2); }
+  .asset.active { background: var(--panel-3); border-color: var(--line-2); color: var(--ink); }
+  .asset-thumb {
+    width: 36px;
+    height: 28px;
+    flex: none;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--void);
+    border: 1px solid var(--line);
+  }
+  .asset-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .glyph { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--dim); letter-spacing: .02em; }
+  .asset.active .glyph { color: var(--signal); }
+  .asset-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .asset-text strong { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asset.active .asset-text strong { font-weight: 600; }
+  .asset-text span { font-family: var(--mono); font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asset-state { width: 4px; height: 4px; border-radius: 50%; flex: none; background: var(--line-3); }
+  .asset-state.warn { background: var(--warn); }
+  .asset-state.live { background: var(--signal); }
+  .rail-import {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 4px 0;
+    padding: 8px;
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-align: left;
+  }
+  .rail-import:hover { color: var(--signal); border-color: var(--signal-dim); background: rgba(95, 227, 208, .04); }
+  .rail-queue {
+    margin: 8px 4px 0;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--panel-2);
+  }
+  .queue-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .queue-head .mono { text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--signal); }
+  .queue-item { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .queue-id { color: var(--ink-2); }
+  .queue-bar { display: block; height: 2px; margin-top: 8px; background: var(--line-2); }
+  .queue-bar i { display: block; height: 100%; background: var(--signal); opacity: .7; }
+  .rail-foot {
+    margin-top: auto;
+    padding: 12px 8px 2px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .rail-foot b { color: var(--muted); font-weight: 500; }
+
+  /* ---------- center column ---------- */
+  .table { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--void); }
+  .toolbar {
+    flex: none;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .file-tabs { display: flex; align-items: center; gap: 2px; height: 32px; min-width: 0; overflow: hidden; }
+  .file-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .file-tab:hover { color: var(--ink-2); background: var(--panel-2); }
+  .file-tab.active { color: var(--ink); background: var(--panel-2); border-color: var(--line); font-weight: 500; }
+  .file-tab .tab-dim { color: var(--dim); font-size: 11px; }
+  .tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+
+  /* ---------- stage ---------- */
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--stage); }
+  .stage-top {
+    flex: none;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .stage-id {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stage-id strong { color: var(--ink); font-weight: 600; font-size: 11px; letter-spacing: .02em; }
+  .stage-id .sep { width: 1px; height: 10px; background: var(--line-2); flex: none; }
+  .presets { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel-2); flex: none; }
+  .preset {
+    height: 20px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 1px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .preset:hover { color: var(--ink); background: var(--panel-3); }
+  .preset.active { color: var(--signal); background: var(--raise); border-color: var(--line-2); }
+
+  .viewport {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    overflow: hidden;
+    background-color: var(--stage);
+    background-image:
+      radial-gradient(80% 70% at 50% 42%, rgba(46, 86, 120, .16), transparent 70%),
+      linear-gradient(rgba(126, 168, 204, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(126, 168, 204, .055) 1px, transparent 1px),
+      linear-gradient(rgba(126, 168, 204, .028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(126, 168, 204, .028) 1px, transparent 1px);
+    background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  }
+  .viewport::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(126, 168, 204, .10), rgba(126, 168, 204, .10)) 50% 0 / 1px 100% no-repeat,
+      linear-gradient(rgba(126, 168, 204, .10), rgba(126, 168, 204, .10)) 0 50% / 100% 1px no-repeat;
+    opacity: .55;
+  }
+  .plate-wrap { position: relative; z-index: 1; width: min(82%, 680px); }
+  .ruler {
+    position: relative;
+    height: 24px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line-2);
+    background-image:
+      repeating-linear-gradient(90deg, var(--line-3) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 12px);
+    background-repeat: repeat-x;
+    background-size: 100% 8px, 100% 4px;
+    background-position: bottom left, bottom left;
+  }
+  .ruler .r-num {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .ruler .r-num.edge-l { transform: none; }
+  .ruler .r-num.edge-r { transform: translateX(-100%); }
+
+  .plate { position: relative; padding: 4px; border: 1px solid var(--line-2); background: var(--stage); animation: plate-in .5s var(--ease) both; }
+  .plate > img { display: block; width: 100%; height: auto; }
+
+  .bracket {
+    position: absolute;
+    color: var(--warn);
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55));
+  }
+  .bracket.keep { color: var(--signal); }
+  .bracket::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  .bracket .edge { position: absolute; width: 12px; height: 12px; border: 0 solid currentColor; }
+  .bracket .edge.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+  .bracket .edge.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+  .bracket .edge.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+  .bracket .edge.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+  .bracket-label {
+    position: absolute;
+    top: 0;
+    left: -1px;
+    transform: translateY(-100%);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: var(--stage);
+    border: 1px solid currentColor;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .05em;
+    line-height: 12px;
+    white-space: nowrap;
+  }
+  .bracket-label b { font-weight: 600; }
+  .bracket.keep .bracket-label { top: auto; bottom: 0; left: auto; right: -1px; transform: translateY(100%); }
+
+  .dim { position: absolute; color: var(--ink-2); font-family: var(--mono); font-size: 11px; }
+  .dim span {
+    position: absolute;
+    background: var(--stage);
+    border: 1px solid var(--line-2);
+    padding: 1px 4px;
+    color: var(--ink-2);
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+  .dim-x { border-top: 1px solid rgba(170, 188, 207, .42); }
+  .dim-x::before, .dim-x::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: 1px;
+    height: 7px;
+    background: rgba(170, 188, 207, .55);
+  }
+  .dim-x::before { left: 0; }
+  .dim-x::after { right: 0; }
+  .dim-x span { left: 50%; top: 0; }
+  .dim-y { border-left: 1px solid rgba(170, 188, 207, .42); }
+  .dim-y::before, .dim-y::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    height: 1px;
+    width: 7px;
+    background: rgba(170, 188, 207, .55);
+  }
+  .dim-y::before { top: 0; }
+  .dim-y::after { bottom: 0; }
+  .dim-y span { top: 50%; left: 0; transform: translate(-50%, -50%) rotate(-90deg); }
+
+  .chip {
+    position: absolute;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 8px;
+    background: color-mix(in srgb, var(--stage) 88%, transparent);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .03em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chip b { color: var(--ink-2); font-weight: 500; }
+  .chip .tick { width: 4px; height: 4px; background: var(--signal); flex: none; }
+  .chip-a { top: 12px; left: 16px; }
+  .chip-b { bottom: 12px; right: 16px; }
+
+  .axis-gizmo { position: absolute; left: 12px; bottom: 12px; z-index: 2; width: 76px; height: 76px; color: var(--signal); }
+  .axis-gizmo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .axis-gizmo text { font-family: var(--mono); font-size: 11px; font-weight: 500; }
+
+  .scale { position: absolute; left: 16px; bottom: 96px; z-index: 2; display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .scale-bar { position: relative; width: 96px; height: 5px; border: 1px solid var(--line-3); border-top: 0; }
+  .scale-bar::before { content: ""; position: absolute; left: 0; right: 50%; top: 0; bottom: 0; background: var(--signal); opacity: .5; }
+  .scale-bar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line-3); }
+
+  .orbit-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .orbit-hint svg { flex: none; }
+  .orbit-hint i { width: 2px; height: 2px; background: var(--line-3); }
+
+  .wire-inset {
+    position: absolute;
+    top: 40px;
+    right: 16px;
+    z-index: 2;
+    width: 176px;
+    border: 1px solid var(--line-2);
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+  }
+  .wire-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .wire-head b { color: var(--signal); font-weight: 500; }
+  .wire-inset svg { display: block; width: 100%; height: auto; color: var(--signal); }
+  .wire-inset .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: wire-draw 1.1s var(--ease) .15s forwards; }
+
+  .stage-foot {
+    flex: none;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .zoom { display: flex; align-items: center; border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }
+  .zoom button { width: 22px; height: 20px; border: 0; background: var(--panel-2); color: var(--muted); font-size: 11px; line-height: 1; }
+  .zoom button:hover { background: var(--panel-3); color: var(--ink); }
+  .zoom .zoom-val { min-width: 40px; text-align: center; line-height: 20px; color: var(--ink-2); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .zoom-fit { margin-left: 4px; height: 20px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: var(--r); background: transparent; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+  .zoom-fit:hover { color: var(--ink); border-color: var(--line-3); }
+  .coords { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; }
+  .coords b { color: var(--ink-2); font-weight: 500; }
+  .coords .sep { width: 1px; height: 9px; background: var(--line-2); }
+
+  /* ---------- filmstrip ---------- */
+  .filmstrip {
+    flex: none;
+    height: 116px;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .strip-head {
+    flex: none;
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding-right: 8px;
+    border-right: 1px solid var(--line);
+  }
+  .strip-title { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .strip-count { font-family: var(--mono); font-size: 18px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .strip-lineage { font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--dim); }
+  .strip-lineage b { color: var(--signal); font-weight: 500; }
+  .frames {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-3) transparent;
+  }
+  .frame {
+    flex: none;
+    width: 102px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--panel-2);
+    color: var(--muted);
+    text-align: left;
+    transition: border-color .16s var(--ease), background .16s var(--ease);
+  }
+  .frame:hover { border-color: var(--line-3); background: var(--panel-3); }
+  .frame-img { position: relative; display: block; flex: 1; min-height: 52px; overflow: hidden; background: var(--void); }
+  .frame-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .frame-cap { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-family: var(--mono); font-size: 11px; line-height: 1.2; }
+  .frame-id { color: var(--ink-2); }
+  .frame-lin { color: var(--dim); }
+  .frame.active {
+    background: var(--raise);
+    border-color: var(--signal);
+    color: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal), 0 2px 22px -6px rgba(95, 227, 208, .45);
+  }
+  .frame.active .frame-id { color: var(--signal); font-weight: 600; }
+  .frame.active .frame-lin { color: var(--signal-2); }
+  .frame.add {
+    width: 72px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-style: dashed;
+    background: transparent;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 11px;
+    text-align: center;
+  }
+  .frame.add:hover { color: var(--signal); border-color: var(--signal-dim); background: rgba(95, 227, 208, .04); }
+  .frame.add svg { opacity: .7; }
+
+  /* ---------- inspector ---------- */
+  .inspector {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 16px 20px;
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-3) transparent;
+  }
+  .insp-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .insp-head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+  .insp-sub { margin: 4px 0 0; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .insp-sub b { color: var(--muted); font-weight: 500; }
+  .icon-btn {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--muted);
+  }
+  .icon-btn:hover { border-color: var(--line-3); color: var(--ink); }
+  .insp-counts {
+    display: flex;
+    gap: 12px;
+    padding: 4px 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    border-bottom: 1px solid var(--line);
+  }
+  .insp-counts b { color: var(--ink-2); font-weight: 500; }
+  .insp-counts .warn b { color: var(--warn); }
+
+  .section { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .section:last-child { border-bottom: 0; padding-bottom: 4px; }
+  .section-title {
+    margin: 0 0 8px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section-title span { color: var(--dim); letter-spacing: 0; text-transform: none; font-size: 11px; }
+
+  .props {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .props div { min-width: 0; padding: 4px 8px; background: var(--panel); display: flex; flex-direction: column; gap: 1px; }
+  .props dt { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  .props dd { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .props dd em { font-style: normal; color: var(--signal); }
+
+  .note { border: 1px solid var(--line); background: var(--panel-2); }
+  .note + .note { margin-top: 8px; }
+  .note-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .note-id { font-weight: 600; letter-spacing: .04em; color: var(--warn); }
+  .note.keep .note-id { color: var(--signal); }
+  .note-kind { text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .note-meta { display: flex; gap: 8px; padding: 0 8px 8px; font-family: var(--mono); font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; }
+  .note-meta span:first-child { color: var(--muted); }
+  .note-text { margin: 0; padding: 8px; font-size: 12px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+  .note-crop { position: relative; margin: 0 8px 8px; height: 48px; padding: 4px; border: 1px solid var(--line-2); overflow: hidden; background: var(--void); }
+  .note-crop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 20% 18%; }
+  .note.keep .note-crop img { object-position: 72% 72%; }
+  .note-crop span {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 2px 4px;
+    background: var(--panel);
+    border-top: 1px solid var(--line-2);
+    border-right: 1px solid var(--line-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .03em;
+    color: var(--muted);
+  }
+  .status-select {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--panel);
+    padding: 2px 4px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .status-select:hover { color: var(--ink); border-color: var(--line-2); }
+
+  .lineage { list-style: none; margin: 0; padding: 0; }
+  .lineage li {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0 4px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .lineage li::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--line-2); }
+  .lineage li::after { content: ""; position: absolute; left: 1px; top: 50%; width: 7px; height: 1px; background: var(--line-2); }
+  .lineage li:first-child::before { top: 50%; }
+  .lineage li:last-child::before { bottom: 50%; }
+  .lineage .lin-id { color: var(--ink-2); }
+  .lineage .lin-label { margin-left: auto; color: var(--dim); text-align: right; }
+  .lineage li.current .lin-id { color: var(--signal); }
+  .lineage li.current .lin-label { color: var(--muted); }
+
+  .section.export {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -16px;
+    padding: 12px 16px 8px;
+    background: var(--panel);
+    border-top: 1px solid var(--line-2);
+    border-bottom: 0;
+  }
+  .export-line { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .export-line b { color: var(--ink-2); font-weight: 500; }
+  .export-actions { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+
+  @keyframes plate-in { from { opacity: 0; transform: scale(.994); } to { opacity: 1; transform: none; } }
+  @keyframes wire-draw { to { stroke-dashoffset: 0; } }
+
+  @media (max-width: 1360px) {
+    .shell { grid-template-columns: 224px minmax(0, 1fr) 336px; }
+    .plate-wrap { width: min(80%, 560px); }
+    .filmstrip { height: 108px; }
+    .frame { width: 100px; }
+    .frame-img { min-height: 48px; }
+    .frame.add { width: 48px; }
+    .add-label { display: none; }
+    .wire-inset { width: 160px; }
+    .orbit-hint { font-size: 11px; gap: 4px; }
+    .inspector { padding: 0 12px 16px; }
+    .section.export { margin: 0 -12px; padding: 12px 12px 8px; }
+  }
+  @media (max-width: 1120px) {
+    .shell { grid-template-columns: 64px minmax(0, 1fr) 300px; }
+    .rail { padding: 12px 4px; }
+    .rail-head, .rail-filter, .rail-label, .asset-text, .asset-state, .rail-queue, .rail-foot { display: none; }
+    .asset { justify-content: center; padding: 4px; }
+    .toolbar { gap: 8px; }
+    .file-tab { padding: 0 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plate { animation: none; }
+    .wire-inset .draw { animation: none; stroke-dashoffset: 0; }
+    *, *::before, *::after { scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>
+          <path d="M7 10h6M10 7v6" opacity=".5"/>
+        </g>
+      </svg>
+      <span class="brand-name">Mockup Studio</span>
+    </a>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <span>demo-project</span><span class="sep">/</span>
+      <span>lighthouse</span><span class="sep">/</span>
+      <b>lh-003</b>
+    </nav>
+    <div class="top-actions">
+      <span class="watch"><i></i>local workspace</span>
+      <button class="btn ghost">Switch project</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="rail" aria-label="Assets">
+      <div class="rail-head"><span class="rail-title">Assets</span><span class="mono">7</span></div>
+      <label class="rail-filter">
+        <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" fill="none" stroke="currentColor"/><path d="M8 8l2.5 2.5" stroke="currentColor"/></svg>
+        <input type="search" placeholder="filter assets" aria-label="Filter assets">
+      </label>
+
+      <div class="rail-group">
+        <p class="rail-label">In review <span>2</span></p>
+        <a class="asset active" href="#" aria-current="true">
+          <span class="asset-thumb"><img src="lh-003.png" alt=""></span>
+          <span class="asset-text"><strong>lighthouse</strong><span>image · 05 gen</span></span>
+          <span class="asset-state live"></span>
+        </a>
+        <a class="asset" href="#">
+          <span class="asset-thumb"><span class="glyph">UI</span></span>
+          <span class="asset-text"><strong>landing-mock</strong><span>ui · 02 gen</span></span>
+          <span class="asset-state warn"></span>
+        </a>
+      </div>
+
+      <div class="rail-group">
+        <p class="rail-label">Library <span>5</span></p>
+        <a class="asset" href="#">
+          <span class="asset-thumb"><span class="glyph">3D</span></span>
+          <span class="asset-text"><strong>orbit-cube</strong><span>model3d · 01 gen</span></span>
+          <span class="asset-state"></span>
+        </a>
+        <a class="asset" href="#">
+          <span class="asset-thumb"><span class="glyph">ICO</span></span>
+          <span class="asset-text"><strong>check-icon</strong><span>icon-set · 02 gen</span></span>
+          <span class="asset-state"></span>
+        </a>
+        <a class="asset" href="#">
+          <span class="asset-thumb"><img src="lh-001.png" alt=""></span>
+          <span class="asset-text"><strong>beam-study</strong><span>image · 01 gen</span></span>
+          <span class="asset-state"></span>
+        </a>
+        <a class="asset" href="#">
+          <span class="asset-thumb"><span class="glyph">CLR</span></span>
+          <span class="asset-text"><strong>palette-swatch</strong><span>palette · 01 gen</span></span>
+          <span class="asset-state"></span>
+        </a>
+        <a class="asset" href="#">
+          <span class="asset-thumb"><span class="glyph">MD</span></span>
+          <span class="asset-text"><strong>spec-sheet</strong><span>doc · 01 gen</span></span>
+          <span class="asset-state"></span>
+        </a>
+        <button class="rail-import">
+          <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M6 2v8M2 6h8" stroke="currentColor" fill="none"/></svg>
+          Import asset
+        </button>
+      </div>
+
+      <div class="rail-queue">
+        <div class="queue-head"><span>Queue</span><span class="mono">1 running</span></div>
+        <div class="queue-item">
+          <span class="queue-id">lh-005</span>
+          <span class="queue-meta">upscale · 42%</span>
+        </div>
+        <span class="queue-bar"><i style="width:42%"></i></span>
+      </div>
+
+      <div class="rail-foot">
+        <span>demo-project · local</span>
+        <span><b>7 assets</b> · 13 generations</span>
+      </div>
+    </nav>
+
+    <main class="table">
+      <h1 class="sr-only">lighthouse review, generation lh-003</h1>
+      <div class="toolbar">
+        <div class="file-tabs" role="tablist" aria-label="Generation files">
+          <button class="file-tab active" role="tab" aria-selected="true">lighthouse.png <span class="tab-dim">1024×768</span></button>
+          <button class="file-tab" role="tab" aria-selected="false">thumb.png</button>
+          <button class="file-tab" role="tab" aria-selected="false">meta.json</button>
+        </div>
+        <div class="tools">
+          <button class="btn">
+            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M2 4V2h2M8 2h2v2M10 8v2H8M4 10H2V8"/></g></svg>
+            Annotate
+          </button>
+          <button class="btn">
+            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><g fill="none" stroke="currentColor"><rect x="1.5" y="3.5" width="6" height="6"/><rect x="4.5" y="1.5" width="6" height="6"/></g></svg>
+            Compare <span class="count">2</span>
+          </button>
+          <button class="btn primary">
+            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M6 7V1.5M3.5 4L6 1.5 8.5 4"/><path d="M2 7v3h8V7"/></g></svg>
+            Export packet
+          </button>
+        </div>
+      </div>
+
+      <section class="stage" aria-label="Stage">
+        <div class="stage-top">
+          <div class="stage-id">
+            <strong>lh-003</strong>
+            <span class="sep"></span>
+            <span>lighthouse.png</span>
+            <span class="sep"></span>
+            <span>1024 × 768 · RGBA</span>
+          </div>
+          <div class="presets" role="group" aria-label="View preset">
+            <button class="preset">Front</button>
+            <button class="preset">Top</button>
+            <button class="preset active" aria-pressed="true">Perspective</button>
+          </div>
+        </div>
+
+        <div class="viewport">
+          <div class="plate-wrap">
+            <div class="ruler" aria-hidden="true">
+              <span class="r-num edge-l" style="left:0">0</span>
+              <span class="r-num" style="left:25%">256</span>
+              <span class="r-num" style="left:50%">512</span>
+              <span class="r-num" style="left:75%">768</span>
+              <span class="r-num edge-r" style="left:100%">1024 px</span>
+            </div>
+            <div class="plate">
+              <img src="lh-003.png" alt="Lighthouse generation lh-003, perspective view">
+              <div class="bracket" style="left:20%;top:20%;width:35%;height:25%">
+                <i class="edge tl"></i><i class="edge tr"></i><i class="edge bl"></i><i class="edge br"></i>
+                <span class="bracket-label">A1 <b>MAJOR</b></span>
+              </div>
+              <div class="bracket keep" style="left:60%;top:60%;width:25%;height:20%">
+                <i class="edge tl"></i><i class="edge tr"></i><i class="edge bl"></i><i class="edge br"></i>
+                <span class="bracket-label">A2 <b>KEEP</b></span>
+              </div>
+              <div class="dim dim-x" style="left:20%;top:46.5%;width:35%"><span>358 px</span></div>
+              <div class="dim dim-y" style="top:20%;left:18.5%;height:25%"><span>192 px</span></div>
+            </div>
+          </div>
+
+          <div class="chip chip-a"><span class="tick"></span><b>1024 × 768</b> · 8-bit RGBA</div>
+          <div class="chip chip-b"><b>FOV 63.4°</b> · 24 mm</div>
+
+          <div class="scale" aria-hidden="true">
+            <span>128 px</span>
+            <span class="scale-bar"></span>
+          </div>
+
+          <div class="axis-gizmo" role="img" aria-label="Axis gizmo, X Y Z">
+            <svg viewBox="0 0 76 76">
+              <g fill="none" stroke-width="1.1" stroke-linecap="round">
+                <path d="M36 44 L36 16" stroke="var(--signal)" opacity=".9"/>
+                <path d="M36 44 L12 56" stroke="var(--signal)" opacity=".55"/>
+                <path d="M36 44 L60 56" stroke="var(--signal)" opacity=".35"/>
+              </g>
+              <circle cx="36" cy="44" r="1.8" fill="var(--ink-2)"/>
+              <g fill="var(--muted)">
+                <text x="36" y="10" text-anchor="middle" fill="var(--signal)">Y</text>
+                <text x="4" y="61">X</text>
+                <text x="64" y="61">Z</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="wire-inset">
+            <div class="wire-head"><span>Wireframe</span><b>LOD 2</b></div>
+            <svg viewBox="0 0 184 104" role="img" aria-label="Wireframe proxy of the lighthouse bounding volume">
+              <g fill="none" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round">
+                <ellipse cx="92" cy="80" rx="46" ry="14" opacity=".22" stroke-dasharray="2 4"/>
+                <path d="M46 82 L92 98 L138 82 L92 66 Z" opacity=".5"/>
+                <path d="M46 82 V58 M138 82 V58 M92 98 V74" opacity=".38"/>
+                <path d="M46 58 L92 74 L138 58 L92 42 Z" opacity=".22" stroke-dasharray="3 4"/>
+                <path d="M46 58 L46 82 M138 58 L138 82 M92 42 L92 66" opacity=".22"/>
+                <ellipse cx="92" cy="80" rx="16" ry="5.4" opacity=".75"/>
+                <path class="draw" pathLength="1" d="M76 80 L84 44 M108 80 L100 44"/>
+                <ellipse class="draw" pathLength="1" cx="92" cy="44" rx="8" ry="2.8" opacity=".8"/>
+                <path class="draw" pathLength="1" d="M82 44 L80 38 L104 38 L102 44" opacity=".7"/>
+                <path class="draw" pathLength="1" d="M80 38 L92 24 L104 38" opacity=".9"/>
+                <path d="M92 24 V18" opacity=".5"/>
+                <path d="M104 40 L146 32 M104 43 L146 47" opacity=".4" stroke-dasharray="3 4"/>
+                <path d="M92 100 V14" opacity=".18" stroke-dasharray="1 4"/>
+              </g>
+              <g fill="currentColor" opacity=".8">
+                <rect x="44.5" y="80.5" width="3" height="3"/>
+                <rect x="136.5" y="80.5" width="3" height="3"/>
+                <rect x="90.5" y="96.5" width="3" height="3"/>
+                <rect x="90.5" y="40.5" width="3" height="3"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="orbit-hint" aria-hidden="true">
+            <svg viewBox="0 0 10 14" width="9" height="12"><g fill="none" stroke="currentColor"><rect x=".5" y=".5" width="9" height="13" rx="4.5"/><path d="M5 1v4"/></g></svg>
+            <span>orbit</span><i></i><span>zoom</span><i></i><span>pan</span>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="zoom">
+            <button aria-label="Zoom out">−</button>
+            <span class="zoom-val">100%</span>
+            <button aria-label="Zoom in">+</button>
+          </div>
+          <button class="zoom-fit">Fit</button>
+          <div class="coords">
+            <span>x <b>512.0</b></span>
+            <span>y <b>384.0</b></span>
+            <span class="sep"></span>
+            <span>px · sRGB</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="filmstrip" aria-label="Generations">
+        <div class="strip-head">
+          <span class="strip-title">Generations</span>
+          <span class="strip-count">5</span>
+          <span class="strip-lineage">001›002›<b>003</b><br>003b · 004</span>
+        </div>
+        <div class="frames">
+          <button class="frame">
+            <span class="frame-img"><img src="lh-001.png" alt="lh-001 first lighthouse draft"></span>
+            <span class="frame-cap"><span class="frame-id">lh-001</span><span class="frame-lin">root</span></span>
+          </button>
+          <button class="frame">
+            <span class="frame-img"><img src="lh-002.png" alt="lh-002 sky pass"></span>
+            <span class="frame-cap"><span class="frame-id">lh-002</span><span class="frame-lin">↳ 001</span></span>
+          </button>
+          <button class="frame active" aria-current="true">
+            <span class="frame-img"><img src="lh-003.png" alt="lh-003 current generation"></span>
+            <span class="frame-cap"><span class="frame-id">lh-003</span><span class="frame-lin">current</span></span>
+          </button>
+          <button class="frame">
+            <span class="frame-img"><img src="lh-002.png" alt="lh-003b branch, alternate framing" style="object-position: 80% 30%; filter: saturate(.85)"></span>
+            <span class="frame-cap"><span class="frame-id">lh-003b</span><span class="frame-lin">branch</span></span>
+          </button>
+          <button class="frame">
+            <span class="frame-img"><img src="lh-001.png" alt="lh-004 draft from 003" style="object-position: 30% 70%; filter: saturate(.75) brightness(.9)"></span>
+            <span class="frame-cap"><span class="frame-id">lh-004</span><span class="frame-lin">↳ 003</span></span>
+          </button>
+          <button class="frame add">
+            <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="currentColor" fill="none"/></svg>
+            <span class="add-label">new generation</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="inspector" aria-label="Review inspector">
+      <div class="insp-head">
+        <div>
+          <h2>lighthouse review</h2>
+          <p class="insp-sub">rev_8f2k · <b>3 annotations</b></p>
+        </div>
+        <button class="icon-btn" aria-label="Inspector options">
+          <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true"><g stroke="currentColor" fill="none"><path d="M2 4h10M2 7h10M2 10h10"/><circle cx="5" cy="4" r="1.2" fill="var(--panel)"/><circle cx="9" cy="7" r="1.2" fill="var(--panel)"/><circle cx="4" cy="10" r="1.2" fill="var(--panel)"/></g></svg>
+        </button>
+      </div>
+
+      <div class="insp-counts">
+        <span class="warn"><b>3</b> open</span>
+        <span><b>0</b> accepted</span>
+        <span><b>0</b> rejected</span>
+      </div>
+
+      <section class="section" aria-label="Annotations">
+        <h3 class="section-title">Annotations <span>3 · lh-003</span></h3>
+
+        <article class="note">
+          <div class="note-head">
+            <span class="note-id">A1</span>
+            <span class="note-kind">major</span>
+            <select class="status-select" aria-label="Status of annotation A1">
+              <option>open</option><option>accepted</option><option>rejected</option>
+            </select>
+          </div>
+          <p class="note-text">The sky band is too cold and green.</p>
+          <div class="note-crop">
+            <img src="lh-003.png" alt="Crop of the sky band region">
+            <span>CROP · 358 × 192</span>
+          </div>
+          <div class="note-meta"><span>lh-003</span><span>lighthouse.png</span><span>11:39</span></div>
+        </article>
+
+        <article class="note keep">
+          <div class="note-head">
+            <span class="note-id">A2</span>
+            <span class="note-kind">keep</span>
+            <select class="status-select" aria-label="Status of annotation A2">
+              <option>open</option><option>accepted</option><option>rejected</option>
+            </select>
+          </div>
+          <p class="note-text">The filmstrip and wide stage work. Keep them.</p>
+          <div class="note-crop">
+            <img src="lh-003.png" alt="Crop of the lower right region">
+            <span>CROP · 256 × 154</span>
+          </div>
+          <div class="note-meta"><span>lh-003</span><span>lighthouse.png</span><span>11:39</span></div>
+        </article>
+
+        <article class="note">
+          <div class="note-head">
+            <span class="note-id">A3</span>
+            <span class="note-kind">minor</span>
+            <select class="status-select" aria-label="Status of annotation A3">
+              <option>open</option><option>accepted</option><option>rejected</option>
+            </select>
+          </div>
+          <p class="note-text">The lighthouse beam is too faint.</p>
+          <div class="note-meta"><span>lh-003</span><span>lighthouse.png</span><span>11:39</span></div>
+        </article>
+      </section>
+
+      <section class="section" aria-label="Object properties">
+        <h3 class="section-title">Object properties <span>lh-003</span></h3>
+        <dl class="props">
+          <div><dt>Asset</dt><dd>lighthouse</dd></div>
+          <div><dt>Kind</dt><dd>image/png</dd></div>
+          <div><dt>Frame</dt><dd>1024 × 768</dd></div>
+          <div><dt>Color</dt><dd>RGBA · 8-bit</dd></div>
+          <div><dt>Generation</dt><dd><em>lh-003</em></dd></div>
+          <div><dt>Seed</dt><dd>84120</dd></div>
+          <div><dt>Steps</dt><dd>34 · cfg 6.5</dd></div>
+          <div><dt>Created</dt><dd>02:31</dd></div>
+        </dl>
+      </section>
+
+      <section class="section" aria-label="Lineage">
+        <h3 class="section-title">Lineage <span>4 nodes</span></h3>
+        <ol class="lineage">
+          <li><span class="lin-id">lh-001</span><span class="lin-label">root · prompt v1</span></li>
+          <li><span class="lin-id">lh-002</span><span class="lin-label">restyle · sky pass</span></li>
+          <li class="current"><span class="lin-id">lh-003</span><span class="lin-label">current · 3 notes</span></li>
+          <li><span class="lin-id">lh-003b</span><span class="lin-label">branch · alt framing</span></li>
+        </ol>
+      </section>
+
+      <section class="section export" aria-label="Export">
+        <h3 class="section-title">Export <span>rev_8f2k</span></h3>
+        <p class="export-line"><b>packet</b> json + md · <b>crops</b> 02 · <b>brief</b> v3</p>
+        <div class="export-actions">
+          <button class="btn signal">Prepare next run</button>
+          <button class="btn ghost">Copy brief</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</body>
+</html>

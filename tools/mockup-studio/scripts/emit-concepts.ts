@@ -102,6 +102,33 @@ const CONCEPTS: Concept[] = [
     addresses: ["ann_mxn5r6mkfy21"],
     sizes: [DESKTOP],
   },
+  {
+    id: "look-d-ledger",
+    html: "lane-ledger.html",
+    pngBase: "lane-ledger",
+    title: "Ledger",
+    note: "Precision instrument: warm paper, graphite ink, one cobalt accent, hairline components and a four-step type scale.",
+    createdAt: "2026-12-14T13:30:00Z",
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }],
+  },
+  {
+    id: "look-e-night-desk",
+    html: "lane-night-desk.html",
+    pngBase: "lane-night-desk",
+    title: "Night desk",
+    note: "Dark chrome around a light canvas: warm charcoal panels, coral signal, floating toolbar and tabbed inspector.",
+    createdAt: "2026-12-14T13:40:00Z",
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }],
+  },
+  {
+    id: "look-f-blueprint",
+    html: "lane-blueprint.html",
+    pngBase: "lane-blueprint",
+    title: "Blueprint",
+    note: "Technical bench: blue-black stage, grid, mono numerals, mint signal, measurement chips and a 3D-style ruler.",
+    createdAt: "2026-12-14T13:50:00Z",
+    sizes: [DESKTOP, { width: 1280, height: 800, suffix: "-laptop" }],
+  },
 ];
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
