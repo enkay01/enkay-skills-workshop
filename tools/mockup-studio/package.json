@@ -1,0 +1,55 @@
+{
+  "name": "mockup-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local studio for reviewing agent-generated visual assets and turning the review into the next generation brief.",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mockup": "dist/cli.js"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch src/cli/index.ts serve",
+    "dev:web": "vite",
+    "build": "npm run build:web && npm run build:node",
+    "build:web": "vite build",
+    "build:node": "tsup",
+    "start": "node dist/cli.js serve",
+    "cli": "tsx src/cli/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo:emit": "tsx examples/demo-project/scripts/emit.ts",
+    "demo:verify": "tsx examples/demo-project/scripts/verify.ts",
+    "demo:accept": "tsx examples/demo-project/scripts/acceptance.ts",
+    "ui:check": "node scripts/ui-check.mjs http://127.0.0.1:4517"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "chokidar": "^6.0.1",
+    "commander": "^15.1.0",
+    "hono": "^5.0.2",
+    "html-to-image": "^1.11.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "playwright-core": "^1.66.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
