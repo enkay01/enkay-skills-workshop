@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type {
   Annotation,
+  AnnotationKind,
   AnnotationStatus,
   AssetSummary,
   GenerationSummary,
@@ -65,7 +66,7 @@ export function ReviewPanel({
     );
   }
 
-  const counts = { open: 0, addressed: 0, rejected: 0 };
+  const counts = { open: 0, accepted: 0, rejected: 0 };
   for (const annotation of review.annotations) counts[annotation.status] += 1;
 
   const updateStatus = async (annotation: Annotation, status: AnnotationStatus) => {
@@ -74,7 +75,7 @@ export function ReviewPanel({
     try {
       const claim = generations.find((generation) => generation.addresses.includes(annotation.id));
       const patch =
-        status === "addressed"
+        status === "accepted"
           ? { status, addressedByGeneration: claim?.generationId ?? annotation.addressedByGeneration ?? null }
           : { status, addressedByGeneration: null };
       await api.updateAnnotation(review.id, annotation.id, patch);
@@ -140,7 +141,7 @@ export function ReviewPanel({
       </div>
       <div className="review-counts">
         <span>{counts.open} open</span>
-        <span>{counts.addressed} addressed</span>
+        <span>{counts.accepted} accepted</span>
         <span>{counts.rejected} rejected</span>
       </div>
 
@@ -171,10 +172,17 @@ export function ReviewPanel({
                   key={annotation.id}
                 >
                   <div className="annotation-head">
-                    <span className={`severity severity-${annotation.severity}`}>
-                      <span className="dot" />
-                      {severityLabel(annotation.severity)}
-                    </span>
+                    {annotation.kind === "keep" ? (
+                      <span className="severity severity-keep">
+                        <span className="dot" />
+                        Keep
+                      </span>
+                    ) : (
+                      <span className={`severity severity-${annotation.severity}`}>
+                        <span className="dot" />
+                        {severityLabel(annotation.severity)}
+                      </span>
+                    )}
                     <select
                       value={annotation.status}
                       disabled={busy === annotation.id}
@@ -182,7 +190,7 @@ export function ReviewPanel({
                       aria-label="Annotation status"
                     >
                       <option value="open">Open</option>
-                      <option value="addressed">Addressed</option>
+                      <option value="accepted">Accepted</option>
                       <option value="rejected">Rejected</option>
                     </select>
                   </div>
@@ -195,10 +203,10 @@ export function ReviewPanel({
                     </button>
                   </div>
                   {claim && claim.generationId !== annotation.generationId && (
-                    <p className="claim-line">Claimed by {claim.generationId}</p>
+                    <p className="claim-line">{claim.generationId} was made for this annotation</p>
                   )}
                   {annotation.addressedByGeneration && (
-                    <p className="claim-line">Addressed by {annotation.addressedByGeneration}</p>
+                    <p className="claim-line">Accepted from {annotation.addressedByGeneration}</p>
                   )}
                   {annotation.cropPath && (
                     <img
@@ -255,13 +263,22 @@ export function ReviewPanel({
 
       <div className="export-box">
         <div className="row-actions">
+          <button
+            type="button"
+            className="primary"
+            onClick={() => void doRevise()}
+            disabled={busy !== null || counts.open === 0}
+          >
+            {busy === "revise" ? "Preparing..." : "Prepare next run"}
+          </button>
           <button type="button" onClick={() => void doExport()} disabled={busy !== null}>
             {busy === "export" ? "Exporting..." : "Export packet"}
           </button>
-          <button type="button" onClick={() => void doRevise()} disabled={busy !== null || counts.open === 0}>
-            {busy === "revise" ? "Writing brief..." : "Write next brief"}
-          </button>
         </div>
+        <p className="tool-note">
+          Prepare next run writes the brief and a manifest template. Export packet writes the review JSON, summary,
+          instruction and crops.
+        </p>
         {exportResult && (
           <p className="tool-note">
             Packet: {exportResult.dir} ({exportResult.annotationCount} annotations)
@@ -296,6 +313,7 @@ function AnnotationEditor({
 }) {
   const [note, setNote] = useState(annotation.note);
   const [severity, setSeverity] = useState<Severity>(annotation.severity);
+  const [kind, setKind] = useState<AnnotationKind>(annotation.kind);
   const [resolutionNote, setResolutionNote] = useState(annotation.resolutionNote ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -308,6 +326,7 @@ function AnnotationEditor({
       await api.updateAnnotation(reviewId, annotation.id, {
         note,
         severity,
+        kind,
         resolutionNote: resolutionNote.trim() || null,
       });
       onSaved(await api.review(reviewId));
@@ -321,6 +340,13 @@ function AnnotationEditor({
   return (
     <form className="annotation-edit" onSubmit={(event) => void save(event)}>
       <textarea rows={2} value={note} onChange={(event) => setNote(event.target.value)} aria-label="Annotation note" />
+      <label className="field-row">
+        Kind
+        <select value={kind} onChange={(event) => setKind(event.target.value as AnnotationKind)}>
+          <option value="issue">Issue</option>
+          <option value="keep">Keep</option>
+        </select>
+      </label>
       <label className="field-row">
         Severity
         <select value={severity} onChange={(event) => setSeverity(event.target.value as Severity)}>
@@ -361,6 +387,7 @@ function DraftForm({
 }) {
   const [note, setNote] = useState("");
   const [severity, setSeverity] = useState<Severity>("major");
+  const [kind, setKind] = useState<AnnotationKind>("issue");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -390,6 +417,7 @@ function DraftForm({
         anchor,
         note,
         severity,
+        kind,
       });
       if (draft.crop) await api.uploadCrop(reviewId, result.annotation.id, draft.crop);
       onSaved(await api.review(reviewId));
@@ -413,6 +441,13 @@ function DraftForm({
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
+      <label className="field-row">
+        Kind
+        <select value={kind} onChange={(event) => setKind(event.target.value as AnnotationKind)}>
+          <option value="issue">Issue</option>
+          <option value="keep">Keep</option>
+        </select>
+      </label>
       <label className="field-row">
         Severity
         <select value={severity} onChange={(event) => setSeverity(event.target.value as Severity)}>

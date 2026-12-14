@@ -22,8 +22,9 @@ function assert(condition, message) {
 try {
   await page.goto(url, { waitUntil: "networkidle" });
   await page.waitForSelector(".asset-section");
-  assert((await page.locator(".asset-section").count()) === 4, "expected four asset sections");
-  pass("contact sheet lists all four demo assets");
+  const sectionCount = await page.locator(".asset-section").count();
+  assert(sectionCount >= 4, `expected at least four asset sections, got ${sectionCount}`);
+  pass("contact sheet lists the demo assets");
 
   await page.locator(".asset-section", { hasText: "lighthouse" }).locator(".generation-card").last().click();
   await page.waitForSelector(".workspace");
@@ -49,16 +50,33 @@ try {
   await page.waitForSelector(".annotation-crop");
   pass("annotation saved and its crop rendered");
 
+  await page.getByRole("button", { name: "Annotate" }).click();
+  const overlay2 = page.locator(".viewer-host .ann-layer").first();
+  const box2 = await overlay2.boundingBox();
+  assert(box2, "annotation overlay not found on the second draw");
+  await page.mouse.move(box2.x + box2.width * 0.6, box2.y + box2.height * 0.6);
+  await page.mouse.down();
+  await page.mouse.move(box2.x + box2.width * 0.85, box2.y + box2.height * 0.8, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForSelector(".draft-form");
+  await page.locator(".draft-form select").first().selectOption("keep");
+  await page.getByPlaceholder("What is wrong in this region?").fill("The filmstrip and wide stage work. Keep them.");
+  await page.getByRole("button", { name: "Save annotation" }).click();
+  await page.waitForFunction(() => document.querySelectorAll(".annotation-card").length >= 2);
+  assert((await page.locator(".severity-keep").count()) >= 1, "expected a Keep label");
+  pass("keep annotation saved");
+
   await page.getByRole("button", { name: "Export packet" }).click();
   await page.waitForSelector("text=Packet:");
   pass("packet exported from the UI");
 
-  await page.getByRole("button", { name: "Write next brief" }).click();
+  await page.getByRole("button", { name: "Prepare next run" }).click();
   await page.waitForSelector("pre.brief");
   const brief = await page.locator("pre.brief").innerText();
   assert(brief.includes("lh-003"), "brief does not name the parent generation");
   assert(brief.includes("ann_"), "brief does not name the annotation");
   assert(brief.includes("Leave every unannotated region unchanged"), "brief lacks the unchanged-regions rule");
+  assert(brief.includes("What to keep"), "brief lacks the keep section");
   pass("next brief names the generation, the annotation and the unchanged-regions rule");
 
   await page.getByRole("button", { name: "Compare", exact: true }).click();

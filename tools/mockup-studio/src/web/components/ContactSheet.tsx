@@ -86,7 +86,7 @@ export function ContactSheet({
                   {generation.parentGeneration && <span>from {generation.parentGeneration}</span>}
                   {generation.addresses.length > 0 && (
                     <span className="claim">
-                      answers {generation.addresses.length} annotation{generation.addresses.length === 1 ? "" : "s"}
+                      addresses {generation.addresses.length} annotation{generation.addresses.length === 1 ? "" : "s"}
                     </span>
                   )}
                 </div>

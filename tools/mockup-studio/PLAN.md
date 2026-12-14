@@ -86,7 +86,7 @@ Project folder, README, protocol drafts and source folder boundaries. No feature
 - Annotation with note, severity and status.
 - Normalized anchor, plus view state for 3D.
 - Automatic crop with surrounding context.
-- Statuses: open, addressed, rejected.
+- Statuses: open, accepted, rejected.
 - Revision view that lists the annotations a generation claims to address.
 - Exit when an annotation survives a window resize and its crop matches the marked region.
 
@@ -117,7 +117,7 @@ Project folder, README, protocol drafts and source folder boundaries. No feature
 - Manifest filename: `manifest.json` inside the bundle folder.
 - Annotation anchors: a normalized rectangle in media space for 2D, and a normalized canvas rectangle plus camera state for 3D.
 - Severity: `blocker`, `major`, `minor`.
-- Status: `open`, `addressed`, `rejected`.
+- Status: `open`, `accepted`, `rejected`.
 - Compare: client side, any number of generations, shared state through one store.
 
 ## Resolved decisions

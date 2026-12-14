@@ -4,6 +4,7 @@ import {
   makeId,
   ReviewSchema,
   type Annotation,
+  type AnnotationKind,
   type Anchor,
   type Review,
   type Severity,
@@ -31,14 +32,26 @@ export interface AnnotationInput {
   anchor: Anchor;
   note: string;
   severity: Severity;
+  kind?: AnnotationKind;
 }
 
 export interface AnnotationPatch {
   note?: string;
   severity?: Severity;
+  kind?: AnnotationKind;
   status?: Annotation["status"];
   addressedByGeneration?: string | null;
   resolutionNote?: string | null;
+}
+
+function migrate(raw: unknown): unknown {
+  const review = raw as { annotations?: { status?: string }[] } | null;
+  if (review && Array.isArray(review.annotations)) {
+    for (const annotation of review.annotations) {
+      if (annotation.status === "addressed") annotation.status = "accepted";
+    }
+  }
+  return raw;
 }
 
 export class ReviewStore {
@@ -74,7 +87,7 @@ export class ReviewStore {
     for (const name of names) {
       if (!name.endsWith(".json")) continue;
       try {
-        const raw = JSON.parse(await readFile(join(this.reviewsDir, name), "utf8"));
+        const raw = migrate(JSON.parse(await readFile(join(this.reviewsDir, name), "utf8")));
         const parsed = ReviewSchema.safeParse(raw);
         if (parsed.success) reviews.push(parsed.data);
         else console.warn(`Skipping invalid review ${name}: ${parsed.error.message}`);
@@ -87,7 +100,7 @@ export class ReviewStore {
 
   async get(id: string): Promise<Review | null> {
     try {
-      const raw = JSON.parse(await readFile(this.reviewPath(id), "utf8"));
+      const raw = migrate(JSON.parse(await readFile(this.reviewPath(id), "utf8")));
       return ReviewSchema.parse(raw);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
@@ -143,6 +156,7 @@ export class ReviewStore {
       cropPath: null,
       note: input.note,
       severity: input.severity,
+      kind: input.kind ?? "issue",
       status: "open",
       createdAt: now(),
       addressedByGeneration: null,
@@ -159,6 +173,7 @@ export class ReviewStore {
     if (!annotation) throw new Error(`Annotation not found: ${annotationId}`);
     if (patch.note !== undefined) annotation.note = patch.note;
     if (patch.severity !== undefined) annotation.severity = patch.severity;
+    if (patch.kind !== undefined) annotation.kind = patch.kind;
     if (patch.status !== undefined) annotation.status = patch.status;
     if (patch.addressedByGeneration !== undefined) annotation.addressedByGeneration = patch.addressedByGeneration;
     if (patch.resolutionNote !== undefined) annotation.resolutionNote = patch.resolutionNote;

@@ -116,7 +116,7 @@ export function Workspace({
               <span>
                 Round {item.round}
                 {item.parentGeneration ? `, from ${item.parentGeneration}` : ""}
-                {item.addresses.length ? `, answers ${item.addresses.length}` : ""}
+                {item.addresses.length ? `, addresses ${item.addresses.length}` : ""}
               </span>
             </button>
           ))}

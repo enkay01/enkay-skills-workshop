@@ -104,6 +104,37 @@ describe("packet export and revise", () => {
     await project.close();
   });
 
+  it("lists keep annotations under Preserve instead of the task list", async () => {
+    const { root, project, reviews } = await setup();
+    const review = await reviews.create("hero");
+    await reviews.addAnnotation(review.id, {
+      assetId: "hero",
+      generationId: "hero-001",
+      file: "hero.png",
+      anchor: { kind: "2d", file: "hero.png", rect: { x: 0.1, y: 0.2, w: 0.2, h: 0.2 }, sourceSize: { width: 100, height: 100 } },
+      note: "The hands read well.",
+      severity: "minor",
+      kind: "keep",
+    });
+    await reviews.addAnnotation(review.id, {
+      assetId: "hero",
+      generationId: "hero-001",
+      file: "hero.png",
+      anchor: { kind: "2d", file: "hero.png", rect: { x: 0.5, y: 0.5, w: 0.2, h: 0.2 }, sourceSize: { width: 100, height: 100 } },
+      note: "The eyes are too far apart.",
+      severity: "major",
+      kind: "issue",
+    });
+    const stored = await reviews.getOrThrow(review.id);
+    const written = await writePacket(project, stored, join(root, "packet"));
+    const instruction = await readFile(join(written.dir, "instruction.md"), "utf8");
+    expect(instruction).toContain("## Preserve");
+    expect(instruction).toContain("The hands read well.");
+    expect(instruction).toContain("The eyes are too far apart.");
+    expect(instruction.indexOf("## Preserve")).toBeLessThan(instruction.indexOf("## Tasks"));
+    await project.close();
+  });
+
   it("deletes an annotation from a review", async () => {
     const { project, reviews } = await setup();
     const review = await reviews.create("hero");

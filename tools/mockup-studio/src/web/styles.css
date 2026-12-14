@@ -756,7 +756,7 @@ code {
   pointer-events: auto;
 }
 
-.ann-box.status-addressed {
+.ann-box.status-accepted {
   border-style: dashed;
   opacity: 0.55;
 }
@@ -792,6 +792,15 @@ code {
 
 .severity-minor {
   color: var(--minor);
+}
+
+.severity-keep {
+  color: var(--accent);
+}
+
+.ann-box.kind-keep {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .compare-view {

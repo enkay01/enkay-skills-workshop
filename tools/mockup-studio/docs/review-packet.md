@@ -46,10 +46,10 @@ A 3D or other view-based anchor adds the view state that makes the crop reproduc
 | Value | Meaning |
 | --- | --- |
 | `open` | Raised and not resolved |
-| `addressed` | Changed in a later generation and accepted by the reviewer |
+| `accepted` | The reviewer accepted the change in a later generation |
 | `rejected` | The reviewer decided not to change it, with a reason in `resolutionNote` |
 
-A generation that lists an annotation in `addresses` is making a claim. The claim does not change the status by itself. The reviewer marks the annotation addressed or rejected after looking at the revision.
+A generation that lists an annotation in `addresses` is making a claim. The claim does not change the status by itself. The reviewer marks the annotation accepted or rejected after looking at the revision.
 
 ## Packet folder
 
@@ -125,7 +125,7 @@ Crop paths are relative to the packet folder.
 # Review: hero-portrait
 
 Generation: gen-002
-2 open annotations, 1 addressed
+2 open annotations, 1 accepted
 
 ## Major: Sky is too cold
 

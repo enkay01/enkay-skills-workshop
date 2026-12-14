@@ -76,11 +76,12 @@ export function summaryMarkdown(packet: Packet): string {
   const lines: string[] = [];
   lines.push(`# Review: ${packet.review.title}`, "");
   lines.push(`Asset: \`${packet.review.assetId}\``);
-  const counts = { open: 0, addressed: 0, rejected: 0 };
+  const counts = { open: 0, accepted: 0, rejected: 0 };
   for (const annotation of packet.annotations) counts[annotation.status] += 1;
-  lines.push(`Annotations: ${counts.open} open, ${counts.addressed} addressed, ${counts.rejected} rejected`, "");
+  lines.push(`Annotations: ${counts.open} open, ${counts.accepted} accepted, ${counts.rejected} rejected`, "");
   for (const annotation of packet.annotations) {
-    lines.push(`## ${severityLabel(annotation.severity)}: ${shortNote(annotation.note)}`, "");
+    const label = annotation.kind === "keep" ? "Keep" : severityLabel(annotation.severity);
+    lines.push(`## ${label}: ${shortNote(annotation.note)}`, "");
     lines.push(`- Generation: \`${annotation.generationId}\``);
     lines.push(`- File: \`${annotation.file}\``);
     lines.push(`- Region: ${regionLine(annotation)} (normalized)`);
@@ -103,7 +104,7 @@ function taskList(packet: Packet): string[] {
   const lines: string[] = [];
   let index = 1;
   for (const annotation of packet.annotations) {
-    if (annotation.status !== "open") continue;
+    if (annotation.status !== "open" || annotation.kind === "keep") continue;
     lines.push(
       `${index}. **${severityLabel(annotation.severity)}**, annotation \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
       `   - Generation: \`${annotation.generationId}\`, file \`${annotation.file}\``,
@@ -115,12 +116,34 @@ function taskList(packet: Packet): string[] {
   return lines;
 }
 
+function keepList(packet: Packet): string[] {
+  const keeps = packet.annotations.filter(
+    (annotation) => annotation.kind === "keep" && annotation.status !== "rejected",
+  );
+  if (!keeps.length) return [];
+  const lines = ["## Preserve", "", "These regions were marked as working. Keep them as they are.", ""];
+  for (const annotation of keeps) {
+    lines.push(
+      `- \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
+      `  - Generation: \`${annotation.generationId}\`, file \`${annotation.file}\``,
+      `  - Region (normalized): ${regionLine(annotation)}`,
+    );
+  }
+  return lines;
+}
+
 export function instructionMarkdown(packet: Packet): string {
-  const open = packet.annotations.filter((annotation) => annotation.status === "open");
+  const openIssues = packet.annotations.filter(
+    (annotation) => annotation.status === "open" && annotation.kind === "issue",
+  );
+  const keepCount = packet.annotations.filter(
+    (annotation) => annotation.kind === "keep" && annotation.status !== "rejected",
+  ).length;
   const lines: string[] = [];
   lines.push(`# Next generation instruction: ${packet.review.assetId}`, "");
+  const keepPhrase = keepCount ? ` and ${keepCount} region${keepCount === 1 ? "" : "s"} to preserve` : "";
   lines.push(
-    `You are revising agent-generated visual asset \`${packet.review.assetId}\`. The reviewer marked ${open.length} open annotation${open.length === 1 ? "" : "s"} in the packet. Address every one of them and change nothing else.`,
+    `You are revising agent-generated visual asset \`${packet.review.assetId}\`. The reviewer marked ${openIssues.length} open issue${openIssues.length === 1 ? "" : "s"}${keepPhrase} in the packet. Address every issue, keep every preserved region, and change nothing else.`,
     "",
   );
   lines.push("## Inputs", "");
@@ -140,10 +163,13 @@ export function instructionMarkdown(packet: Packet): string {
     }
     lines.push("");
   }
+  const keeps = keepList(packet);
+  if (keeps.length) lines.push(...keeps, "");
   lines.push("## Tasks", "");
   lines.push(...taskList(packet), "");
   lines.push("## Rules", "");
   lines.push("- Change only inside the marked regions. Leave every unannotated region unchanged.");
+  lines.push("- Preserve every region marked keep.");
   lines.push("- Do not restyle the asset unless an annotation asks for it.");
   lines.push("- Keep the original prompt, model and parameters unless an annotation asks for a change.");
   lines.push("- If two annotations conflict, resolve them in the order listed and record the choice in the run notes.");
@@ -239,9 +265,11 @@ function briefMarkdown(
   }
   const source = generation.relDir ? `${generation.relDir}/` : "";
   for (const file of generation.files) lines.push(`- Source: \`${source}${file.path}\` (${file.mediaType})`);
+  const issues = annotations.filter((annotation) => annotation.kind === "issue");
+  const keeps = annotations.filter((annotation) => annotation.kind === "keep");
   lines.push("", "## What to change", "");
   let index = 1;
-  for (const annotation of annotations) {
+  for (const annotation of issues) {
     lines.push(
       `${index}. **${severityLabel(annotation.severity)}**, \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
       `   - Region (normalized): ${regionLine(annotation)}`,
@@ -249,9 +277,19 @@ function briefMarkdown(
     );
     index += 1;
   }
+  if (keeps.length) {
+    lines.push("", "## What to keep", "");
+    for (const annotation of keeps) {
+      lines.push(
+        `- \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
+        `   - Region (normalized): ${regionLine(annotation)}`,
+      );
+    }
+  }
   lines.push("");
   lines.push("## Rules", "");
   lines.push("- Change only inside the marked regions. Leave every unannotated region unchanged.");
+  lines.push("- Preserve every region marked keep.");
   lines.push("- Do not restyle the asset unless an annotation asks for it.");
   lines.push("- Keep the original prompt, model and parameters unless an annotation asks for a change.");
   lines.push("- If two annotations conflict, resolve them in the order listed and record the choice in the run notes.");

@@ -124,7 +124,7 @@ try {
   assert.equal(revisionSummary.parentGeneration, generationId);
   assert.ok(revisionSummary.addresses.includes(first.annotation.id));
   assert.ok(revisionSummary.addresses.includes(second.annotation.id));
-  pass("revision declares its parent and both addressed annotations");
+  pass("revision declares its parent and both annotations it addresses");
 
   const diff = await maskedDiff(
     join(root, "runs", LIGHTHOUSE_ASSET, generationId, "lighthouse.png"),
@@ -137,13 +137,13 @@ try {
 
   for (const annotation of [first.annotation, second.annotation]) {
     await request("PATCH", `/api/reviews/${review.id}/annotations/${annotation.id}`, {
-      status: "addressed",
+      status: "accepted",
       addressedByGeneration: "lh-004",
     });
   }
   const finalReview = await request<Review>("GET", `/api/reviews/${review.id}`);
-  assert.ok(finalReview.annotations.every((annotation) => annotation.status === "addressed"));
-  pass("both annotations marked addressed");
+  assert.ok(finalReview.annotations.every((annotation) => annotation.status === "accepted"));
+  pass("both annotations marked accepted");
 
   console.log(`\nAcceptance check passed: ${passes} checks.`);
 } finally {

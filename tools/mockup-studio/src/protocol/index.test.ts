@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { RectSchema, rectFromPoints, RunManifestSchema, RUN_SCHEMA } from "./index";
+import { AnnotationSchema, RectSchema, rectFromPoints, RunManifestSchema, RUN_SCHEMA } from "./index";
+
+describe("AnnotationSchema", () => {
+  it("defaults the annotation kind to issue", () => {
+    const parsed = AnnotationSchema.parse({
+      id: "ann_1",
+      assetId: "hero",
+      generationId: "hero-001",
+      file: "hero.png",
+      anchor: { kind: "2d", file: "hero.png", rect: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 }, sourceSize: { width: 10, height: 10 } },
+      cropPath: null,
+      note: "The eyes are off.",
+      severity: "major",
+      status: "open",
+      createdAt: "2026-12-14T09:00:00Z",
+    });
+    expect(parsed.kind).toBe("issue");
+  });
+});
 
 const manifest = {
   schema: RUN_SCHEMA,

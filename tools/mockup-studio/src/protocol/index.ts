@@ -114,7 +114,10 @@ export type Anchor = z.infer<typeof AnchorSchema>;
 export const SeveritySchema = z.enum(["blocker", "major", "minor"]);
 export type Severity = z.infer<typeof SeveritySchema>;
 
-export const AnnotationStatusSchema = z.enum(["open", "addressed", "rejected"]);
+export const AnnotationKindSchema = z.enum(["issue", "keep"]);
+export type AnnotationKind = z.infer<typeof AnnotationKindSchema>;
+
+export const AnnotationStatusSchema = z.enum(["open", "accepted", "rejected"]);
 export type AnnotationStatus = z.infer<typeof AnnotationStatusSchema>;
 
 export const AnnotationSchema = z.object({
@@ -126,6 +129,7 @@ export const AnnotationSchema = z.object({
   cropPath: z.string().nullable(),
   note: z.string(),
   severity: SeveritySchema,
+  kind: AnnotationKindSchema.default("issue"),
   status: AnnotationStatusSchema,
   createdAt: isoTimestamp,
   addressedByGeneration: z.string().nullable().optional().default(null),

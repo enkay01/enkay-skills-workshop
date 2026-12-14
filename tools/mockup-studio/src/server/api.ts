@@ -6,6 +6,7 @@ import { streamSSE } from "hono/streaming";
 import { z } from "zod";
 import {
   AnchorSchema,
+  AnnotationKindSchema,
   AnnotationStatusSchema,
   SeveritySchema,
   type Review,
@@ -55,11 +56,13 @@ const CreateAnnotationSchema = z.object({
   anchor: AnchorSchema,
   note: z.string().default(""),
   severity: SeveritySchema,
+  kind: AnnotationKindSchema.default("issue"),
 });
 
 const PatchAnnotationSchema = z.object({
   note: z.string().optional(),
   severity: SeveritySchema.optional(),
+  kind: AnnotationKindSchema.optional(),
   status: AnnotationStatusSchema.optional(),
   addressedByGeneration: z.string().nullable().optional(),
   resolutionNote: z.string().nullable().optional(),
@@ -178,6 +181,7 @@ export function createApp(state: ServerState, webDist: string): Hono {
       anchor: body.anchor,
       note: body.note,
       severity: body.severity,
+      kind: body.kind,
     });
 
     if (body.anchor.kind === "2d") {

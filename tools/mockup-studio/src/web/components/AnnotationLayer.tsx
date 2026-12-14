@@ -92,7 +92,7 @@ export const AnnotationLayer = forwardRef<HTMLDivElement, Props>(function Annota
           <button
             key={annotation.id}
             type="button"
-            className={`ann-box severity-${annotation.severity} status-${annotation.status}${selectedId === annotation.id ? " selected" : ""}`}
+            className={`ann-box kind-${annotation.kind} severity-${annotation.severity} status-${annotation.status}${selectedId === annotation.id ? " selected" : ""}`}
             style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, width: `${r.w * 100}%`, height: `${r.h * 100}%` }}
             title={annotation.note}
             onPointerDown={(event) => event.stopPropagation()}
