@@ -126,7 +126,7 @@ copy.js powers the .code-copy button in code-block.html, tutorial.html and sampl
 
 ## Use
 
-Link the canonical CSS from any document:
+Link the canonical CSS from any document using the absolute file URL for your home directory. On this machine that base is `file:///Users/iannkwocha/.agents/design-system/`. `make install` writes the right base into the global rule file for the current machine.
 
     <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/tokens.css">
     <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/components.css">
