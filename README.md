@@ -4,7 +4,9 @@ My personal repository of skills I use for my side projects. Focused on making r
 
 ## Contents
 
-- `skills/`: Markdown skill definitions for Antigravity, Claude, and agent runtimes.
+- `design-system/`: The Enkay design system and component store for local HTML documents. It holds `tokens.css`, `components.css`, `copy.js`, self-hosted Geist fonts, 11 copy-paste component snippets, `STYLE.md`, `BANS.md`, `sample.html` and rendered previews. `PRODUCT.md` at the repo root records its product truth.
+- `skills/`: Markdown skill definitions for Antigravity, Claude, Codex, OpenCode and other agent runtimes.
+  - `design-system/`: The skill wrapper that points agents at the installed Enkay system and the lint check.
   - `be-bold/`: Thorough analysis with recommendations that reach a large part of the goal, use a novel approach, or carry their own iterations to completion.
   - `council/`: A council of language-model subagents that confer about a request on a shared swarm board and settle on a recommendation.
     - `templates/swarm-board.md`: the board the user reads.
@@ -17,4 +19,4 @@ My personal repository of skills I use for my side projects. Focused on making r
   - `come-again/`, `converge/`, `google-developer-docs-style/`, `speak-normal/`: writing and review helpers.
 - `tools/mockup-studio/`: the local visual review studio behind the `mockup` CLI.
 
-Run `make install` to symlink the skills into your agent runtimes and put `mockup` on PATH (it needs `npm --prefix tools/mockup-studio run build` once).
+Run `make install` to symlink the skills into your agent runtimes, link `design-system/` to `~/.agents/design-system`, write the HTML design system rules into the global instruction files for OpenCode, Codex and Antigravity, and put `mockup` on PATH. The `mockup` CLI needs `npm --prefix tools/mockup-studio run build` once.

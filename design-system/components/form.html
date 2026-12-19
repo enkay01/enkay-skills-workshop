@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component: Form</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!-- Form snippet. All fields use the 4px spacing scale and 8px control radius. -->
+<main class="doc-section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Form</h2>
+      <span class="section-meta">.field</span>
+    </div>
+    <form class="form" action="#" method="post">
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="doc-title">Document title</label>
+          <input class="input" id="doc-title" name="title" type="text" placeholder="Quarterly review" value="Field notes">
+        </div>
+        <div class="field">
+          <label class="field-label" for="doc-slug">Slug</label>
+          <input class="input" id="doc-slug" name="slug" type="text" placeholder="quarterly-review" value="field-notes">
+          <span class="field-hint">Used in the output file name.</span>
+        </div>
+        <div class="field field--error">
+          <label class="field-label" for="doc-email">Contact</label>
+          <input class="input" id="doc-email" name="email" type="email" placeholder="you@example.com" value="not-an-email" aria-invalid="true" aria-describedby="doc-email-hint">
+          <span class="field-hint" id="doc-email-hint">Enter an address with an @ sign.</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="doc-theme">Theme</label>
+          <div class="select-wrap">
+            <select class="select" id="doc-theme" name="theme">
+              <option value="dark" selected>Dark, Rune default</option>
+              <option value="light">Light, long-form tutorial</option>
+            </select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+        <div class="field field--full">
+          <label class="field-label" for="doc-notes">Notes for the first pass</label>
+          <textarea class="textarea" id="doc-notes" name="notes" rows="4" placeholder="What should the page say?"></textarea>
+        </div>
+      </div>
+      <div class="checkbox-row">
+        <label class="checkbox-label" for="doc-snippets">
+          <input class="checkbox" id="doc-snippets" name="snippets" type="checkbox" checked>
+          Include component snippets
+        </label>
+        <label class="switch" for="doc-switch">
+          <input id="doc-switch" name="standalone" type="checkbox">
+          <span class="switch-track" aria-hidden="true"></span>
+          Keep the document standalone
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">Create document</button>
+        <button class="btn btn--ghost" type="button">Clear</button>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

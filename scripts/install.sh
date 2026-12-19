@@ -3,10 +3,12 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_SRC="$REPO_ROOT/skills"
+DESIGN_SYSTEM_SRC="$REPO_ROOT/design-system"
 PRIMARY_DEST="$HOME/.agents/skills"
 
 EXTRA_DESTS=(
   "$HOME/.gemini/config/skills"
+  "$HOME/.gemini/antigravity/skills"
   "$HOME/.claude/skills"
   "$HOME/.codex/skills"
   "$HOME/.config/opencode/skills"
@@ -26,6 +28,11 @@ link_skill() {
 }
 
 mkdir -p "$PRIMARY_DEST"
+if [ -d "$HOME/.codex" ]; then mkdir -p "$HOME/.codex/skills"; fi
+if [ -d "$HOME/.config/opencode" ]; then mkdir -p "$HOME/.config/opencode/skills"; fi
+if [ -d "$HOME/.gemini" ]; then
+  mkdir -p "$HOME/.gemini/config/skills" "$HOME/.gemini/antigravity/skills"
+fi
 
 installed=0
 for skill_dir in "$SKILLS_SRC"/*; do
@@ -56,4 +63,76 @@ if [ -d "$HOME/.local/bin" ]; then
   fi
 fi
 
-echo "Done. Installed $installed skill(s)."
+install_design_system() {
+  local dest="$HOME/.agents/design-system"
+  if [ ! -d "$DESIGN_SYSTEM_SRC" ]; then
+    echo "missing design system source at $DESIGN_SYSTEM_SRC" >&2
+    exit 1
+  fi
+  link_skill "$DESIGN_SYSTEM_SRC" "$dest"
+  echo "linked design-system -> $dest"
+}
+
+design_instruction_block() {
+  local design_url="file://$HOME/.agents/design-system"
+  cat <<'EOF' | sed "s#__DESIGN_URL__#$design_url#g"
+<!-- enkay-design-system:start -->
+## HTML design system
+
+Before writing or editing any HTML document, read `~/.agents/design-system/STYLE.md` and `~/.agents/design-system/BANS.md`.
+Use the tokens in `~/.agents/design-system/tokens.css` and the components in `~/.agents/design-system/components.css` (snippets in `components/`); never invent colours, type, spacing, radii, shadows or motion.
+Every HTML document links both files by absolute URL: `<link rel="stylesheet" href="__DESIGN_URL__/tokens.css">` and `<link rel="stylesheet" href="__DESIGN_URL__/components.css">`.
+Dark is the default. Put `data-theme="light"` on `<html>` for long-form tutorials; keep `data-theme="dark"` on any hero band inside a light page.
+For copy buttons, include `<script src="__DESIGN_URL__/copy.js" defer></script>`.
+After writing or editing, run `python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file>`; it must exit 0. Fix findings, or suppress a line with a reason written beside it.
+<!-- enkay-design-system:end -->
+EOF
+}
+
+upsert_instructions() {
+  local file="$1"
+  local dir
+  dir="$(dirname "$file")"
+  if [ ! -d "$dir" ]; then
+    return 0
+  fi
+  python3 - "$file" "$BLOCK_FILE" <<'PY'
+import pathlib
+import sys
+
+target = pathlib.Path(sys.argv[1])
+block = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8").strip("\n")
+start = "<!-- enkay-design-system:start -->"
+end = "<!-- enkay-design-system:end -->"
+
+text = target.read_text(encoding="utf-8") if target.exists() else ""
+if start in text and end in text:
+    s = text.index(start)
+    e = text.index(end, s) + len(end)
+    new = text[:s] + block + text[e:]
+else:
+    prefix = text.rstrip("\n")
+    new = (prefix + "\n\n" if prefix else "") + block + "\n"
+
+if new != text:
+    target.write_text(new, encoding="utf-8")
+    print(f"wrote design rules -> {target}")
+else:
+    print(f"design rules current -> {target}")
+PY
+}
+
+install_design_system
+
+mkdir -p "$HOME/.agents"
+BLOCK_FILE="$(mktemp)"
+trap 'rm -f "$BLOCK_FILE"' EXIT
+design_instruction_block > "$BLOCK_FILE"
+
+upsert_instructions "$HOME/.agents/AGENTS.md"
+upsert_instructions "$HOME/.config/opencode/AGENTS.md"
+upsert_instructions "$HOME/.codex/AGENTS.md"
+upsert_instructions "$HOME/.gemini/AGENTS.md"
+upsert_instructions "$HOME/.gemini/GEMINI.md"
+
+echo "Done. Installed $installed skill(s) and the design system."

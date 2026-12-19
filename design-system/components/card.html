@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component: Cards</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!-- Card snippets. Cards use a hairline border and a flat fill, never a shadow. -->
+<main class="doc-section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Cards</h2>
+      <span class="section-meta">.card</span>
+    </div>
+    <div class="card-grid">
+      <a class="card card--link" href="#">
+        <div class="card-media" aria-hidden="true">
+          <svg viewBox="0 0 320 200" fill="none"><rect width="320" height="200" fill="var(--surface-2)"/><circle cx="160" cy="100" r="52" stroke="var(--accent)" stroke-width="1.5"/><circle cx="160" cy="100" r="76" stroke="var(--line-2)" stroke-width="1"/><circle cx="160" cy="100" r="14" fill="var(--accent)"/></svg>
+        </div>
+        <h3 class="card-title">Colour</h3>
+        <p class="card-desc">Black ground, white at four strengths, hairlines as translucent white and Rune blue as the only accent.</p>
+        <div class="card-foot">
+          <span class="card-meta">tokens.css</span>
+          <span class="pill pill--accent">Read</span>
+        </div>
+      </a>
+      <a class="card card--link" href="#">
+        <div class="card-media" aria-hidden="true">
+          <svg viewBox="0 0 320 200" fill="none"><rect width="320" height="200" fill="var(--surface-2)"/><path d="M64 142h192M64 112h144M64 82h96M64 52h48" stroke="var(--fg-3)" stroke-width="2" stroke-linecap="round"/><rect x="64" y="52" width="48" height="8" rx="4" fill="var(--accent)"/></svg>
+        </div>
+        <h3 class="card-title">Typography</h3>
+        <p class="card-desc">Geist for every UI label and paragraph. Geist Mono for code, values and timestamps. Two families, no exceptions.</p>
+        <div class="card-foot">
+          <span class="card-meta">fonts/</span>
+          <span class="pill pill--accent">Read</span>
+        </div>
+      </a>
+      <a class="card card--link" href="#">
+        <div class="card-media" aria-hidden="true">
+          <svg viewBox="0 0 320 200" fill="none"><rect width="320" height="200" fill="var(--surface-2)"/><circle cx="160" cy="100" r="48" fill="var(--fg-3)"/><circle cx="142" cy="84" r="16" fill="var(--fg-2)"/><circle cx="172" cy="116" r="8" fill="var(--accent)"/></svg>
+        </div>
+        <h3 class="card-title">Motion</h3>
+        <p class="card-desc">One authored moment in a hero, state changes in 150ms ease-out, and a reduced-motion rule that stops both.</p>
+        <div class="card-foot">
+          <span class="card-meta">ease-out</span>
+          <span class="pill pill--accent">Read</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

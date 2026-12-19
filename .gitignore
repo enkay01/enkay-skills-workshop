@@ -10,3 +10,4 @@ __pycache__/
 artifacts/
 scratch/
 fixture_log.txt
+**/.impeccable/config.local.json

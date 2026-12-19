@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component: Callouts</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!-- Callout snippets. Tinted surfaces carry status text; no side bars, no extra border. -->
+<main class="doc-section">
+  <div class="container stack">
+    <div class="section-head">
+      <h2>Callouts</h2>
+      <span class="section-meta">.callout</span>
+    </div>
+    <div class="callout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <div><strong>Start with the tokens</strong><p>Open tokens.css before choosing a colour, size or radius.</p></div>
+    </div>
+    <div class="callout callout--ok">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9"/></svg>
+      <div><strong>Lint clean</strong><p>The document passes design_lint.py with zero findings.</p></div>
+    </div>
+    <div class="callout callout--warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21 19.5H3L12 3.5Z"/><path d="M12 10v4M12 17h.01"/></svg>
+      <div><strong>Status tints are not accents</strong><p>Teal, amber, red and deep blue appear only inside callouts and pills.</p></div>
+    </div>
+    <div class="callout callout--danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+      <div><strong>Blocked pattern</strong><p>Remove the eyebrow label above the heading and let the heading carry its own weight.</p></div>
+    </div>
+    <div class="callout callout--neutral">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <div><strong>Neutral note</strong><p>Use the neutral callout for side remarks that are not a status.</p></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

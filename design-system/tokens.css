@@ -1,0 +1,213 @@
+/* Enkay design system tokens: single source of truth for every HTML document.
+   Direction: Rune dark editorial (github.com/anomalyco/rune site tokens), with
+   Figma's monochrome surface discipline, a light tutorial theme from
+   HelloInterview, card layering from Udemy, and a dark metal hero from Huawei.
+   Dark is the default. Set data-theme="light" on <html> for tutorials; set
+   data-theme="dark" on a hero band inside a light page. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/geist-mono.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Type: two families. UI sizes sit on the 4px line-height grid. */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --text-11: 500 11px/16px var(--font-sans);
+  --text-12: 400 12px/16px var(--font-sans);
+  --text-13: 400 13px/20px var(--font-sans);
+  --text-14: 400 14px/22px var(--font-sans);
+  --text-16: 400 16px/26px var(--font-sans);
+  --text-20: 500 20px/28px var(--font-sans);
+  --text-28: 500 28px/36px var(--font-sans);
+  --text-40: 500 40px/48px var(--font-sans);
+  --text-44: 500 44px/48px var(--font-sans);
+  --text-72: 500 72px/72px var(--font-sans);
+  --text-prose: 400 16px/28px var(--font-sans);
+  --text-prose-sm: 400 14px/24px var(--font-sans);
+  --mono-12: 400 12px/16px var(--font-mono);
+  --mono-13: 400 13px/20px var(--font-mono);
+  --track-20: -0.01em;
+  --track-28: -0.02em;
+  --track-40: -0.025em;
+  --track-44: -0.025em;
+  --track-72: -0.03em;
+
+  /* Space: 4px base, tight inside groups, loose between them. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Radius: 4 small, 8 controls, 12 cards, 16 panels. Pill only for tags. */
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+  --radius-4: 16px;
+  --radius-pill: 9999px;
+
+  /* Frame */
+  --sidebar: 264px;
+  --toc: 220px;
+  --content: 1120px;
+  --measure: 36rem;
+  --topbar: 52px;
+
+  /* Motion: enter, exit. Fast for state, slow for open. */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 250ms;
+
+  /* Dark palette: black ground, neutral white at four strengths, hairlines as
+     translucent white, Rune blue as the only accent. Contrast on #000:
+     fg 17.9:1, fg-2 7.8:1, fg-3 6.1:1, accent 9.2:1 (black text on accent). */
+  --bg: #000;
+  --surface-1: rgb(255 255 255 / .03);
+  --surface-2: rgb(255 255 255 / .06);
+  --surface-3: rgb(255 255 255 / .1);
+  --surface-card: rgb(255 255 255 / .03);
+  --fg: #ededed;
+  --fg-2: rgb(255 255 255 / .62);
+  --fg-3: rgb(255 255 255 / .54);
+  --line: rgb(255 255 255 / .09);
+  --line-2: rgb(255 255 255 / .16);
+  --line-control: rgb(255 255 255 / .38);
+  --accent: oklch(0.74 0.14 245);
+  --accent-hover: oklch(0.8 0.14 245);
+  --accent-ink: #000;
+  --accent-soft: oklch(0.74 0.14 245 / .14);
+  --ok: oklch(0.76 0.10 175);
+  --ok-bg: oklch(0.76 0.10 175 / .12);
+  --warn: oklch(0.82 0.11 75);
+  --warn-bg: oklch(0.82 0.11 75 / .12);
+  --danger: oklch(0.70 0.17 25);
+  --danger-bg: oklch(0.70 0.17 25 / .12);
+  --info: oklch(0.80 0.07 245);
+  --info-bg: oklch(0.8 0.07 245 / .12);
+  --shadow-panel: 0 24px 70px rgb(0 0 0 / .6);
+  --scrim: rgb(0 0 0 / .68);
+  --code-keyword: oklch(0.74 0.12 25);
+  --code-string: oklch(0.84 0.06 80);
+  --code-call: oklch(0.84 0.045 235);
+  --hero-gold: #dbcaab;
+}
+
+/* Light paper theme from HelloInterview surfaces and Figma monochrome, tuned
+   for reading. Contrast on #fff: fg 17.1:1, fg-2 8.3:1, fg-3 5.8:1,
+   accent 5.8:1 (white text on accent). */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface-1: #f6f7f9;
+  --surface-2: #eef0f3;
+  --surface-3: #e4e7ec;
+  --surface-card: #ffffff;
+  --fg: #161c24;
+  --fg-2: #454f5b;
+  --fg-3: #5c6773;
+  --line: rgb(145 158 171 / .24);
+  --line-2: rgb(145 158 171 / .42);
+  --line-control: #7b8794;
+  --accent: oklch(0.50 0.16 245);
+  --accent-hover: oklch(0.44 0.16 245);
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.50 0.16 245 / .10);
+  --ok: #195045;
+  --ok-bg: #f1f7f6;
+  --warn: #8a4b1f;
+  --warn-bg: #fdf8f3;
+  --danger: #b23a20;
+  --danger-bg: #fcf4f2;
+  --info: #15448e;
+  --info-bg: #f0f4fe;
+  --shadow-panel: 0 24px 70px rgb(0 0 0 / .10);
+  --scrim: rgb(22 28 36 / .48);
+  --code-keyword: #b23a20;
+  --code-string: #6b4a12;
+  --code-call: #15448e;
+}
+
+/* Base */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  caret-color: var(--accent);
+  scrollbar-color: var(--line-2) var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: var(--text-14);
+}
+h1, h2, h3, h4 { margin: 0; font-weight: 500; }
+p { margin: 0; }
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+code, pre, kbd, samp { font-family: var(--font-mono); }
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+a {
+  color: inherit;
+  text-decoration: underline var(--fg-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) var(--ease-out), text-decoration-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--fg); text-decoration-color: currentColor; }
+}
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line-2); border: 3px solid var(--bg); border-radius: var(--radius-pill); }
+::-webkit-scrollbar-thumb:hover { background: var(--fg-3); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
