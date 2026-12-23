@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component: Overlays</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!-- Overlay snippet. Each overlay sits in a positioned stage for the screenshot; in an app the drawer is fixed to the viewport and the tour card follows the current target. -->
+<main class="doc-section">
+  <div class="container stack">
+    <div class="section-head">
+      <h2>Overlays</h2>
+      <span class="section-meta">.drawer, .tour-card</span>
+    </div>
+    <p class="section-intro">The help drawer is a native dialog: <code>show()</code> opens it beside the work, <code>showModal()</code> adds a backdrop, Escape close and focus return. The tour card points at one target with an accent ring and a real step count.</p>
+
+    <div class="split">
+      <div style="position: relative; height: 480px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-4); background: var(--surface-1)">
+        <dialog class="drawer" open aria-labelledby="overlay-drawer-title" style="position: absolute; top: var(--space-4); right: var(--space-4); bottom: var(--space-4)">
+          <header class="pane-header">
+            <h3 class="pane-title" id="overlay-drawer-title">How this tool works</h3>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Close help">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </header>
+          <div class="drawer-body">
+            <div class="stack">
+              <h4 class="inspector-heading">Placing actors</h4>
+              <p class="pane-text">Pick an actor in the scene list, then drag the square handle on the canvas to move it along the floor.</p>
+            </div>
+            <div class="stack">
+              <h4 class="inspector-heading">Checking a frame</h4>
+              <p class="pane-text">Scrub the transport bar or step one frame at a time. Render frame saves a preview beside the canvas.</p>
+            </div>
+            <div class="stack">
+              <h4 class="inspector-heading">Keyboard</h4>
+              <p class="pane-text">Space plays and pauses. Arrow keys step frames. Shift and arrow steps ten frames.</p>
+            </div>
+          </div>
+          <footer class="drawer-foot">
+            <button class="btn btn--secondary btn--sm" type="button">Close</button>
+            <button class="btn btn--primary btn--sm" type="button">Show shortcuts</button>
+          </footer>
+        </dialog>
+      </div>
+
+      <div style="position: relative; height: 480px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-4); background: var(--surface-1)">
+        <div class="card card--compact" style="position: absolute; top: var(--space-4); left: var(--space-4); right: var(--space-4); max-width: 320px">
+          <h3 class="card-title">Courtyard gate</h3>
+          <p class="card-desc">Switch the view angle to check the arch from above before rendering.</p>
+          <div class="form-actions">
+            <button class="btn btn--secondary btn--sm tour-target" type="button">Frame view</button>
+            <button class="btn btn--ghost btn--sm" type="button">Render frame</button>
+          </div>
+        </div>
+
+        <div class="tour-card" role="dialog" aria-labelledby="overlay-tour-title" style="position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); max-width: 360px">
+          <div class="tour-head">
+            <span class="tour-step">Step 2 of 4</span>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Skip tour">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <h3 class="tour-title" id="overlay-tour-title">Check the view angle</h3>
+          <p class="tour-text">Frame view fits the gate in the canvas. Switch to Top in the toolbar to check clearance under the arch.</p>
+          <div class="tour-actions">
+            <button class="btn btn--ghost btn--sm" type="button">Back</button>
+            <button class="btn btn--primary btn--sm" type="button">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

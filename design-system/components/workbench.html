@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component: Workbench</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!-- Workbench snippet. Three regions: rail, main workspace with toolbar, surface and transport, and inspector. Add .workbench--rail-collapsed to the root for the icons-only rail. -->
+<div class="workbench">
+  <aside class="workbench-rail" aria-label="Scenes and layers">
+    <a class="frame-brand" href="#">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 20.5 7.25v9.5L12 21.5 3.5 16.75v-9.5L12 2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5 15.5 12 12 16.5 8.5 12 12 7.5Z" fill="currentColor"/></svg>
+      <span>Enkay Studio</span>
+    </a>
+    <nav class="frame-nav" aria-label="Workspace">
+      <div class="nav-group">
+        <span class="nav-label">Workspace</span>
+        <a class="nav-link" href="#" aria-current="page">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7ZM4 8.5 12 13l8-4.5M12 13v7"/></svg>
+          <span>Scenes</span>
+        </a>
+        <a class="nav-link" href="#">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>
+          <span>Layers</span>
+        </a>
+      </div>
+    </nav>
+    <div class="inspector-section">
+      <h2 class="inspector-heading">Scenes</h2>
+      <div class="option-list" role="group" aria-label="Scenes">
+        <button class="option-row" type="button" aria-pressed="true">
+          <span class="option-dot" style="--dot: var(--accent)" aria-hidden="true"></span>
+          <span class="option-text">
+            <span class="option-title">Courtyard gate</span>
+            <span class="option-meta">Daylight, 24 fps</span>
+          </span>
+          <span class="option-badge">12</span>
+        </button>
+        <button class="option-row" type="button" aria-pressed="false">
+          <span class="option-dot" style="--dot: var(--warn)" aria-hidden="true"></span>
+          <span class="option-text">
+            <span class="option-title">Market lane</span>
+            <span class="option-meta">Dusk, 24 fps</span>
+          </span>
+          <span class="option-badge">4</span>
+        </button>
+        <button class="option-row" type="button" aria-pressed="false">
+          <span class="option-dot" aria-hidden="true"></span>
+          <span class="option-text">
+            <span class="option-title">Rooftop pass</span>
+            <span class="option-meta">Overcast, 30 fps</span>
+          </span>
+          <span class="option-badge">7</span>
+        </button>
+      </div>
+    </div>
+    <p class="inspector-note" style="margin-top: auto">Local draft, saved 2 min ago</p>
+  </aside>
+
+  <section class="workbench-main" aria-label="Courtyard gate workspace">
+    <header class="workbench-toolbar">
+      <h1 class="toolbar-title">Courtyard gate</h1>
+      <div class="toolbar-end">
+        <div class="segmented" role="group" aria-label="View angle">
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="true">3D</button>
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="false">Top</button>
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="false">Front</button>
+        </div>
+        <span class="status status--ok"><span class="status-dot" aria-hidden="true"></span>Saved</span>
+      </div>
+    </header>
+
+    <div class="workbench-surface workbench-surface--flush">
+      <div class="canvas-stage canvas-stage--grid" tabindex="0" aria-label="Scene canvas">
+        <svg class="canvas-host" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Geometric scene diagram: an arched gate between two pillars, floor guide lines and one actor marker">
+          <path d="M0 392 960 336M0 470 960 392M0 548 960 448" fill="none" stroke="var(--line-2)" stroke-width="1.5"/>
+          <rect x="280" y="150" width="72" height="250" rx="4" fill="var(--surface-3)"/>
+          <rect x="608" y="150" width="72" height="250" rx="4" fill="var(--surface-3)"/>
+          <path d="M352 210a128 128 0 0 1 256 0" fill="none" stroke="var(--accent)" stroke-width="4"/>
+          <path d="M352 210v190M608 210v190" fill="none" stroke="var(--accent)" stroke-width="4"/>
+          <rect x="420" y="108" width="120" height="16" rx="4" fill="var(--fg-3)"/>
+          <rect x="440" y="344" width="80" height="152" rx="8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 6"/>
+          <circle cx="480" cy="372" r="14" fill="var(--warn)"/>
+          <path d="M480 386v56M458 412h44M480 442l-20 40M480 442l20 40" fill="none" stroke="var(--warn)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="canvas-overlay" aria-hidden="true">
+          <span class="canvas-label canvas-label--accent canvas-label--leader" style="left: 50%; top: 14%">Gate arch</span>
+          <span class="canvas-label canvas-label--warn" style="left: 50%; top: 63%">Actor 01</span>
+          <span class="canvas-label canvas-label--neutral canvas-label--below" style="left: 23.5%; top: 76%">Pillar west</span>
+          <span class="canvas-label canvas-label--selection" style="left: 70%; top: 78%">Selection: Actor 01</span>
+        </div>
+        <button class="selection-handle" type="button" aria-label="Resize selection from the top right corner" style="left: 56.5%; top: 61.4%"></button>
+        <p class="canvas-hint">Drag to orbit, <kbd>Shift</kbd> and drag to pan, scroll to zoom.</p>
+      </div>
+    </div>
+
+    <footer class="workbench-transport transport" aria-label="Playback">
+      <button class="btn btn--secondary btn--icon btn--sm" type="button" aria-label="Previous frame">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6v12M14 12 5 6.5v11L14 12Z"/></svg>
+      </button>
+      <button class="btn btn--primary btn--icon btn--sm" type="button" aria-label="Play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+      </button>
+      <button class="btn btn--secondary btn--icon btn--sm" type="button" aria-label="Next frame">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6v12M10 12l9-5.5v11L10 12Z"/></svg>
+      </button>
+      <span class="time-readout">0:12</span>
+      <input class="time-slider" type="range" min="0" max="90" step="1" value="12" aria-label="Scene time in seconds" style="--fill: 13%">
+      <span class="time-readout">1:30</span>
+      <span class="timeline-note">453 frames at 24 fps</span>
+    </footer>
+  </section>
+
+  <aside class="workbench-inspector" aria-label="Inspector">
+    <header class="pane-header">
+      <h2 class="pane-title">Inspector</h2>
+      <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Reset all properties">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3 6.2M4 18v-6h6"/></svg>
+      </button>
+    </header>
+    <div class="inspector-body">
+      <section class="inspector-section" aria-label="Selection">
+        <h3 class="inspector-heading">Actor 01</h3>
+        <p class="inspector-note">Walk cycle, 48 frames.</p>
+        <div class="segmented segmented--full" role="group" aria-label="Edit mode">
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="true">Move</button>
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="false">Rotate</button>
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="false">Scale</button>
+        </div>
+      </section>
+      <section class="inspector-section" aria-label="Position">
+        <h3 class="inspector-heading">Position</h3>
+        <div class="property-grid property-grid--3">
+          <div class="field">
+            <label class="field-label" for="wb-x">X</label>
+            <span class="number-field"><input class="number-input" id="wb-x" type="number" value="2.4" step="0.1"><span class="number-unit">m</span></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="wb-y">Y</label>
+            <span class="number-field"><input class="number-input" id="wb-y" type="number" value="0" step="0.1"><span class="number-unit">m</span></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="wb-z">Z</label>
+            <span class="number-field"><input class="number-input" id="wb-z" type="number" value="-3.1" step="0.1"><span class="number-unit">m</span></span>
+          </div>
+        </div>
+      </section>
+      <section class="inspector-section" aria-label="Appearance">
+        <h3 class="inspector-heading">Appearance</h3>
+        <div class="slider-field">
+          <div class="slider-head">
+            <label class="slider-label" for="wb-opacity">Opacity</label>
+            <output class="slider-value" for="wb-opacity">62<span class="slider-unit">%</span></output>
+          </div>
+          <input class="slider" id="wb-opacity" type="range" min="0" max="100" step="1" value="62" style="--fill: 62%">
+        </div>
+        <div class="field">
+          <label class="field-label" for="wb-blend">Blend mode</label>
+          <select class="select select--sm" id="wb-blend">
+            <option selected>Normal</option>
+            <option>Multiply</option>
+            <option>Screen</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="field-label" id="wb-colour-label">Marker colour</span>
+          <div class="swatch-picker" role="group" aria-labelledby="wb-colour-label">
+            <button class="swatch" type="button" aria-label="Accent blue" aria-pressed="false" style="--swatch: var(--accent)"></button>
+            <button class="swatch" type="button" aria-label="Warm amber" aria-pressed="true" style="--swatch: var(--warn)"></button>
+            <button class="swatch" type="button" aria-label="Jade" aria-pressed="false" style="--swatch: var(--ok)"></button>
+            <button class="swatch" type="button" aria-label="Paper" aria-pressed="false" style="--swatch: var(--fg)"></button>
+          </div>
+        </div>
+      </section>
+      <section class="inspector-section" aria-label="Advanced">
+        <details class="disclosure" open>
+          <summary>
+            Shortcuts
+            <span class="disclosure-meta">3</span>
+          </summary>
+          <div class="disclosure-body">
+            <p class="inspector-note">Frame steps move one frame. Shift steps ten.</p>
+          </div>
+        </details>
+        <details class="disclosure">
+          <summary>
+            Export range
+            <span class="disclosure-meta">Draft</span>
+          </summary>
+          <div class="disclosure-body">
+            <div class="property-grid">
+              <div class="field">
+                <label class="field-label" for="wb-start">Start frame</label>
+                <span class="number-field"><input class="number-input" id="wb-start" type="number" value="1" min="1"></span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="wb-end">End frame</label>
+                <span class="number-field"><input class="number-input" id="wb-end" type="number" value="453" min="1"></span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

@@ -70,6 +70,30 @@
   --measure: 36rem;
   --topbar: 52px;
 
+  /* Workbench frame: compact rail, flexible work area, contextual inspector.
+     Override on .workbench to resize one instance. Stack breakpoint: 920px. */
+  --workbench-rail: 216px;
+  --workbench-inspector: 344px;
+  --workbench-rail-collapsed: 56px;
+
+  /* Control and row heights. Named so nobody reaches for --space-9 (96px)
+     when they want a 32 to 48px row. */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --row-sm: 32px;
+  --row-md: 40px;
+  --row-lg: 48px;
+
+  /* Layering scale. Overlays stack in this order. */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-tour: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+
   /* Motion: enter, exit. Fast for state, slow for open. */
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);
@@ -104,7 +128,19 @@
   --info: oklch(0.80 0.07 245);
   --info-bg: oklch(0.8 0.07 245 / .12);
   --shadow-panel: 0 24px 70px rgb(0 0 0 / .6);
+  --surface-float: #151a22;
   --scrim: rgb(0 0 0 / .68);
+  --swatch-checker: conic-gradient(var(--line-2) 25%, transparent 0 50%, var(--line-2) 0 75%, transparent 0) 0 0 / 8px 8px;
+
+  /* Canvas: the ground a live canvas or viewport sits on. Labels and hints
+     keep their own dark scrim and light ink in both themes, so they stay
+     legible over light or dark canvas content. */
+  --canvas-bg: #05070b;
+  --canvas-grid: rgb(255 255 255 / .06);
+  --canvas-label-bg: rgb(5 7 11 / .88);
+  --canvas-label-fg: #f2f5f9;
+  --canvas-kbd-bg: rgb(255 255 255 / .16);
+
   --code-keyword: oklch(0.74 0.12 25);
   --code-string: oklch(0.84 0.06 80);
   --code-call: oklch(0.84 0.045 235);
@@ -140,7 +176,11 @@
   --info: #15448e;
   --info-bg: #f0f4fe;
   --shadow-panel: 0 24px 70px rgb(0 0 0 / .10);
+  --surface-float: #ffffff;
   --scrim: rgb(22 28 36 / .48);
+  --swatch-checker: conic-gradient(var(--line-2) 25%, transparent 0 50%, var(--line-2) 0 75%, transparent 0) 0 0 / 8px 8px;
+  --canvas-bg: #eef1f5;
+  --canvas-grid: rgb(22 28 36 / .07);
   --code-keyword: #b23a20;
   --code-string: #6b4a12;
   --code-call: #15448e;

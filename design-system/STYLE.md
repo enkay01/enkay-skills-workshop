@@ -86,7 +86,17 @@ Spacing tokens run --space-1 4px, --space-2 8px, --space-3 12px, --space-4 16px,
 
 Layout tokens: --topbar 52px, --sidebar 264px, --toc 220px, --content 1120px, --measure 36rem. Prose stays at 65 to 75 characters.
 
+Workbench tokens: --workbench-rail 216px, --workbench-inspector 344px, --workbench-rail-collapsed 56px. Override them on one .workbench to resize that instance. The workbench stacks at 920px and tightens its side columns at 1080px.
+
+Control and row tokens: --control-sm 32px, --control-md 40px, --control-lg 48px, --row-sm 32px, --row-md 40px, --row-lg 48px. These are named so nobody reaches for --space-9, which is 96px, when they want a control height.
+
+Layering tokens: --z-base 0, --z-raised 10, --z-sticky 20, --z-drawer 40, --z-tour 50, --z-toast 60, --z-tooltip 70. Components use these names instead of raw z-index numbers.
+
 Radius tokens: --radius-1 4px chips and inline code, --radius-2 8px controls, --radius-3 12px cards and code blocks, --radius-4 16px large panels, --radius-pill 9999px small labels and status pills only. No card radius above 16px.
+
+Floating surfaces: --surface-float is #151a22 on dark and #ffffff on light. Floating surfaces use --shadow-panel with no border. Outlined surfaces use one hairline with no shadow. A focus ring or selection ring is not a border.
+
+Canvas tokens: --canvas-bg, --canvas-grid, --canvas-label-bg, --canvas-label-fg, --canvas-kbd-bg. Canvas labels, hints and leader lines keep the dark scrim and light ink in both themes so they stay legible over light or dark canvas content.
 
 Motion tokens: --dur-fast 150ms, --dur-base 200ms, --dur-slow 250ms, --ease-out cubic-bezier(.2, .8, .2, 1), --ease-in cubic-bezier(.4, 0, 1, 1).
 
@@ -109,20 +119,59 @@ All snippets load tokens.css and components.css. Copy the markup, not the values
 | components/header.html | .site-header, .brand, .site-nav | Sticky topbar with brand, nav and one primary action |
 | components/page-shell.html | .frame, .frame-sidebar, .frame-nav, .frame-content | App or docs shell with a 264px sidebar |
 | components/hero.html | .hero, .hero-object, .hero-orb, .hero-ring | Dark metal hero band |
-| components/button.html | .btn, .btn--primary, .btn--secondary, .btn--ghost, .btn--danger, .pill | Actions, sizes, disabled state, status pills |
+| components/button.html | .btn, .btn--primary, .btn--secondary, .btn--ghost, .btn--danger, .btn--icon, .btn--toggle, .pill | Actions, sizes, icon-only, pressed state, disabled state, status pills |
 | components/card.html | .card, .card-grid, .card-media, .card-foot | Content cards and linked cards |
-| components/form.html | .form, .field, .input, .select, .textarea, .switch, .checkbox | Forms with hint, error, checkbox and switch |
+| components/form.html | .form, .field, .input, .select, .select--sm, .textarea, .switch, .checkbox | Forms with hint, error, checkbox and switch. .select draws its own chevron |
 | components/table.html | .table-wrap, .table | Data and token tables |
 | components/footer.html | .site-footer | Footer with state line and links |
 | components/tutorial.html | .tutorial, .tutorial-sidebar, .tutorial-main, .tutorial-toc, .pager | Light three-column tutorial page |
 | components/callout.html | .callout, .callout--ok, .callout--warn, .callout--danger, .callout--neutral | Tinted notes and status messages |
 | components/code-block.html | .code-block, .code-head, .code-copy, .tok-* | Code with header row, syntax colours and a working copy button |
+| components/workbench.html | .workbench, .workbench-rail, .workbench-main, .workbench-toolbar, .workbench-surface, .workbench-transport, .workbench-inspector, .pane-header, .pane-toolbar, .inspector-body, .inspector-section | Three-region editor shell with rail list, toolbar, canvas surface, transport bar and inspector |
+| components/canvas.html | .canvas-stage, .viewport-frame, .canvas-overlay, .canvas-label, .canvas-hint, .canvas-empty, .canvas-loading, .preview-card, .selection-handle | Live canvas and viewport family with labels, hints, empty and loading states |
+| components/controls.html | .segmented, .slider-field, .number-field, .property-grid, .select--sm, .swatch-picker, .color-input, .surface--floating | Segmented control, sliders, numeric fields, swatches and elevation utilities |
+| components/feedback.html | .status, .empty-state, .loading-state, .toast-region, .toast | Status dots, empty and loading states, transient notifications |
+| components/overlays.html | .drawer, .tour-card, .tour-target, .tour-backdrop | Help drawer, guided tour card and target highlight |
 
-sample.html at the system root uses the header, hero, cards, table, form, code block, callout and footer end to end.
+sample.html at the system root uses the header, hero, cards, table, form, code block, callout and footer end to end, and links the app component snippets.
 
 copy.js powers the .code-copy button in code-block.html, tutorial.html and sample.html. Link it with defer when a document includes a copy button:
 
     <script src="file:///Users/iannkwocha/.agents/design-system/copy.js" defer></script>
+
+## App and workbench components
+
+These families serve editors, canvases, inspectors and dense tools. The page shell .frame stays the right container for docs and content. Use .workbench when the screen needs three independently scrolling regions: a compact rail, a flexible work area and a contextual inspector.
+
+**Workbench.** .workbench-rail scrolls on its own, .workbench-surface scrolls inside the main column, and .inspector-body scrolls inside the inspector. .workbench-surface--flush removes padding and overflow for a canvas that fills the surface. Override --workbench-rail, --workbench-inspector or --workbench-height on one workbench. With a site header above it, set --workbench-height to calc(100dvh - var(--topbar)). Below 1080px the side columns tighten to 188px and 300px. Below 920px every region stacks and the page scrolls normally. .workbench--rail-collapsed shrinks the rail to 56px; rail labels are hidden, so every control keeps a visible icon and an accessible name, and nav text sits in a span.
+
+**Canvas and viewport.** .canvas-stage needs a height from its parent: a flex workbench surface, a .viewport-frame, or an explicit min-height. Focusable canvases take tabindex="0" so the accent focus ring shows. .viewport-frame uses --viewport-ratio with modifiers --16x9, --9x16, --1x1 and --free. .canvas-overlay and .canvas-label ignore pointer events by default. Labels come in neutral, accent, warn and selection tones. Selection never relies on colour alone: --selection adds a 2px accent ring, and .selection-handle is a 24px pointer target around a 12px square positioned at a corner with translate(-50%, -50%). Leader lines have a light core and dark outline so they read on any canvas. Hints are one line of keyboard and pointer copy. Empty and loading overlays carry real copy, and every empty state offers a recovery action instead of a grey placeholder. .preview-card uses a hairline, not a shadow.
+
+**Transport.** .transport and .workbench-transport hold a play toggle, optional step and loop buttons, .time-readout values in tabular Geist Mono and a styled .time-slider. Icon-only controls use .btn.btn--icon with an aria-label; use a labelled .btn when no icon is drawn. .timeline-note hides below 720px.
+
+**Segmented control and toggles.** .segmented holds .btn items whose aria-pressed attribute is the state; never use a visual-only .is-active class. For a single choice exactly one button is true. Independent switches use .btn--toggle with aria-pressed. Sizes follow the button scale, .segmented--full stretches across a pane, items wrap, and .btn:disabled handles unavailable choices. Icon-only buttons require aria-label.
+
+**Sliders, number fields and property grids.** A .slider-field pairs a .slider-head label and a live .slider-value output, then a range input and optional hint or reset row. The app script updates the output text and sets --fill on the input to the value percentage. The input is 24px tall for pointer use and supports arrow keys. .number-field wraps a compact numeric input with a .number-unit suffix or prefix; use .number-unit--prefix before the input, keep min, max and step on the input, and add .number-field--md to match the default control height. .property-grid gives two columns, --3 gives three, and .field--full spans the row. Use .property-grid inside panels and the spacious .form for page forms.
+
+**Select.** .select is self-contained: it draws its chevron from the text colour tokens and needs no wrapper or inline SVG. .select--sm is the compact height for toolbars and inspector rows.
+
+**Option list.** .option-row is a full-width button with .option-dot, .option-text, .option-title, .option-meta and an optional .option-badge count. Set --dot on the dot to give it a leading colour. State uses aria-pressed or aria-current. Rows default to --row-md; .option-list--compact uses --row-sm and .option-list--comfortable uses --row-lg. .option-list--bordered adds a hairline frame and .option-list--scroll caps the height and scrolls.
+
+**Disclosure.** .disclosure is native details and summary with a drawn chevron that rotates when open. Independent sections stay open together by default. Use exclusive opening only when the panels are mutually exclusive. Put an optional count or status in .disclosure-meta and content in .disclosure-body.
+
+**Status.** .status pairs a .status-dot with a text label. Tones are --ok, --warn, --danger, --info and --neutral. Add --busy for saving or connecting; the dot pulses and the reduced-motion rule stops the animation. Label the state in words for online, offline, connecting, saving, saved and unsaved. Colour is never the only meaning.
+
+**Toast.** .toast-region is fixed above other overlays at --z-toast. Use role="status" for confirmations and role="alert" for errors. Confirmations dismiss after 4 seconds; errors stay until dismissed. Never move focus into a toast. Add .is-visible to show it and remove the element or the class to hide it. Show one toast at a time; stack only when the stack is deliberately designed. Reduced motion removes the transform and fade.
+
+**Drawer.** .drawer styles the native dialog element as a panel fixed to the right, or the left with .drawer--left. Call show() for a non-modal help panel beside the work; call showModal() for a modal sheet, which gives the ::backdrop scrim, Escape close and focus return for free. The panel uses the floating shadow only, with a .pane-header, scrollable .drawer-body and optional .drawer-foot actions. Below 640px it becomes a bottom sheet.
+
+**Guided tour.** .tour-card is a floating card holding .tour-head, .tour-step with real step counts, skip, .tour-title, .tour-text and .tour-actions. Add .tour-card--right or .tour-card--top to move it away from the target; below 640px it spans the bottom of the screen. .tour-target adds an accent ring to the current target. For a dimmed page add .tour-backdrop and .tour-target--lift on the target, and keep the card after the target in the DOM. Card motion respects reduced motion.
+
+**Empty and loading states.** .empty-state has an optional drawn .empty-icon, .empty-title, .empty-text and .empty-actions. Write specific copy and offer the recovery action. .loading-state uses .skeleton-line and .skeleton-control only for text and control placeholders, never for images, renders or media. .spinner is the small rotating indicator for inline busy states.
+
+**Colour.** A .swatch button takes its fill from the --swatch custom property, so colour values stay on the element as data. Selected swatches use aria-pressed and get an accent ring plus a stronger border, never colour alone. .swatch--alpha lays the fill over the --swatch-checker token. .color-input styles the native colour input, and .color-field pairs it with a hex .input.
+
+**Floating surface and elevation.** .surface--floating uses --surface-float and --shadow-panel with no border. .surface--outlined uses one hairline with no shadow. Declare one or the other, never both on the same element.
 
 ## Use
 
@@ -131,14 +180,26 @@ Link the canonical CSS from any document using the absolute file URL for your ho
     <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/tokens.css">
     <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/components.css">
 
-Dark is the default. For a long tutorial put data-theme="light" on the html element. A hero inside a light page keeps data-theme="dark" on its section. Keep values in tokens.css only. At 420px and below the header keeps the primary action and moves navigation to a scrollable second row. After writing or editing any HTML document, run:
+Chrome blocks those `file://` stylesheets when a page is served over HTTP, which is how local dashboards, dev servers and preview servers run. Pages loaded from HTTP link a same-origin route instead:
 
-    python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file>
+    <link rel="stylesheet" href="/design/tokens.css">
+    <link rel="stylesheet" href="/design/components.css">
+    <script src="/design/copy.js" defer></script>
 
-It must exit 0. Every finding is fixed or suppressed with a reason beside it.
+Run the helper to serve any folder with that route:
+
+    python3 ~/.agents/design-system/serve.py [root] [--port 8000]
+
+It serves the folder and maps `/design/` to the installed design system, including `fonts/`. To add the route to an existing standard-library Python server, import `serve_design` from `serve.py` and call it for paths that start with `/design/`. When one document must work both from file and over HTTP, list the `file://` links first and the `/design/` links after them. Browsers ignore the blocked set and the duplicate rules are harmless. Keep the matching `file://` or `/design/` base for `copy.js`.
+
+Dark is the default. For a long tutorial put data-theme="light" on the html element. A hero inside a light page keeps data-theme="dark" on its section. Keep values in tokens.css only. At 420px and below the header keeps the primary action and moves navigation to a scrollable second row. After writing or editing any HTML document or app stylesheet, run the linter on every file or on the folder:
+
+    python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file-or-folder>
+
+It scans HTML, CSS and component script files. Pass app stylesheets as well as HTML, because an HTML-only run does not follow linked external CSS. It must exit 0. Every finding is fixed or suppressed with a reason beside it.
 
 ## Avoid
 
 These are the anti-targets for this system. The full catalog with causes and detectors is in BANS.md.
 
-Purple, indigo or violet gradients, gradient text, glass blur, neon glow shadows and hard offset shadows. Eyebrow or kicker labels above headings, pill badges above a hero headline, decorative 01/02/03 numbering, fake browser dots, count-up numbers, typewriter headlines, stock hero to logos to features to testimonials to pricing to FAQ to CTA sequences, equal icon-card grids as page structure, fake proof, star rows, placeholder media, lorem ipsum and generic marketing copy. Extra accent hues such as Udemy purple or HelloInterview teal used outside status. More than two type families, system or licensed display faces, weights below 400, uppercase wide tracking, display type over 96px and tracking below -0.04em. Off-scale spacing, radii over 16px on cards, pills with large radii on buttons, borders stacked with shadows, side accent bars on rounded boxes, sketch SVG scenes, striped or grid backgrounds without a real canvas, unthemed browser selection, caret, scrollbars or focus rings, and middle dot separators in titles, metadata or footers.
+Purple, indigo or violet gradients, gradient text, glass blur, neon glow shadows and hard offset shadows. Eyebrow or kicker labels above headings, pill badges above a hero headline, decorative 01/02/03 numbering, fake browser dots, count-up numbers, typewriter headlines, stock hero to logos to features to testimonials to pricing to FAQ to CTA sequences, equal icon-card grids as page structure, fake proof, star rows, placeholder media, lorem ipsum and generic marketing copy. Extra accent hues such as Udemy purple or HelloInterview teal used outside status. More than two type families, system or licensed display faces, weights below 400, uppercase wide tracking, display type over 96px and tracking below -0.04em. Off-scale spacing, radii over 16px on cards, pills with large radii on buttons, borders stacked with shadows, side accent bars on rounded boxes, sketch SVG scenes, striped or grid backgrounds without a real canvas, unthemed browser selection, caret, scrollbars or focus rings, middle dot separators in titles, metadata or footers, colour-only selection or status, grey placeholder media in a canvas, and skeletons standing in for pictures.

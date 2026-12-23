@@ -143,13 +143,10 @@
             </div>
             <div class="field field--full">
               <label class="field-label" for="sample-theme">Theme</label>
-              <div class="select-wrap">
-                <select class="select" id="sample-theme" name="theme">
-                  <option value="dark" selected>Dark, Rune default</option>
-                  <option value="light">Light, long-form tutorial</option>
-                </select>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              </div>
+              <select class="select" id="sample-theme" name="theme">
+                <option value="dark" selected>Dark, Rune default</option>
+                <option value="light">Light, long-form tutorial</option>
+              </select>
             </div>
             <div class="field field--full">
               <label class="field-label" for="sample-notes">Notes for the first pass</label>
@@ -186,6 +183,34 @@
             <div><strong>Start with the tokens</strong><p>Open tokens.css before choosing a colour, size or radius. If a value is not in the file, it is not in the system.</p></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" id="app-surfaces">
+    <div class="container">
+      <div class="section-head">
+        <h2>App surfaces</h2>
+        <span class="section-meta">components/</span>
+      </div>
+      <p class="section-intro">Editors, canvases and dense tools have their own families. Every snippet links tokens.css and components.css and uses the same control heights, focus rings and 4px scale.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="App component snippets table">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Snippet</th>
+              <th scope="col">Family</th>
+              <th scope="col">Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="components/workbench.html"><code>workbench.html</code></a></td><td>Workbench shell</td><td>Rail, toolbar, canvas surface, transport bar and inspector</td></tr>
+            <tr><td><a href="components/canvas.html"><code>canvas.html</code></a></td><td>Canvas and viewport</td><td>Labels, hints, selection handle, preview card, empty and loading states</td></tr>
+            <tr><td><a href="components/controls.html"><code>controls.html</code></a></td><td>Controls</td><td>Segmented control, sliders, number fields, select, swatches and elevation</td></tr>
+            <tr><td><a href="components/feedback.html"><code>feedback.html</code></a></td><td>Feedback</td><td>Status dots, empty and loading states, toast region</td></tr>
+            <tr><td><a href="components/overlays.html"><code>overlays.html</code></a></td><td>Overlays</td><td>Help drawer, guided tour card and target highlight</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>

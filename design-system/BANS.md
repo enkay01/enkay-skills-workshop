@@ -2,7 +2,7 @@
 
 Every HTML document built under this system is checked against this catalog. IDs match the rules in ~/.agents/skills/design-floor/scripts/design_lint.py. Entries marked Manual come from the craft-floor list in ~/.agents/skills/impeccable/reference/craft-floor.md or from this system's own tokens.
 
-Run the linter on every file you write or edit:
+Run the linter on every file you write or edit, and pass app stylesheets as well as HTML because an HTML-only run does not follow linked external CSS:
 
     python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file-or-folder>
 
@@ -66,6 +66,8 @@ Exit code 0 is required. Fix findings. If a finding is wrong for the specific fi
 | M18 | Narrating obedience to the skill or prompt inside the artifact itself | The page is the build, not a report about the build | Manual |
 | M19 | Invented sources, quotes, statistics, names or placeholder media presented as real | Misleads the reader. Use supplied facts or label synthetic values | Manual; partially lint S009 |
 | M20 | Middle dot (·) used as a separator in titles, headings, metadata, footers, breadcrumbs, table cells or prose | Reads as generated shorthand. Use a colon, comma or separate elements instead | Manual: grep for the middle dot character U+00B7 in HTML, CSS and Markdown outside this ban entry |
+| M21 | Selection, pressed state or status carried by colour alone with no ring, outline, icon or text label | Colour-blind readers lose the state, and light or dark content hides weak tints | Manual: selected rows, swatches, canvas labels and tour targets use aria-pressed or aria-current, an accent ring or a text label; .status pairs its dot with text |
+| M22 | Skeletons standing in for pictures, renders or media, or a grey box in place of a real canvas empty state | The skeleton becomes a fake placeholder. Empty and loading states need real copy and a recovery action | Manual: .skeleton-line and .skeleton-control hold text and controls only; canvas empty states use real copy and an action |
 
 ## Conflicts between sources and the stricter rule kept
 

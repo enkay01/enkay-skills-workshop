@@ -4,7 +4,7 @@ My personal repository of skills I use for my side projects. Focused on making r
 
 ## Contents
 
-- `design-system/`: The Enkay design system and component store for local HTML documents. It holds `tokens.css`, `components.css`, `copy.js`, self-hosted Geist fonts, 11 copy-paste component snippets, `STYLE.md`, `BANS.md`, `sample.html` and rendered previews. `PRODUCT.md` at the repo root records its product truth.
+- `design-system/`: The Enkay design system and component store for local HTML documents. It holds `tokens.css`, `components.css`, `copy.js`, `serve.py` for HTTP-served pages, self-hosted Geist fonts, 16 copy-paste component snippets, `STYLE.md`, `BANS.md`, `sample.html` and rendered previews. `PRODUCT.md` at the repo root records its product truth.
 - `skills/`: Markdown skill definitions for Antigravity, Claude, Codex, OpenCode and other agent runtimes.
   - `design-system/`: The skill wrapper that points agents at the installed Enkay system and the lint check.
   - `be-bold/`: Thorough analysis with recommendations that reach a large part of the goal, use a novel approach, or carry their own iterations to completion.

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component: Canvas and viewport</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!-- Canvas and viewport snippets. The SVG scene is a geometric diagram standing in for app-rendered canvas content. -->
+<main class="doc-section">
+  <div class="container stack">
+    <div class="section-head">
+      <h2>Canvas and viewport</h2>
+      <span class="section-meta">.canvas-stage</span>
+    </div>
+
+    <div class="viewport-frame viewport-frame--16x9">
+      <div class="canvas-stage canvas-stage--grid">
+        <svg class="canvas-host" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Geometric scene diagram: an arched gate between two pillars, floor guide lines and one selected actor marker">
+          <path d="M0 380 960 330M0 450 960 380M0 520 960 430" fill="none" stroke="var(--line-2)" stroke-width="1.5"/>
+          <rect x="280" y="150" width="72" height="240" rx="4" fill="var(--surface-3)"/>
+          <rect x="608" y="150" width="72" height="240" rx="4" fill="var(--surface-3)"/>
+          <path d="M352 210a128 128 0 0 1 256 0" fill="none" stroke="var(--accent)" stroke-width="4"/>
+          <path d="M352 210v180M608 210v180" fill="none" stroke="var(--accent)" stroke-width="4"/>
+          <rect x="420" y="108" width="120" height="16" rx="4" fill="var(--fg-3)"/>
+          <rect x="440" y="344" width="80" height="152" rx="8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 6"/>
+          <circle cx="480" cy="372" r="14" fill="var(--warn)"/>
+          <path d="M480 386v56M458 412h44M480 442l-20 40M480 442l20 40" fill="none" stroke="var(--warn)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="canvas-overlay" aria-hidden="true">
+          <span class="canvas-label canvas-label--accent canvas-label--leader" style="left: 50%; top: 14%">Gate arch</span>
+          <span class="canvas-label canvas-label--warn" style="left: 50%; top: 66%">Actor 01</span>
+          <span class="canvas-label canvas-label--neutral canvas-label--below" style="left: 32.9%; top: 74%">Pillar west</span>
+          <span class="canvas-label canvas-label--selection" style="left: 66%; top: 84%">Actor 01, selected</span>
+        </div>
+        <button class="selection-handle" type="button" aria-label="Resize selected actor from the top right corner" style="left: 54.17%; top: 63.7%"></button>
+        <p class="canvas-hint">Drag to orbit, <kbd>Shift</kbd> and drag to pan, scroll to zoom.</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="preview-card">
+        <div class="preview-head">
+          <h3 class="preview-title">Render preview</h3>
+          <span class="toolbar-group">
+            <span class="preview-time">14:02:08</span>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Open render preview at full size">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M10 6H5v13h13v-5"/></svg>
+            </button>
+          </span>
+        </div>
+        <div class="preview-media">
+          <svg viewBox="0 0 320 180" role="img" aria-label="Geometric preview of the same gate scene in outline form">
+            <rect width="320" height="180" fill="var(--canvas-bg)"/>
+            <path d="M0 132 320 116M0 158 320 138" fill="none" stroke="var(--line-2)" stroke-width="1"/>
+            <rect x="72" y="52" width="24" height="82" rx="2" fill="var(--surface-3)"/>
+            <rect x="224" y="44" width="24" height="82" rx="2" fill="var(--surface-3)"/>
+            <path d="M96 72a64 64 0 0 1 128 0" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <path d="M96 72v62M224 72v62" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <circle cx="160" cy="126" r="6" fill="var(--warn)"/>
+          </svg>
+        </div>
+        <p class="preview-caption">Last saved render at 1920 by 1080. The canvas keeps the live view.</p>
+      </div>
+
+      <div class="canvas-stage canvas-stage--grid" style="min-height: 240px; border-radius: var(--radius-3)">
+        <div class="canvas-empty">
+          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7ZM4 8.5 12 13l8-4.5M12 13v7"/></svg>
+          <h3 class="canvas-empty-title">No scene loaded</h3>
+          <p class="canvas-empty-text">Open a scene file to place the gate, lights and actor markers on the canvas.</p>
+          <div class="empty-actions">
+            <button class="btn btn--primary btn--sm" type="button">Open scene file</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="canvas-stage canvas-stage--grid" style="min-height: 176px; border-radius: var(--radius-3)" aria-busy="true">
+        <div class="canvas-loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="loading-label">Loading courtyard gate geometry</p>
+        </div>
+      </div>
+      <div class="canvas-stage canvas-stage--grid" style="min-height: 176px; border-radius: var(--radius-3)">
+        <div class="canvas-empty">
+          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
+          <h3 class="canvas-empty-title">Nothing selected</h3>
+          <p class="canvas-empty-text">Pick an actor or pillar on the canvas to edit its properties.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

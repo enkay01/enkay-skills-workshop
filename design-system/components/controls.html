@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component: Controls</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<!-- Controls snippet. Segmented and toggle buttons, sliders, number fields, selects, colour inputs and elevation utilities. -->
+<main class="doc-section">
+  <div class="container stack">
+    <div class="section-head">
+      <h2>Controls</h2>
+      <span class="section-meta">.segmented, .slider-field, .number-field</span>
+    </div>
+
+    <section class="stack" aria-label="Buttons and toggles">
+      <h3 class="inspector-heading">Choice and toggles</h3>
+      <div class="form-actions">
+        <div class="segmented" role="group" aria-label="View angle">
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="true">3D</button>
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="false">Top</button>
+          <button class="btn btn--secondary btn--sm" type="button" aria-pressed="false">Front</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Density">
+          <button class="btn btn--secondary" type="button" aria-pressed="false">Comfortable</button>
+          <button class="btn btn--secondary" type="button" aria-pressed="true">Compact</button>
+          <button class="btn btn--secondary" type="button" aria-pressed="false" disabled>Dense</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--secondary btn--toggle" type="button" aria-pressed="true">Snap to grid</button>
+        <button class="btn btn--secondary btn--toggle" type="button" aria-pressed="false">Show guides</button>
+        <button class="btn btn--ghost btn--toggle" type="button" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Labels
+        </button>
+        <button class="btn btn--secondary btn--toggle" type="button" aria-pressed="false" disabled>Locked layer</button>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--secondary btn--icon" type="button" aria-label="Play">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+        </button>
+        <button class="btn btn--secondary btn--icon btn--sm" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        </button>
+        <button class="btn btn--ghost btn--sm" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add marker
+        </button>
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="stack" aria-label="Sliders">
+        <h3 class="inspector-heading">Sliders</h3>
+        <div class="slider-field">
+          <div class="slider-head">
+            <label class="slider-label" for="ctl-opacity">Opacity</label>
+            <output class="slider-value" for="ctl-opacity">62<span class="slider-unit">%</span></output>
+          </div>
+          <input class="slider" id="ctl-opacity" type="range" min="0" max="100" step="1" value="62" style="--fill: 62%">
+          <div class="slider-foot">
+            <span class="field-hint">Applies to the selected actor only.</span>
+            <button class="btn btn--ghost btn--sm" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="slider-field">
+          <div class="slider-head">
+            <label class="slider-label" for="ctl-volume">Clip volume</label>
+            <output class="slider-value" for="ctl-volume">40<span class="slider-unit">%</span></output>
+          </div>
+          <input class="slider" id="ctl-volume" type="range" min="0" max="100" step="5" value="40" style="--fill: 40%" disabled>
+          <span class="field-hint">Unavailable while the clip is muted.</span>
+        </div>
+      </section>
+
+      <section class="stack" aria-label="Number fields">
+        <h3 class="inspector-heading">Number fields</h3>
+        <div class="property-grid property-grid--3">
+          <div class="field">
+            <label class="field-label" for="ctl-x">X</label>
+            <span class="number-field"><input class="number-input" id="ctl-x" type="number" value="2.4" step="0.1"><span class="number-unit">m</span></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="ctl-y">Y</label>
+            <span class="number-field"><input class="number-input" id="ctl-y" type="number" value="0" step="0.1"><span class="number-unit">m</span></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="ctl-z">Z</label>
+            <span class="number-field"><input class="number-input" id="ctl-z" type="number" value="-3.1" step="0.1"><span class="number-unit">m</span></span>
+          </div>
+        </div>
+        <div class="property-grid">
+          <div class="field">
+            <label class="field-label" for="ctl-rotation">Rotation</label>
+            <span class="number-field number-field--md"><input class="number-input" id="ctl-rotation" type="number" value="45" step="1"><span class="number-unit">°</span></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="ctl-budget">Budget cap</label>
+            <span class="number-field number-field--md"><span class="number-unit number-unit--prefix">$</span><input class="number-input" id="ctl-budget" type="number" value="2400" step="50"></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="ctl-fps">Frame rate</label>
+            <span class="number-field"><input class="number-input" id="ctl-fps" type="number" value="24" min="1" step="1"><span class="number-unit">fps</span></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="ctl-locked">Clip length</label>
+            <span class="number-field"><input class="number-input" id="ctl-locked" type="number" value="48" disabled><span class="number-unit">s</span></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="split">
+      <section class="stack" aria-label="Select fields">
+        <h3 class="inspector-heading">Select</h3>
+        <div class="field">
+          <label class="field-label" for="ctl-theme">Theme</label>
+          <select class="select" id="ctl-theme">
+            <option selected>Dark, Rune default</option>
+            <option>Light, long-form tutorial</option>
+          </select>
+          <span class="field-hint">A bare .select draws its own chevron from the text tokens.</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ctl-blend">Blend mode</label>
+          <select class="select select--sm" id="ctl-blend">
+            <option selected>Normal</option>
+            <option>Multiply</option>
+            <option>Screen</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="stack" aria-label="Colour pickers">
+        <h3 class="inspector-heading">Colour</h3>
+        <div class="field">
+          <span class="field-label" id="ctl-swatch-label">Marker colour</span>
+          <div class="swatch-picker" role="group" aria-labelledby="ctl-swatch-label">
+            <button class="swatch" type="button" aria-label="Accent blue" aria-pressed="false" style="--swatch: var(--accent)"></button>
+            <button class="swatch" type="button" aria-label="Warm amber" aria-pressed="true" style="--swatch: var(--warn)"></button>
+            <button class="swatch" type="button" aria-label="Jade" aria-pressed="false" style="--swatch: var(--ok)"></button>
+            <button class="swatch" type="button" aria-label="Signal red" aria-pressed="false" style="--swatch: var(--danger)"></button>
+            <button class="swatch" type="button" aria-label="Paper white" aria-pressed="false" style="--swatch: var(--fg)"></button>
+            <button class="swatch swatch--alpha" type="button" aria-label="Half transparent blue" aria-pressed="false" style="--swatch: rgb(84 179 253 / .5)"></button>
+            <button class="swatch" type="button" aria-label="Locked graphite" aria-pressed="false" disabled style="--swatch: var(--surface-3)"></button>
+          </div>
+          <span class="field-hint">Selected swatch gets an accent ring, not a colour change.</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ctl-colour">Custom colour</label>
+          <div class="color-field">
+            <input class="color-input" id="ctl-colour" type="color" value="#54b3fd">
+            <input class="input" type="text" value="#54b3fd" aria-label="Hex value" spellcheck="false">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="stack" aria-label="Elevation utilities">
+      <h3 class="inspector-heading">Elevation</h3>
+      <div class="split">
+        <div class="surface--floating" style="padding: var(--space-4); border-radius: var(--radius-3)">
+          <strong>Floating surface</strong>
+          <p class="inspector-note">One soft shadow, no border. For drawers, toasts, menus and tour cards.</p>
+        </div>
+        <div class="surface--outlined" style="padding: var(--space-4); border-radius: var(--radius-3)">
+          <strong>Outlined surface</strong>
+          <p class="inspector-note">One hairline, no shadow. For panels that sit in the page flow.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

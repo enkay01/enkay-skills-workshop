@@ -81,10 +81,11 @@ design_instruction_block() {
 
 Before writing or editing any HTML document, read `~/.agents/design-system/STYLE.md` and `~/.agents/design-system/BANS.md`.
 Use the tokens in `~/.agents/design-system/tokens.css` and the components in `~/.agents/design-system/components.css` (snippets in `components/`); never invent colours, type, spacing, radii, shadows or motion.
-Every HTML document links both files by absolute URL: `<link rel="stylesheet" href="__DESIGN_URL__/tokens.css">` and `<link rel="stylesheet" href="__DESIGN_URL__/components.css">`.
+Documents opened from `file://` link both files by absolute URL: `<link rel="stylesheet" href="__DESIGN_URL__/tokens.css">` and `<link rel="stylesheet" href="__DESIGN_URL__/components.css">`.
+Documents served over HTTP, including local dashboards and dev servers, link same-origin paths instead: `<link rel="stylesheet" href="/design/tokens.css">` and `<link rel="stylesheet" href="/design/components.css">`. Run `python3 ~/.agents/design-system/serve.py [root]` to serve a folder with the `/design/` route. If a page must work both ways, put the `/design/` links after the `file://` links; the duplicate rules are harmless.
 Dark is the default. Put `data-theme="light"` on `<html>` for long-form tutorials; keep `data-theme="dark"` on any hero band inside a light page.
-For copy buttons, include `<script src="__DESIGN_URL__/copy.js" defer></script>`.
-After writing or editing, run `python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file>`; it must exit 0. Fix findings, or suppress a line with a reason written beside it.
+For copy buttons, include `<script src="__DESIGN_URL__/copy.js" defer></script>` from file pages, or `<script src="/design/copy.js" defer></script>` from HTTP pages.
+After writing or editing, run `python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file-or-folder>` on every HTML file and every app stylesheet; it must exit 0. Fix findings, or suppress a line with a reason written beside it.
 <!-- enkay-design-system:end -->
 EOF
 }

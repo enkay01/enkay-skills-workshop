@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../components.css">
 </head>
 <body>
-<!-- Button and pill snippets. -->
+<!-- Button and pill snippets: variants, sizes, disabled, icon-only, pressed toggles. -->
 <main class="doc-section">
   <div class="container stack">
     <div class="section-head">
@@ -26,6 +26,16 @@
       <button class="btn btn--primary btn--sm" type="button">Small</button>
       <button class="btn btn--primary" type="button">Medium</button>
       <button class="btn btn--primary btn--lg" type="button">Large</button>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--secondary btn--toggle" type="button" aria-pressed="true">Snap to grid</button>
+      <button class="btn btn--secondary btn--toggle" type="button" aria-pressed="false">Show guides</button>
+      <button class="btn btn--secondary btn--icon" type="button" aria-label="Play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+      </button>
+      <button class="btn btn--secondary btn--icon btn--sm" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+      </button>
     </div>
     <div class="form-actions">
       <span class="pill pill--accent">Dark default</span>
