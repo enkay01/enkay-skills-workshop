@@ -29,6 +29,55 @@ function regionLine(annotation: Annotation): string {
   return `x=${r.x.toFixed(4)}, y=${r.y.toFixed(4)}, w=${r.w.toFixed(4)}, h=${r.h.toFixed(4)}`;
 }
 
+function anchorLines(annotation: Annotation, indent = ""): string[] {
+  const anchor = annotation.anchor;
+  const lines: string[] = [];
+  if (anchor.kind === "dom") {
+    const text = anchor.text ? `"${anchor.text.slice(0, 80)}"` : "(no text)";
+    lines.push(`${indent}- Element: \`${anchor.selector}\` (${anchor.tag}) ${text}`);
+    if (anchor.viewport) {
+      lines.push(`${indent}- Viewport: ${anchor.viewport.width}x${anchor.viewport.height}`);
+    }
+    if (anchor.document) {
+      lines.push(
+        `${indent}- Document: ${Math.round(anchor.document.width)}x${Math.round(anchor.document.height)}`,
+      );
+    }
+    if (anchor.computed) {
+      const interesting = ["display", "position", "width", "height", "fontSize", "color", "backgroundColor", "padding", "margin"]
+        .filter((key) => anchor.computed?.[key])
+        .map((key) => `${key}: ${anchor.computed?.[key]}`)
+        .join("; ");
+      if (interesting) lines.push(`${indent}- Computed: ${interesting}`);
+    }
+    lines.push(`${indent}- Region (normalized to document): ${regionLine(annotation)}`);
+    return lines;
+  }
+  if (anchor.kind === "2d" && anchor.pin) {
+    lines.push(
+      `${indent}- Pin: x=${anchor.pin.x.toFixed(4)}, y=${anchor.pin.y.toFixed(4)} (normalized to media)`,
+    );
+    lines.push(`${indent}- Region (normalized): ${regionLine(annotation)}`);
+    return lines;
+  }
+  if (anchor.kind === "view") {
+    if (anchor.world) {
+      lines.push(
+        `${indent}- World point: [${anchor.world.map((value) => value.toFixed(3)).join(", ")}]`,
+      );
+    }
+    if (anchor.camera) {
+      lines.push(
+        `${indent}- Camera: position [${anchor.camera.position.map((value) => value.toFixed(3)).join(", ")}], target [${anchor.camera.target.map((value) => value.toFixed(3)).join(", ")}], fov ${anchor.camera.fov}`,
+      );
+    }
+    lines.push(`${indent}- Region (normalized to view): ${regionLine(annotation)}`);
+    return lines;
+  }
+  lines.push(`${indent}- Region (normalized): ${regionLine(annotation)}`);
+  return lines;
+}
+
 export function defaultExportDir(project: ProjectStore, review: Review): string {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   return join(project.root, ".mockup", "exports", `${review.id}-${stamp}`);
@@ -36,6 +85,11 @@ export function defaultExportDir(project: ProjectStore, review: Review): string 
 
 export async function buildPacket(project: ProjectStore, review: Review): Promise<Packet> {
   const generationIds = [...new Set(review.annotations.map((annotation) => annotation.generationId))];
+  if (!generationIds.length && review.generalNote?.trim()) {
+    const asset = project.assetSummaries().find((item) => item.assetId === review.assetId);
+    const latest = asset?.generations[asset.generations.length - 1];
+    if (latest) generationIds.push(latest.generationId);
+  }
   const generations: PacketGeneration[] = generationIds.map((id) => {
     const entry = project.generation(id);
     if (!entry) throw new Error(`Generation not found: ${id}`);
@@ -61,6 +115,7 @@ export async function buildPacket(project: ProjectStore, review: Review): Promis
       id: review.id,
       assetId: review.assetId,
       title: review.title,
+      generalNote: review.generalNote ?? "",
       createdAt: review.createdAt,
       updatedAt: review.updatedAt,
     },
@@ -79,12 +134,15 @@ export function summaryMarkdown(packet: Packet): string {
   const counts = { open: 0, accepted: 0, rejected: 0 };
   for (const annotation of packet.annotations) counts[annotation.status] += 1;
   lines.push(`Annotations: ${counts.open} open, ${counts.accepted} accepted, ${counts.rejected} rejected`, "");
+  if (packet.review.generalNote?.trim()) {
+    lines.push("## General note", "", packet.review.generalNote.trim(), "");
+  }
   for (const annotation of packet.annotations) {
     const label = annotation.kind === "keep" ? "Keep" : severityLabel(annotation.severity);
     lines.push(`## ${label}: ${shortNote(annotation.note)}`, "");
     lines.push(`- Generation: \`${annotation.generationId}\``);
     lines.push(`- File: \`${annotation.file}\``);
-    lines.push(`- Region: ${regionLine(annotation)} (normalized)`);
+    lines.push(...anchorLines(annotation));
     lines.push(`- Crop: ${annotation.cropPath ? `\`${annotation.cropPath}\`` : "none"}`);
     lines.push(`- Status: ${annotation.status}`);
     if (annotation.resolutionNote) lines.push(`- Resolution: ${annotation.resolutionNote}`);
@@ -108,7 +166,7 @@ function taskList(packet: Packet): string[] {
     lines.push(
       `${index}. **${severityLabel(annotation.severity)}**, annotation \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
       `   - Generation: \`${annotation.generationId}\`, file \`${annotation.file}\``,
-      `   - Region (normalized): ${regionLine(annotation)}`,
+      ...anchorLines(annotation, "   "),
       `   - Crop: ${annotation.cropPath ? `\`${annotation.cropPath}\`` : "none"}`,
     );
     index += 1;
@@ -126,7 +184,7 @@ function keepList(packet: Packet): string[] {
     lines.push(
       `- \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
       `  - Generation: \`${annotation.generationId}\`, file \`${annotation.file}\``,
-      `  - Region (normalized): ${regionLine(annotation)}`,
+      ...anchorLines(annotation, "  "),
     );
   }
   return lines;
@@ -146,6 +204,9 @@ export function instructionMarkdown(packet: Packet): string {
     `You are revising agent-generated visual asset \`${packet.review.assetId}\`. The reviewer marked ${openIssues.length} open issue${openIssues.length === 1 ? "" : "s"}${keepPhrase} in the packet. Address every issue, keep every preserved region, and change nothing else.`,
     "",
   );
+  if (packet.review.generalNote?.trim()) {
+    lines.push("## General note", "", packet.review.generalNote.trim(), "");
+  }
   lines.push("## Inputs", "");
   lines.push("- Packet: `packet.json`");
   lines.push("- Crops: `crops/` (one file per annotation when available)");
@@ -267,12 +328,15 @@ function briefMarkdown(
   for (const file of generation.files) lines.push(`- Source: \`${source}${file.path}\` (${file.mediaType})`);
   const issues = annotations.filter((annotation) => annotation.kind === "issue");
   const keeps = annotations.filter((annotation) => annotation.kind === "keep");
+  if (packet.review.generalNote?.trim()) {
+    lines.push("", "## General note", "", packet.review.generalNote.trim());
+  }
   lines.push("", "## What to change", "");
   let index = 1;
   for (const annotation of issues) {
     lines.push(
       `${index}. **${severityLabel(annotation.severity)}**, \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
-      `   - Region (normalized): ${regionLine(annotation)}`,
+      ...anchorLines(annotation, "   "),
       `   - Crop: ${annotation.cropPath ? `\`${annotation.cropPath}\`` : "none"}`,
     );
     index += 1;
@@ -282,7 +346,7 @@ function briefMarkdown(
     for (const annotation of keeps) {
       lines.push(
         `- \`${annotation.id}\`: ${annotation.note || "(no note)"}`,
-        `   - Region (normalized): ${regionLine(annotation)}`,
+        ...anchorLines(annotation, "   "),
       );
     }
   }
@@ -310,13 +374,17 @@ function briefMarkdown(
 export async function revisePacket(packetPath: string, outDir: string): Promise<ReviseResult> {
   const packet = PacketSchema.parse(JSON.parse(await readFile(packetPath, "utf8")));
   const open = packet.annotations.filter((annotation) => annotation.status === "open");
-  if (!open.length) throw new Error("No open annotations in packet");
+  const generalNote = packet.review.generalNote?.trim();
+  if (!open.length && !generalNote) throw new Error("No open annotations in packet");
 
   const groups = new Map<string, Annotation[]>();
   for (const annotation of open) {
     const list = groups.get(annotation.generationId) ?? [];
     list.push(annotation);
     groups.set(annotation.generationId, list);
+  }
+  if (!open.length && generalNote) {
+    for (const generation of packet.generations) groups.set(generation.generationId, []);
   }
 
   const ordered = [...groups.entries()]
@@ -326,6 +394,7 @@ export async function revisePacket(packetPath: string, outDir: string): Promise<
       return { generation, annotations };
     })
     .sort((a, b) => a.generation.createdAt.localeCompare(b.generation.createdAt));
+  if (!ordered.length) throw new Error("Packet has no generations to revise");
 
   const dir = resolve(outDir);
   await mkdir(dir, { recursive: true });

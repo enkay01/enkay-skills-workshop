@@ -9,6 +9,7 @@ import { defaultExportDir, revisePacket, writePacket } from "../server/packet";
 import { loadProjectConfig, ProjectStore } from "../server/project";
 import { pruneGenerations } from "../server/prune";
 import { ReviewStore } from "../server/storage";
+import { latestSubmission, waitForSubmission } from "../server/submissions";
 
 const program = new Command();
 
@@ -213,9 +214,70 @@ program
   .description("Turn a packet into the next generation brief")
   .action(async (packet: string, options: { out: string }) => {
     const result = await revisePacket(resolve(packet), resolve(options.out));
-    console.log(`Brief written to ${result.primary.briefPath}`);
-    console.log(`Template: ${result.primary.templatePath}`);
+    for (const brief of result.briefs) {
+      console.log(`Brief written to ${brief.briefPath}`);
+      console.log(`Template: ${brief.templatePath}`);
+    }
   });
+
+program
+  .command("feedback")
+  .argument("<project>", "project root")
+  .option("--asset <assetId>", "only look at submissions for one asset")
+  .option("--json", "print JSON")
+  .description("Print the latest submitted review for a project")
+  .action(async (projectInput: string, options: { asset?: string; json?: boolean }) => {
+    const root = resolve(projectInput);
+    const submission = await latestSubmission(root, options.asset);
+    if (!submission) {
+      console.error("No submitted reviews yet.");
+      process.exitCode = 1;
+      return;
+    }
+    if (options.json) {
+      console.log(JSON.stringify(submission, null, 2));
+      return;
+    }
+    console.log(`Submission ${submission.submittedAt} for ${submission.assetId} (${submission.openCount} open)`);
+    console.log(submission.prompt);
+  });
+
+program
+  .command("wait")
+  .argument("<project>", "project root")
+  .option("--asset <assetId>", "only wait for one asset")
+  .option("--since <iso>", "only accept submissions newer than this timestamp")
+  .option("--timeout <seconds>", "give up after this many seconds; 0 waits forever", "300")
+  .option("--json", "print JSON")
+  .description("Block until the reviewer submits a review, then print the packet and brief paths")
+  .action(
+    async (
+      projectInput: string,
+      options: { asset?: string; since?: string; timeout: string; json?: boolean },
+    ) => {
+      const root = resolve(projectInput);
+      const timeoutSeconds = Number(options.timeout);
+      const submission = await waitForSubmission(root, {
+        assetId: options.asset,
+        since: options.since,
+        timeoutMs: Number.isFinite(timeoutSeconds) ? timeoutSeconds * 1000 : 300_000,
+      });
+      if (!submission) {
+        console.error("Timed out waiting for a submitted review.");
+        process.exitCode = 1;
+        return;
+      }
+      if (options.json) {
+        console.log(JSON.stringify(submission, null, 2));
+        return;
+      }
+      console.log(submission.prompt);
+      console.log(`Open annotations: ${submission.openCount}`);
+      for (const brief of submission.briefs) {
+        console.log(`  ${brief.generationId}: ${brief.briefPath}`);
+      }
+    },
+  );
 
 try {
   await program.parseAsync(process.argv);

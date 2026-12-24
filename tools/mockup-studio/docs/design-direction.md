@@ -1,28 +1,36 @@
 # Design direction
 
-Locked on 2026-12-14 from the `studio-look` review, round 2. The accepted direction is `look-g-harbor`, built through the ui-polish lane of the anti-slop gauntlet, and it is folded into the live studio.
+Locked on 2026-12-24 from the FigCraft editor app taste canvas in `taste/figcraft-app` (with the Figma editor app measured alongside in `taste/figma-app`). It replaces Harbor and the earlier FigCraft site canvas. See `taste/README.md` for the comparison.
 
-## Structure
+## Feels
 
-A persistent asset rail, one stage, a generation filmstrip and the review inspector. The solo view is the secondary surface. Annotate is the primary action and the only filled control in the stage bar.
+Dark studio chrome around a bright canvas: near-black panels, one mint signal, compact rounded fields and quiet Inter labels.
 
-## Palette
+## Values
 
-- Ground `#e1e7ee`, surface `#f6f8fb`, raised surface `#e9eef4`.
-- Ink `#121820`, secondary ink `#38434f`.
-- Hairlines `#d1d9e2` and `#b5c0cc`.
-- One accent, navy `#0d3a5c` with `#0a2f4b` on hover and white text. It marks the primary action, focus, the compare pick and Keep regions.
-- Severity: blocker `#a12a1f`, major `#7d4700`, minor `#4b5a6b`. Keep uses the accent.
-- Depth is a border, or one soft shadow on a floating element, never both.
+- Chrome: top bar `#1e1e1e`, panels `#2c2c2c`, fields `#383838`, field hover `#414141`.
+- Canvas: `#ffffff` artwork stage, with text `#1e1e1e` and muted `#6f6f6f` inside the light stage.
+- Ink: `#f5f5f5` on chrome, soft `#979795`.
+- Hairlines: `rgba(255,255,255,.08)` and `rgba(255,255,255,.18)`; light stage hairlines `#e6e6e6`.
+- One accent: mint `#00de90`, hover `#00c983`, dark ink `#003629` on mint. It marks the primary action, selection, annotations and active compare/version rings. Never small mint text on white.
+- Status red: text `#ff8c82`, fill `#fe5f57` with dark ink.
+- Radii: 6px controls and fields, 8px cards, 10px dialogs and menus, 14px floating toolbar/composer. Depth is hairlines on panels. Only floating surfaces get the one shadow `0 12px 28px -10px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06)`.
 
 ## Type
 
-Avenir Next for text and the system mono for identifiers, dimensions and data. Three sizes: 15 for controls and metadata, 16 for body and titles, 20 for the stage subject. Weights 400, 500 and 600. Sentence case throughout.
+- Inter for all interface text. Panel titles and the open headline use 600; buttons and tabs are 12px; notes and copy are 12-13px. The open screen headline is 36px/1.08 tracking -0.03em.
+- Geist Mono for identifiers, values, counts and metadata at 11px.
+- No display face. No uppercase transforms on controls. Fonts are bundled through @fontsource-variable (Inter, Geist Mono), both OFL.
 
 ## Components
 
-Rail rows are 56 pixels with a 7px radius and a light fill for hover and active. Buttons have a 7px radius, a hairline border and a 40px height in bars; the primary action is the only filled control. Cards use a 10px radius on a hairline. Filmstrip frames are plain thumbnails: an ink outline on the current generation, a navy outline on compare picks, and a small delete control on every frame.
+- Buttons are 32px with 6px radius. Secondary buttons are transparent with a 1px 18% white hairline and fill `#383838` on hover. Primary buttons are mint fill with dark ink text, matching FigCraft's Share button.
+- Segmented filters and tabs are flat; the active segment is a `#383838` fill with a 500 weight label, matching Design/Prototype in the app.
+- Inputs sit on `#383838` with no border; focus is a 2px mint outline.
+- Panels are dark with 8% white hairlines. Comment rows are 8px radius with a 56×40 crop and square number badge. The comment drawer has no shadow.
+- The canvas stage stays white. Floating viewer controls sit in a dark 14px-radius pill at the bottom, like the FigCraft tool bar. Selection boxes, pins and the active version ring are mint.
+- Motion is 0.16s ease on background, color and border-color only. Respect reduced motion.
 
 ## Anti-targets
 
-Dashboard card grids, marketing hero sections, severity chips, raw filesystem paths in the interface, permanent keyboard-instruction text, welcome banners, avatar menus, and every pattern in [anti-slop.md](anti-slop.md).
+Light chrome, paper or cream surfaces, blue or purple accents, rounded pill buttons, shadows on panels, more than one accent, small mint text on white, decorative gradients, permanent instruction text, welcome banners and every pattern in [anti-slop.md](anti-slop.md).

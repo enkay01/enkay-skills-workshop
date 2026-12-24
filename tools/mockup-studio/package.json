@@ -22,12 +22,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "demo:emit": "tsx examples/demo-project/scripts/emit.ts",
-    "demo:verify": "tsx examples/demo-project/scripts/verify.ts",
-    "demo:accept": "tsx examples/demo-project/scripts/acceptance.ts",
     "demo:concepts": "tsx scripts/emit-concepts.ts",
     "ui:check": "node scripts/ui-check.mjs http://127.0.0.1:4517"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "@hono/node-server": "^2.1.11",
     "chokidar": "^6.0.1",
     "commander": "^15.1.0",

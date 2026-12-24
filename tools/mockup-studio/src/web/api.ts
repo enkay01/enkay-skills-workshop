@@ -1,20 +1,35 @@
-import type { Annotation, GenerationSummary, ProjectSnapshot, PruneReport, Review, RunFile } from "../protocol";
+import type {
+  Annotation,
+  GenerationSummary,
+  ProjectSnapshot,
+  PruneReport,
+  Review,
+  RunFile,
+  Submission,
+} from "../protocol";
 
 export interface ExportResult {
   dir: string;
   annotationCount: number;
 }
 
+export interface BriefPayload {
+  generationId: string;
+  briefPath: string;
+  templatePath: string;
+  brief: string;
+  template: Record<string, unknown>;
+}
+
 export interface ReviseResult {
   packetDir: string;
   briefDir: string;
-  primary: {
-    generationId: string;
-    briefPath: string;
-    templatePath: string;
-    brief: string;
-    template: Record<string, unknown>;
-  };
+  briefs?: BriefPayload[];
+  primary: BriefPayload;
+}
+
+export interface SubmitResult extends ReviseResult {
+  submission: Submission;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -65,6 +80,9 @@ export const api = {
     ),
   exportReview: (reviewId: string) => request<ExportResult>(`/api/reviews/${reviewId}/export`, json("POST", {})),
   reviseReview: (reviewId: string) => request<ReviseResult>(`/api/reviews/${reviewId}/revise`, json("POST", {})),
+  submitReview: (reviewId: string) => request<SubmitResult>(`/api/reviews/${reviewId}/submit`, json("POST", {})),
+  updateReview: (reviewId: string, patch: { title?: string; generalNote?: string }) =>
+    request<Review>(`/api/reviews/${reviewId}`, json("PATCH", patch)),
 };
 
 export function fileUrl(generationId: string, path: string): string {

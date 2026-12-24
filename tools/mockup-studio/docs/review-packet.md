@@ -33,6 +33,31 @@ A 3D or other view-based anchor adds the view state that makes the crop reproduc
 }
 ```
 
+### DOM anchor
+
+UI mockups capture the real element beneath the pointer. The rect is normalized to the document scroll size, and the selector metadata travels with the packet so an agent can act on it without guessing from coordinates:
+
+```json
+{
+  "kind": "dom",
+  "file": "index.html",
+  "rect": { "x": 0.12, "y": 0.3, "w": 0.2, "h": 0.08 },
+  "selector": "button.primary",
+  "tag": "button",
+  "text": "Export",
+  "viewport": { "width": 768, "height": 600 },
+  "computed": { "display": "inline-flex", "position": "static" }
+}
+```
+
+### Pin and 3D anchors
+
+A 2D anchor may carry a `pin: { x, y }` point for click-placed comments; `rect` stays as a small crop region. A view anchor may carry `world: [x, y, z]` from a raycast hit on a 3D model, alongside the camera and canvas size.
+
+### General note
+
+`review.generalNote` holds whole-asset feedback with no drawn region. A packet with only a general note still includes the latest generation and produces a brief for it.
+
 ## Severity
 
 | Value | Meaning |
@@ -169,3 +194,8 @@ next-run/
 ```
 
 `brief.md` is the instruction plus the original prompt, parameters and source paths. `manifest.template.json` is a run manifest with `assetId`, `assetType`, `parentGeneration` and `addresses` filled in, and `generationId` and `files` left for the agent to complete. The template is not named `manifest.json`, so discovery ignores it until the agent fills it in.
+## Submission and waiting
+
+`POST /api/reviews/:id/submit` writes the packet and one brief per generation with open annotations, then records a submission in `.mockup/submissions/<timestamp>-<reviewId>.json`. The submission contains the packet and brief paths, a short three-line prompt, the general note and every open annotation with its anchor metadata.
+
+An agent can block on `mockup wait <project> --asset <id> --json`, or poll the running server with `GET /api/feedback` or `GET /api/wait`.

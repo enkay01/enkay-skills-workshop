@@ -40,6 +40,7 @@ export interface AnnotationPatch {
   severity?: Severity;
   kind?: AnnotationKind;
   status?: Annotation["status"];
+  anchor?: Anchor;
   addressedByGeneration?: string | null;
   resolutionNote?: string | null;
 }
@@ -126,6 +127,7 @@ export class ReviewStore {
       id: makeId("rev"),
       assetId,
       title: title?.trim() || `${assetId} review`,
+      generalNote: "",
       createdAt: stamp,
       updatedAt: stamp,
       annotations: [],
@@ -142,6 +144,12 @@ export class ReviewStore {
   async rename(id: string, title: string): Promise<Review> {
     const review = await this.getOrThrow(id);
     review.title = title.trim() || review.title;
+    return this.save(review);
+  }
+
+  async setGeneralNote(id: string, generalNote: string): Promise<Review> {
+    const review = await this.getOrThrow(id);
+    review.generalNote = generalNote;
     return this.save(review);
   }
 
@@ -174,6 +182,7 @@ export class ReviewStore {
     if (patch.note !== undefined) annotation.note = patch.note;
     if (patch.severity !== undefined) annotation.severity = patch.severity;
     if (patch.kind !== undefined) annotation.kind = patch.kind;
+    if (patch.anchor !== undefined) annotation.anchor = patch.anchor;
     if (patch.status !== undefined) annotation.status = patch.status;
     if (patch.addressedByGeneration !== undefined) annotation.addressedByGeneration = patch.addressedByGeneration;
     if (patch.resolutionNote !== undefined) annotation.resolutionNote = patch.resolutionNote;
