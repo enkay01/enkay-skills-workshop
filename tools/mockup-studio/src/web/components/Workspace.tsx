@@ -687,7 +687,11 @@ export function Workspace({
               aria-expanded={Boolean(menu)}
               onClick={openMoreMenu}
             >
-              ⋯
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <circle cx="3" cy="8" r="1.3" />
+                <circle cx="8" cy="8" r="1.3" />
+                <circle cx="13" cy="8" r="1.3" />
+              </svg>
             </button>
           </div>
         </div>

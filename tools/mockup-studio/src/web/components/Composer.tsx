@@ -44,10 +44,10 @@ export function Composer({ draft, position, onSave, onCancel }: Props) {
   };
 
   const context = result.dom
-    ? `${result.dom.selector}${result.dom.text ? ` · "${result.dom.text.slice(0, 46)}"` : ""}`
+    ? `${result.dom.selector}${result.dom.text ? `, "${result.dom.text.slice(0, 46)}"` : ""}`
     : result.pin
-      ? `Pin · ${generationId} · ${file.path}`
-      : `Region ${Math.round(result.rect.w * 100)}% × ${Math.round(result.rect.h * 100)}% · ${file.path}`;
+      ? `Pin, ${generationId}, ${file.path}`
+      : `Region ${Math.round(result.rect.w * 100)}% × ${Math.round(result.rect.h * 100)}%, ${file.path}`;
 
   return (
     <div
@@ -79,8 +79,7 @@ export function Composer({ draft, position, onSave, onCancel }: Props) {
       ) : (
         <p className="composer-context" title={context}>
           {result.pin ? "Pin" : `${Math.round(result.rect.w * 100)}% × ${Math.round(result.rect.h * 100)}%`}
-          {" · "}
-          {file.path}
+          {`, ${file.path}`}
         </p>
       )}
       <textarea
@@ -115,7 +114,7 @@ export function Composer({ draft, position, onSave, onCancel }: Props) {
         </div>
       </div>
       {error && <p className="error">{error}</p>}
-      <p className="composer-hint">Cmd+Enter to save · Esc to cancel</p>
+      <p className="composer-hint">Cmd+Enter saves. Esc cancels.</p>
     </div>
   );
 }

@@ -151,7 +151,7 @@ export function UiViewer(props: ViewerProps) {
           {hover ? (
             <>
               <code>{hover.selector}</code>
-              {hover.text ? ` · ${hover.text.slice(0, 48)}` : ""}
+              {hover.text ? `, ${hover.text.slice(0, 48)}` : ""}
             </>
           ) : (
             "Click an element to annotate it, or drag a region"

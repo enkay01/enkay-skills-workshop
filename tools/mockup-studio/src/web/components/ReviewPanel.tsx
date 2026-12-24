@@ -169,9 +169,9 @@ export function ReviewPanel({
         <div className="review-title-wrap">
           <h2>{asset.assetId}</h2>
           <span className="tool-note review-counts">
-            {counts.open} open
-            {counts.accepted ? ` · ${counts.accepted} accepted` : ""}
-            {counts.rejected ? ` · ${counts.rejected} rejected` : ""}
+            <span>{counts.open} open</span>
+            {counts.accepted > 0 && <span>{counts.accepted} accepted</span>}
+            {counts.rejected > 0 && <span>{counts.rejected} rejected</span>}
           </span>
         </div>
       </div>
@@ -297,7 +297,7 @@ export function ReviewPanel({
                       onClick={() => void updateStatus(annotation, "accepted")}
                       title="Accept"
                     >
-                      ✓
+                      <CheckIcon />
                     </button>
                     <button
                       type="button"
@@ -308,7 +308,7 @@ export function ReviewPanel({
                       onClick={() => void updateStatus(annotation, "rejected")}
                       title="Reject"
                     >
-                      ✕
+                      <XIcon />
                     </button>
                     <button
                       type="button"
@@ -478,5 +478,21 @@ function AnnotationEditor({
         </button>
       </div>
     </form>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 6.2l2.1 2.1 4.9-4.8" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
+    </svg>
   );
 }

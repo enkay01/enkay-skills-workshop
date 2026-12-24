@@ -74,7 +74,7 @@ export function AssetSwitcher({
       >
         <span className="asset-switch-name">{active?.assetId ?? "No asset"}</span>
         <span className="asset-switch-meta">
-          {active ? `${active.assetType} · ${active.generations.length} gen` : "Pick an asset"}
+          {active ? `${active.assetType}, ${active.generations.length} gen` : "Pick an asset"}
         </span>
         <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M2.5 4.5L6 8l3.5-3.5" />

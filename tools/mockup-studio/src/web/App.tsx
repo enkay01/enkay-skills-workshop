@@ -222,7 +222,6 @@ function OpenProject({ onOpen, error }: { onOpen: (root: string) => Promise<void
   return (
     <div className="open-screen">
       <div className="open-card">
-        <p className="wordmark">Mockup Studio</p>
         <h1>Review what your agents make.</h1>
         <p className="open-sub">Open a project folder to see every run bundle it contains.</p>
         <form onSubmit={(event) => void submit(event)}>

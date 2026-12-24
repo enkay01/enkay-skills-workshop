@@ -58,7 +58,7 @@ export function CompareStage({
                 <strong>{generation.generationId}</strong>
                 <span>
                   {index === 0 ? "Before" : "After"}
-                  {generation.parentGeneration ? ` · from ${generation.parentGeneration}` : ""}
+                  {generation.parentGeneration ? `, from ${generation.parentGeneration}` : ""}
                 </span>
               </header>
               <div className="pane-stage">

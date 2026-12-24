@@ -92,7 +92,7 @@ export function VerifyBar({
             disabled={safeIndex === 0}
             onClick={() => onIndex(safeIndex - 1)}
           >
-            ‹
+            <ChevronLeftIcon />
           </button>
           <span className="mono">
             {safeIndex + 1}/{items.length}
@@ -103,7 +103,7 @@ export function VerifyBar({
             disabled={safeIndex >= items.length - 1}
             onClick={() => onIndex(safeIndex + 1)}
           >
-            ›
+            <ChevronRightIcon />
           </button>
         </div>
         <div className="verify-pair">
@@ -116,10 +116,10 @@ export function VerifyBar({
             )}
           </figure>
           <span className="verify-arrow" aria-hidden="true">
-            →
+            <ArrowRightIcon />
           </span>
           <figure className="verify-figure">
-            <figcaption>After · {generation.generationId}</figcaption>
+            <figcaption>After: {generation.generationId}</figcaption>
             <AfterCrop annotation={current} generation={generation} />
           </figure>
         </div>
@@ -128,14 +128,14 @@ export function VerifyBar({
             <span className="verify-number">{number}</span>
             {current.note || "(no note)"}
           </p>
-          <p className="tool-note">
-            {current.kind === "keep" ? "Keep" : current.severity}
-            {" · "}
-            {current.generationId}
-            {" · "}
-            {current.anchor.kind === "dom"
-              ? current.anchor.selector
-              : `${Math.round(current.anchor.rect.w * 100)}% × ${Math.round(current.anchor.rect.h * 100)}%`}
+          <p className="tool-note verify-meta">
+            <span>{current.kind === "keep" ? "Keep" : current.severity}</span>
+            <span>{current.generationId}</span>
+            <span>
+              {current.anchor.kind === "dom"
+                ? current.anchor.selector
+                : `${Math.round(current.anchor.rect.w * 100)}% × ${Math.round(current.anchor.rect.h * 100)}%`}
+            </span>
           </p>
           {rejectOpen && (
             <form
@@ -237,5 +237,29 @@ function AfterCrop({ annotation, generation }: { annotation: Annotation; generat
       <span className="mono">{generation.generationId}</span>
       <small>{file?.path ?? "view"}</small>
     </div>
+  );
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7.5 2.5L4 6l3.5 3.5" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.5 2.5L8 6l-3.5 3.5" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 7h10M8.5 3.5L12 7l-3.5 3.5" />
+    </svg>
   );
 }
