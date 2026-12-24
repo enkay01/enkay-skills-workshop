@@ -178,4 +178,112 @@ describe("packet export and revise", () => {
     await expect(revisePacket(join(written.dir, "packet.json"), join(root, "next-run"))).rejects.toThrow(/No open annotations/);
     await project.close();
   });
+
+  it("writes DOM selector metadata into packet, summary and brief", async () => {
+    const { root, project, reviews } = await setup();
+    const review = await reviews.create("hero");
+    const annotation = await reviews.addAnnotation(review.id, {
+      assetId: "hero",
+      generationId: "hero-001",
+      file: "hero.png",
+      anchor: {
+        kind: "dom",
+        file: "hero.png",
+        rect: { x: 0.1, y: 0.2, w: 0.3, h: 0.2 },
+        selector: "button.primary",
+        tag: "button",
+        text: "Export",
+        viewport: { width: 768, height: 600 },
+        computed: { display: "inline-flex", position: "static" },
+      },
+      note: "Move to sticky footer.",
+      severity: "major",
+    });
+    const stored = await reviews.getOrThrow(review.id);
+    const written = await writePacket(project, stored, join(root, "packet"));
+    const summary = await readFile(join(written.dir, "summary.md"), "utf8");
+    expect(summary).toContain("button.primary");
+    expect(summary).toContain('(button) "Export"');
+    const instruction = await readFile(join(written.dir, "instruction.md"), "utf8");
+    expect(instruction).toContain("Element: `button.primary` (button)");
+    const revised = await revisePacket(join(written.dir, "packet.json"), join(root, "next-run"));
+    expect(revised.primary.brief).toContain("button.primary");
+    expect(revised.primary.brief).toContain(annotation.id);
+    await project.close();
+  });
+
+  it("submits a general note for the latest generation without any annotations", async () => {
+    const { root, project, reviews } = await setup();
+    const review = await reviews.create("hero");
+    await reviews.setGeneralNote(review.id, "The whole layout feels cramped; try a two-column grid.");
+    const stored = await reviews.getOrThrow(review.id);
+    const written = await writePacket(project, stored, join(root, "packet"));
+    expect(written.packet.generations.map((item) => item.generationId)).toEqual(["hero-001"]);
+    const revised = await revisePacket(join(written.dir, "packet.json"), join(root, "next-run"));
+    expect(revised.briefs).toHaveLength(1);
+    expect(revised.primary.brief).toContain("two-column grid");
+    expect(revised.primary.brief).toContain("hero-001");
+    await project.close();
+  });
+
+  it("produces a brief for every generation that has open annotations", async () => {
+    const { root, project, reviews } = await setup();
+    const bundle = join(root, "runs", "hero", "hero-002");
+    await mkdir(bundle, { recursive: true });
+    await writeFile(join(bundle, "hero.png"), "fake image bytes");
+    await writeFile(
+      join(bundle, "manifest.json"),
+      JSON.stringify({
+        schema: "mockup/run@1",
+        assetId: "hero",
+        assetType: "image",
+        generationId: "hero-002",
+        parentGeneration: "hero-001",
+        createdAt: "2026-12-14T09:05:00Z",
+        files: [{ path: "hero.png", role: "primary", mediaType: "image/png", width: 100, height: 100 }],
+      }),
+    );
+    await project.scan();
+    const review = await reviews.create("hero");
+    for (const generationId of ["hero-001", "hero-002"]) {
+      await reviews.addAnnotation(review.id, {
+        assetId: "hero",
+        generationId,
+        file: "hero.png",
+        anchor: { kind: "2d", file: "hero.png", rect: { x: 0.1, y: 0.2, w: 0.2, h: 0.2 }, sourceSize: { width: 100, height: 100 } },
+        note: `Fix ${generationId}.`,
+        severity: "major",
+      });
+    }
+    const stored = await reviews.getOrThrow(review.id);
+    const written = await writePacket(project, stored, join(root, "packet"));
+    const revised = await revisePacket(join(written.dir, "packet.json"), join(root, "next-run"));
+    expect(revised.briefs.map((brief) => brief.generationId).sort()).toEqual(["hero-001", "hero-002"]);
+    await project.close();
+  });
+
+  it("fails clearly when a general-note packet has no generations to revise", async () => {
+    const { root } = await setup();
+    const packetPath = join(root, "empty-packet.json");
+    await writeFile(
+      packetPath,
+      JSON.stringify({
+        schema: "mockup/packet@1",
+        review: {
+          id: "rev_1",
+          assetId: "hero",
+          title: "hero review",
+          generalNote: "Try a two-column grid.",
+          createdAt: "2026-12-14T09:00:00Z",
+          updatedAt: "2026-12-14T09:00:00Z",
+        },
+        project: { name: "test" },
+        generations: [],
+        annotations: [],
+        summaryPath: "summary.md",
+        instructionPath: "instruction.md",
+      }),
+    );
+    await expect(revisePacket(packetPath, join(root, "next-run"))).rejects.toThrow(/no generations/i);
+  });
 });

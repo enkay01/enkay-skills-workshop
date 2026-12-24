@@ -13,9 +13,8 @@ The CLI and the app share code through `src/protocol` and `src/server`.
 1. An agent writes a run bundle under the project root.
 2. The server scans the root and watches for changes.
 3. The web app asks for assets and generations over HTTP and receives change events over SSE.
-4. The reviewer annotates. The app writes annotations through the server into `.mockup/`.
-5. Export reads the review, copies the crops and writes a packet.
-6. Revise reads the packet and writes a brief plus a manifest template.
+4. The reviewer comments directly on the canvas. The app writes annotations through the server into `.mockup/`.
+5. Submit reads the review, copies the crops, writes a packet and a brief per generation, and stores a submission for a waiting agent.
 7. Prune, from the filmstrip or the CLI, deletes a run bundle and the review artefacts that point at it.
 
 ```
@@ -34,6 +33,7 @@ agent -> run bundle -> server (scan, watch) -> web app (review) -> .mockup/ (ann
     reviews/<review-id>.json
     crops/<review-id>/<annotation-id>.png
     exports/<review-id>-<timestamp>/
+    submissions/<timestamp>-<review-id>.json
 ```
 
 ## HTTP API sketch
@@ -50,13 +50,17 @@ agent -> run bundle -> server (scan, watch) -> web app (review) -> .mockup/ (ann
 | GET | `/api/reviews` | Reviews in the project, optionally filtered by `assetId` |
 | POST | `/api/reviews` | Create a review, or return the existing one for an asset |
 | GET | `/api/reviews/:id` | Review with annotations |
-| PATCH | `/api/reviews/:id` | Rename a review |
+| PATCH | `/api/reviews/:id` | Rename a review or set its general note |
 | POST | `/api/reviews/:id/annotations` | Add an annotation, and crop the source for 2D files |
-| PATCH | `/api/reviews/:id/annotations/:annotationId` | Change note, severity or status |
+| PATCH | `/api/reviews/:id/annotations/:annotationId` | Change note, severity, kind, status or anchor |
 | POST | `/api/reviews/:id/annotations/:annotationId/crop` | Store a client-captured crop |
 | GET | `/api/crops/:reviewId/:annotationId` | Serve a stored crop |
 | POST | `/api/reviews/:id/export` | Write a packet |
 | POST | `/api/reviews/:id/revise` | Write a packet and the next-run brief |
+| POST | `/api/reviews/:id/submit` | Write the packet and all briefs, then store a submission for waiting agents |
+| GET | `/api/feedback` | Latest submission, optionally filtered by `assetId` |
+| GET | `/api/wait` | Long-poll for a submission newer than `since` |
+| GET | `/api/inspector.js` | DOM picker script injected into HTML mockup previews |
 
 ## Boundaries
 

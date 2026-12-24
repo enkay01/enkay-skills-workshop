@@ -11,8 +11,12 @@ The loop:
 
 ## Surfaces
 
-- Studio: a persistent asset rail, the stage for one generation, a filmstrip of generations, and the review inspector. Annotate is one click and creates the review if the asset has none. Each filmstrip frame can be deleted, with a confirmation that names what else goes with it: later generations built on it, its annotations and crops, and stale exported packets.
-- Solo view: a full-size page for one generation with a floating generation switcher (arrow keys work) and a collapsible review drawer. Its URL is shareable, for example `#/solo/landing-mock/ui-001`.
+- Studio: the artwork fills the window. The asset rail is a project/asset switcher in the header (Cmd+K) with a project overview behind it. Commenting is always on: click to drop a numbered pin or drag to draw a region. The draft stays visible while a compact composer opens beside it, with Fix, Keep and Blocker pills. Cmd+Enter saves the comment and you can drop the next pin immediately.
+- Canvas controls: Space drag, middle-button drag or two-finger scroll pans. Pinch or Cmd+wheel zooms around the cursor. Boxes drag and resize with handles, and their numbered badges match the comment thread. Hold F for focus mode, which hides the comment drawer and version bar.
+- Review drawer: a collapsible 320px thread with a whole-asset general note at the top, This generation and All filters, compact crop rows, and one sticky Send to agent action. The bottom version bar stays slim, hides preview files from the file tabs, and keeps Delete in the generation menu (or right-click).
+- Compare with parent: one click opens the comparison. Side by side shares pan and zoom and accepts new comments on the after side; Curtain and Onion blend the images; Diff keeps the before image visible at low contrast under the changed pixels.
+- Fix verification: when a new generation lists annotation ids in addresses, a verification bar walks through each open item with before and after crops. Press A to accept, R to reject with a follow-up note, or use the arrow keys to step.
+- Non-image viewers: HTML mockups serve same-origin and run an element picker that records the CSS selector, tag, text, viewport and computed style with a screenshot crop. 3D models store raycasted world points and project pins every frame, and Show animates the camera back to the saved view.
 
 ## Quick start
 
@@ -34,17 +38,23 @@ npm start -- examples/demo-project
 
 Then open http://127.0.0.1:4517.
 
-The full loop runs against a temporary project with:
+### Agent handoff
+
+Send to agent writes the packet and one brief per generation with open annotations, then stores the submission under .mockup/submissions/. The studio offers a three-line copyable prompt that points at those files.
+
+An agent can wait for the reviewer without copying anything by hand:
 
 ```bash
-npm run demo:accept
+mockup wait <project> --asset <assetId> --json
 ```
+
+mockup wait blocks until a submission newer than the command start appears and prints the packet, brief and annotation summary as JSON. mockup feedback <project> prints the latest submission. The server also exposes GET /api/feedback?assetId=... and long-polling GET /api/wait?assetId=...&since=...
 
 ## What it reviews
 
 Raster and vector images, 3D models, UI mockups, type specimens and icon sets. Viewers sit behind a small plugin interface, so adding another visual type means adding a plugin and leaving the review core alone.
 
-Compare shows any number of generations side by side. Diff is a pixel diff between two image generations. Other visual types compare side by side.
+Compare opens on the current generation and its parent. Side by side shares pan and zoom; Curtain and Onion work on image generations; Diff highlights changed pixels over a dimmed before image.
 
 ## Run bundle at a glance
 
@@ -95,6 +105,6 @@ Each source folder has a README that states what it owns.
 - [docs/review-packet.md](docs/review-packet.md): annotations, statuses and the exported packet.
 - [docs/viewer-plugins.md](docs/viewer-plugins.md): the viewer plugin interface.
 - [docs/architecture.md](docs/architecture.md): processes, storage and the API sketch.
-- [docs/design-direction.md](docs/design-direction.md): the locked visual direction, folded from the Harbor direction.
+- [docs/design-direction.md](docs/design-direction.md): the locked visual direction, lifted from the FigCraft editor app taste canvas in taste/figcraft-app.
 - [docs/anti-slop.md](docs/anti-slop.md): the permanent anti-slop bar every design must clear.
 - [docs/onboarding.md](docs/onboarding.md): setup, first project and configuration.

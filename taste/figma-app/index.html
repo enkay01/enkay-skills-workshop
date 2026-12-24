@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Figma editor app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --canvas: #e8e8e8; --canvas-ink: #6f6f6f; --canvas-ink-strong: #1e1e1e;
+    --canvas-panel: rgba(255,255,255,.95); --canvas-line: #dcdcdc;
+  }
+  :root {
+    --taste-panel: #ffffff;
+    --taste-canvas: #f5f5f5;
+    --taste-ink: #1e1e1e;
+    --taste-ink-soft: #757575;
+    --taste-line: #e6e6e6;
+    --taste-accent: #4597f7;
+    --taste-accent-soft: #e8f3ff;
+    --taste-danger: #f24822;
+    --taste-sans: "Inter", system-ui, sans-serif;
+    --taste-mono: "Geist Mono", ui-monospace, monospace;
+    --taste-radius: 6px;
+    --taste-ease: ease-out;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · FIGMA EDITOR APP
+Source:   Figma Design editor UI3, blank file with Page properties open · official help screenshot, 2026-12-24 (not the figma.com site)
+Feels:    bright precision tool; white panels framing a light grey canvas, one blue selection signal, compact 11px labels
+Rules:
+- Panels #ffffff on canvas #f5f5f5; ink #1e1e1e, muted #757575, hairlines #e6e6e6
+- One blue #4597f7 for selected tool, Share and links; pale blue #e8f3ff for selected fields
+- Controls radius 6, inputs radius 4, floating toolbar radius 12 with 1 soft shadow
+- Inter 11-13px throughout: panel labels 11/500, field values 11, section labels 11/600; 0 display type
+- Three columns: 240px left, 264px right, canvas flex; 1px hairlines; 8px field rhythm
+- Motion 0.18s ease-out on transform and background; states change fill, never lift
+Swaps:    figmaSans and figmaMono → Inter and Geist Mono (open licence, closest match)
+Avoid:    dark chrome, paper or cream tones, purple accents, pill buttons, large headlines inside the tool
+source.png is the reference: not committed, remove it before sharing.
+-->
+
+<template id="source" data-name="Source · Figma Design editor, blank file" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-canvas); padding: 16px; }
+    img { display: block; width: 100%; height: auto; border: 1px solid var(--taste-line); border-radius: var(--taste-radius); }
+    p { margin: 10px 0 0; font: 500 10px/15px var(--taste-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+  </style>
+  <img src="source.png" alt="Figma Design editor UI3 reference">
+  <p>Source · Figma Design editor UI3 · blank file, Page properties</p>
+</template>
+
+<template id="palette" data-name="Palette · white panels, grey canvas, one blue" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-panel); color: var(--taste-ink); font: 12px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 132px; border: 1px solid var(--taste-line); border-radius: var(--taste-radius); overflow: hidden; }
+    .keys { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px 18px; margin-top: 20px; }
+    .keys i { display: block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--taste-line); margin-bottom: 8px; }
+    .hex { font-family: var(--taste-mono); font-size: 11px; }
+    .role { color: var(--taste-ink-soft); font-size: 11px; line-height: 16px; }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:56;background:#ffffff"></div>
+      <div style="flex:34;background:#f5f5f5"></div>
+      <div style="flex:6;background:#1e1e1e"></div>
+      <div style="flex:3;background:#757575"></div>
+      <div style="flex:1;background:#4597f7"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#ffffff"></i><span class="hex">#ffffff</span><div class="role">panel · 56% · sidebars and toolbar</div></div>
+      <div><i style="background:#f5f5f5"></i><span class="hex">#f5f5f5</span><div class="role">canvas · 34% · work surface and fields</div></div>
+      <div><i style="background:#1e1e1e"></i><span class="hex">#1e1e1e</span><div class="role">ink · 6% · text and active tools</div></div>
+      <div><i style="background:#757575"></i><span class="hex">#757575</span><div class="role">muted · 3% · section labels</div></div>
+      <div><i style="background:#4597f7"></i><span class="hex">#4597f7</span><div class="role">blue · 1% · selection and Share</div></div>
+      <div><i style="background:#e6e6e6"></i><span class="hex">#e6e6e6</span><div class="role">hairline · 1px panel dividers</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · Inter and Geist Mono" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-panel); color: var(--taste-ink); }
+    .wrap { padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+    .spec { display: grid; grid-template-columns: 86px 1fr; gap: 4px 22px; align-items: end; border-top: 1px solid var(--taste-line); padding-top: 18px; }
+    .spec:first-child { border-top: 0; padding-top: 0; }
+    .aa { font-size: 72px; line-height: .86; }
+    .set { font-size: 13px; line-height: 20px; color: var(--taste-ink-soft); word-break: break-all; }
+    .line { font-size: 16px; line-height: 24px; }
+    .name { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; font: 500 10px/15px var(--taste-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="spec" style="font-family:var(--taste-sans)">
+      <div class="aa" style="font-weight:600">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="line" style="font-weight:500">Page properties · Design</div>
+      <div class="name"><span>Inter · 400 / 500 / 600</span><span>swap for figmaSans · all UI text</span></div>
+    </div>
+    <div class="spec" style="font-family:var(--taste-mono)">
+      <div class="aa" style="font-weight:500">Aa</div>
+      <div class="set" style="font-family:var(--taste-mono)">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="line" style="font-family:var(--taste-mono); font-size:11px; letter-spacing:.06em">F5F5F5 · 100% · 00:42:16</div>
+      <div class="name"><span>Geist Mono · 400 / 500</span><span>swap for figmaMono · hex, values, badges</span></div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · panel labels to values" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-panel); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 190px; align-items: baseline; gap: 18px; padding: 13px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 26px; }
+    .row:last-child { padding-bottom: 26px; }
+    .label { font: 500 10px/15px var(--taste-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--taste-ink-soft); }
+  </style>
+  <div class="row"><span style="font-size:18px;line-height:24px;font-weight:600">Untitled</span><span class="label">file title · 600 · 18/24</span></div>
+  <div class="row"><span style="font-size:13px;line-height:20px;font-weight:500">Access design tools from the toolbar</span><span class="label">panel title · 500 · 13/20</span></div>
+  <div class="row"><span style="font-size:12px;line-height:18px">Variables, Styles and Export</span><span class="label">ui · 400 · 12/18</span></div>
+  <div class="row"><span style="font-size:11px;line-height:16px;font-weight:600">Pages</span><span class="label">section label · 600 · 11/16</span></div>
+  <div class="row"><span style="font-family:var(--taste-mono);font-size:11px;line-height:16px">FF5F5F · 100% · 57%</span><span class="label">value · mono 400 · 11/16</span></div>
+</template>
+
+<template id="signature" data-name="Signature · white panels around a grey canvas" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-canvas); color: var(--taste-ink); font-family: var(--taste-sans); }
+    *, *::before, *::after { box-sizing: border-box; }
+    .editor { display: grid; grid-template-columns: 184px 1fr 196px; grid-template-rows: 44px 1fr; height: 540px; background: var(--taste-panel); border: 1px solid var(--taste-line); border-radius: 10px; overflow: hidden; }
+    .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--taste-line); background: var(--taste-panel); }
+    .mark { width: 22px; height: 22px; border-radius: 6px; background: var(--taste-ink); display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 5px; }
+    .mark i { display: block; border-radius: 2px; background: #fff; }
+    .mark i:last-child { border-radius: 50%; }
+    .doc { font-size: 12px; font-weight: 500; }
+    .doc small { display: block; font-size: 9px; font-weight: 400; color: var(--taste-ink-soft); }
+    .spacer { flex: 1; }
+    .avatar { width: 24px; height: 24px; border-radius: 50%; background: #d7d1f4; border: 1px solid #bbb; }
+    .play { width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; color: transparent; border: 1.5px solid var(--taste-ink); clip-path: polygon(18% 8%, 96% 50%, 18% 92%); background: var(--taste-ink); }
+    .share { background: var(--taste-accent); color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; font: 500 11px/1 var(--taste-sans); }
+    .share:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .left { border-right: 1px solid var(--taste-line); display: flex; flex-direction: column; }
+    .tabs { display: flex; gap: 2px; padding: 8px; border-bottom: 1px solid var(--taste-line); }
+    .tab { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 500; color: var(--taste-ink-soft); }
+    .tab.on { background: var(--taste-canvas); color: var(--taste-ink); }
+    .search { margin-left: auto; font-size: 11px; color: var(--taste-ink-soft); }
+    .sec { display: flex; justify-content: space-between; padding: 10px 12px 4px; font-size: 10px; font-weight: 600; }
+    .row { margin: 1px 6px; padding: 6px 8px; border-radius: 4px; font-size: 11px; color: var(--taste-ink); }
+    .row.on { background: var(--taste-canvas); font-weight: 500; }
+    .row.dim { color: var(--taste-ink-soft); }
+    .canvas { position: relative; background: var(--taste-canvas); overflow: hidden; }
+    .artboard { position: absolute; left: 44px; top: 44px; width: 280px; height: 320px; background: #fff; box-shadow: 0 0 0 1px var(--taste-line); }
+    .ab-label { position: absolute; left: 44px; top: 26px; font-size: 10px; color: var(--taste-accent); }
+    .ab-art { position: absolute; left: 24px; top: 30px; right: 24px; height: 128px; background: #e8e4f6; border-radius: 6px; overflow: hidden; }
+    .ab-art::before { content: ""; position: absolute; left: 22px; top: 22px; width: 72px; height: 72px; border-radius: 50%; background: #4597f7; }
+    .ab-art::after { content: ""; position: absolute; right: 20px; bottom: 0; width: 96px; height: 72px; background: #1e1e1e; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .ab-line { position: absolute; left: 24px; top: 182px; height: 8px; border-radius: 4px; background: #e6e6e6; }
+    .ab-line.two { top: 200px; width: 110px; }
+    .ab-btn { position: absolute; left: 24px; top: 236px; padding: 8px 14px; border-radius: 6px; background: var(--taste-ink); color: #fff; font-size: 10px; font-weight: 500; }
+    .toolbar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.14), 0 0 0 1px rgba(0,0,0,.04); }
+    .tool { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--taste-ink); font-size: 11px; }
+    .tool.on { background: var(--taste-accent); color: #fff; }
+    .tool svg { width: 15px; height: 15px; }
+    .right { border-left: 1px solid var(--taste-line); display: flex; flex-direction: column; }
+    .rtabs { display: flex; align-items: center; gap: 2px; padding: 8px; border-bottom: 1px solid var(--taste-line); }
+    .zoom { margin-left: auto; font-size: 10px; color: var(--taste-ink-soft); }
+    .prop { padding: 10px 12px; border-bottom: 1px solid var(--taste-line); font-size: 10px; color: var(--taste-ink-soft); }
+    .swatch { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 8px; background: var(--taste-canvas); border-radius: 4px; color: var(--taste-ink); font-family: var(--taste-mono); font-size: 10px; }
+    .swatch i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--taste-line); background: #f5f5f5; }
+    .prop strong { display: block; font-weight: 500; color: var(--taste-ink); }
+    .exp { margin: auto 12px 12px; padding: 7px 8px; border: 1px solid var(--taste-line); border-radius: 6px; text-align: center; font-size: 10px; font-weight: 500; }
+  </style>
+  <div class="editor">
+    <div class="top">
+      <div class="mark" aria-hidden="true"><i></i><i></i></div>
+      <div class="doc">Untitled <small>Drafts · Free</small></div>
+      <span class="spacer"></span>
+      <span class="avatar"></span><span class="play"></span>
+      <button class="share" type="button">Share</button>
+    </div>
+    <div class="left">
+      <div class="tabs"><span class="tab on">File</span><span class="tab">Assets</span><span class="search">⌕</span></div>
+      <div class="sec"><span>Pages</span><span>+</span></div>
+      <div class="row on">Page 1</div>
+      <div class="sec"><span>Layers</span><span>⌕</span></div>
+      <div class="row">Frame · Review stage</div>
+      <div class="row dim">Header</div>
+      <div class="row dim">Comments drawer</div>
+      <div class="row dim">Version bar</div>
+    </div>
+    <div class="canvas">
+      <div class="ab-label">Review stage</div>
+      <div class="artboard">
+        <div class="ab-art"></div>
+        <div class="ab-line" style="width:132px"></div>
+        <div class="ab-line two"></div>
+        <div class="ab-btn">Send to agent</div>
+      </div>
+      <div class="toolbar" aria-label="Tools">
+        <span class="tool on"><svg viewBox="0 0 16 16"><path d="M3 2l10 5.3-4.4 1.4L7 13z" fill="currentColor"/></svg></span>
+        <span class="tool">#</span><span class="tool">□</span><span class="tool">○</span><span class="tool">✎</span><span class="tool">T</span><span class="tool">◌</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="rtabs"><span class="tab on">Design</span><span class="tab">Prototype</span><span class="zoom">57%</span></div>
+      <div class="prop"><strong>Page</strong><div class="swatch"><i></i>F5F5F5<span style="margin-left:auto">100%</span></div></div>
+      <div class="prop"><strong>Variables</strong></div>
+      <div class="prop"><strong>Styles</strong></div>
+      <div class="exp">Export page as PNG</div>
+    </div>
+  </div>
+</template>
+
+<template id="controls" data-name="Controls · toolbar, selected tool, Share" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-canvas); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px 28px; display: flex; flex-direction: column; gap: 20px; }
+    .label { font: 500 10px/15px var(--taste-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .bar { display: inline-flex; align-items: center; gap: 4px; padding: 6px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.14), 0 0 0 1px rgba(0,0,0,.04); align-self: flex-start; }
+    .tool { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; color: var(--taste-ink); border: 0; background: transparent; cursor: pointer; transition: background .18s ease-out, color .18s ease-out; }
+    .tool:hover { background: var(--taste-canvas); }
+    .tool.on { background: var(--taste-accent); color: #fff; }
+    .tool:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .share { background: var(--taste-accent); color: #fff; border: 0; border-radius: 6px; padding: 9px 14px; font: 500 11px/1 var(--taste-sans); cursor: pointer; transition: background .18s ease-out; }
+    .share:hover { background: #2b86f2; }
+    .share:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .field { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--taste-canvas); border-radius: 4px; font: 400 11px/1 var(--taste-sans); color: var(--taste-ink); }
+    .field i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--taste-line); background: #ff5f5f; }
+    .field span { margin-left: auto; color: var(--taste-ink-soft); }
+    .tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--taste-canvas); border-radius: 6px; }
+    .tabs span { padding: 5px 10px; border-radius: 4px; font-size: 11px; font-weight: 500; color: var(--taste-ink-soft); }
+    .tabs span.on { background: #fff; color: var(--taste-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .btn { border: 1px solid var(--taste-line); background: #fff; border-radius: 6px; padding: 9px 14px; font: 500 11px/1 var(--taste-sans); color: var(--taste-ink); cursor: pointer; transition: background .18s ease-out; }
+    .btn:hover { background: var(--taste-canvas); }
+    .btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .tool, .share, .btn { transition: none; } }
+  </style>
+  <div class="wrap">
+    <span class="label">Floating toolbar · selected · hover</span>
+    <div class="bar">
+      <button class="tool on" type="button" aria-label="Move tool">▰</button>
+      <button class="tool" type="button" aria-label="Frame tool">#</button>
+      <button class="tool" type="button" aria-label="Shape tool">□</button>
+      <button class="tool" type="button" aria-label="Ellipse tool">○</button>
+      <button class="tool" type="button" aria-label="Pen tool">✎</button>
+      <button class="tool" type="button" aria-label="Text tool">T</button>
+    </div>
+    <div class="row">
+      <button class="share" type="button">Share</button>
+      <button class="btn" type="button">Export page as PNG</button>
+      <span class="tabs"><span class="on">Design</span><span>Prototype</span></span>
+    </div>
+    <div class="row">
+      <span class="field"><i></i>FF5F5F<span>100%</span></span>
+      <span class="field" style="font-family:var(--taste-mono)">sRGB</span>
+      <span class="field">57%</span>
+    </div>
+  </div>
+</template>
+
+<template id="panel" data-name="Panel · layers and selection" data-w="300">
+  <style>
+    :host { display: block; background: var(--taste-panel); color: var(--taste-ink); font-family: var(--taste-sans); border-radius: var(--taste-radius); overflow: hidden; border: 1px solid var(--taste-line); }
+    .head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--taste-line); font-size: 11px; font-weight: 600; }
+    .head span { margin-left: auto; color: var(--taste-ink-soft); }
+    .row { display: flex; align-items: center; gap: 8px; margin: 2px 6px; padding: 7px 8px; border-radius: 4px; font-size: 11px; color: var(--taste-ink); }
+    .row.on { background: var(--taste-canvas); font-weight: 500; }
+    .row.dim { color: var(--taste-ink-soft); }
+    .row i { width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 2px; display: inline-block; }
+    .row small { margin-left: auto; font-family: var(--taste-mono); font-size: 9px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="head">Layers <span>⌕ &nbsp; +</span></div>
+  <div class="row on"><i></i>Frame · Review stage<small>1440×900</small></div>
+  <div class="row dim"><i></i>Header<small>1440×46</small></div>
+  <div class="row dim"><i></i>Comments drawer<small>320×full</small></div>
+  <div class="row dim"><i></i>Version bar<small>1440×56</small></div>
+  <div class="row"><i style="border-radius:50%"></i>Pin · 01<small>#4597F7</small></div>
+</template>
+
+<template id="application" data-name="Application · review verification" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-canvas); color: var(--taste-ink); font-family: var(--taste-sans); padding: 22px; }
+    .panel { background: var(--taste-panel); border: 1px solid var(--taste-line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--taste-line); font-size: 11px; font-weight: 600; }
+    .top small { font-family: var(--taste-mono); font-size: 9px; font-weight: 400; color: var(--taste-ink-soft); }
+    .pair { display: grid; grid-template-columns: 1fr 16px 1fr; gap: 8px; align-items: center; }
+    .crop { position: relative; height: 80px; background: var(--taste-canvas); border-radius: 4px; overflow: hidden; border: 1px solid var(--taste-line); }
+    .crop i { position: absolute; display: block; }
+    .before i:first-child { left: 14%; top: 16%; width: 30%; height: 40%; background: #b8c9e8; }
+    .before i:last-child { right: 14%; bottom: 0; width: 22%; height: 64%; background: var(--taste-ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .after i:first-child { left: 14%; top: 16%; width: 30%; height: 40%; background: #a9c7ff; }
+    .after i:last-child { right: 26%; bottom: 0; width: 22%; height: 64%; background: var(--taste-ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .after i:nth-child(3) { left: 0; right: 0; bottom: 14%; height: 2px; background: var(--taste-accent); }
+    .arrow { text-align: center; font-size: 11px; color: var(--taste-ink-soft); }
+    .note { display: flex; flex-direction: column; gap: 3px; }
+    .label { font: 500 9px/14px var(--taste-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .note p { margin: 0; font-size: 13px; line-height: 19px; }
+    .note small { font-size: 10px; color: var(--taste-ink-soft); }
+    .actions { display: flex; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid var(--taste-line); }
+    .primary { background: var(--taste-accent); color: #fff; border: 0; border-radius: 6px; padding: 9px 14px; font: 500 11px/1 var(--taste-sans); cursor: pointer; transition: background .18s ease-out; }
+    .primary:hover { background: #2b86f2; }
+    .secondary { background: #fff; color: var(--taste-ink); border: 1px solid var(--taste-line); border-radius: 6px; padding: 9px 14px; font: 500 11px/1 var(--taste-sans); cursor: pointer; transition: background .18s ease-out; }
+    .secondary:hover { background: var(--taste-canvas); }
+    .primary:focus-visible, .secondary:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .spacer { flex: 1; }
+    .meta { font: 400 9px/14px var(--taste-mono); color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) { .primary, .secondary { transition: none; } }
+  </style>
+  <div class="panel">
+    <div class="top"><span>Verify addressed comments</span><small>01 / 02</small></div>
+    <div class="pair">
+      <div class="crop before" role="img" aria-label="Before crop"><i></i><i></i></div>
+      <span class="arrow">→</span>
+      <div class="crop after" role="img" aria-label="After crop with blue selection line"><i></i><i></i><i></i></div>
+    </div>
+    <div class="note">
+      <span class="label">01 · Before</span>
+      <p>The beam collides with the sun glow; pull it left.</p>
+      <small>After · lh-004 · 24% × 26% region</small>
+    </div>
+    <div class="actions">
+      <button class="primary" type="button">Accept · A</button>
+      <button class="secondary" type="button">Reject · R</button>
+      <span class="spacer"></span>
+      <span class="meta">Keep the harbour shadow</span>
+    </div>
+  </div>
+</template>
+
+</body>
+</html>

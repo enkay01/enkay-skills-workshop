@@ -91,11 +91,18 @@ export const CameraSchema = z.object({
 });
 export type CameraState = z.infer<typeof CameraSchema>;
 
+export const PointSchema = z.object({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+});
+export type Point = z.infer<typeof PointSchema>;
+
 export const Anchor2DSchema = z.object({
   kind: z.literal("2d"),
   file: z.string().min(1),
   rect: RectSchema,
   sourceSize: z.object({ width: z.number().int().positive(), height: z.number().int().positive() }),
+  pin: PointSchema.optional(),
 });
 export type Anchor2D = z.infer<typeof Anchor2DSchema>;
 
@@ -104,11 +111,25 @@ export const AnchorViewSchema = z.object({
   file: z.string().min(1),
   rect: RectSchema,
   camera: CameraSchema.optional(),
+  world: Vec3Schema.optional(),
   canvas: z.object({ width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
 });
 export type AnchorView = z.infer<typeof AnchorViewSchema>;
 
-export const AnchorSchema = z.discriminatedUnion("kind", [Anchor2DSchema, AnchorViewSchema]);
+export const AnchorDomSchema = z.object({
+  kind: z.literal("dom"),
+  file: z.string().min(1),
+  rect: RectSchema,
+  selector: z.string().min(1),
+  tag: z.string().min(1),
+  text: z.string().optional(),
+  viewport: z.object({ width: z.number().int().positive(), height: z.number().int().positive() }).optional(),
+  document: z.object({ width: z.number().positive(), height: z.number().positive() }).optional(),
+  computed: z.record(z.string(), z.string()).optional(),
+});
+export type AnchorDom = z.infer<typeof AnchorDomSchema>;
+
+export const AnchorSchema = z.discriminatedUnion("kind", [Anchor2DSchema, AnchorDomSchema, AnchorViewSchema]);
 export type Anchor = z.infer<typeof AnchorSchema>;
 
 export const SeveritySchema = z.enum(["blocker", "major", "minor"]);
@@ -141,6 +162,7 @@ export const ReviewSchema = z.object({
   id: z.string().min(1),
   assetId: z.string().min(1),
   title: z.string().min(1),
+  generalNote: z.string().optional().default(""),
   createdAt: isoTimestamp,
   updatedAt: isoTimestamp,
   annotations: z.array(AnnotationSchema),
@@ -169,6 +191,7 @@ export const PacketSchema = z.object({
     id: z.string().min(1),
     assetId: z.string().min(1),
     title: z.string().min(1),
+    generalNote: z.string().optional().default(""),
     createdAt: isoTimestamp,
     updatedAt: isoTimestamp,
   }),
@@ -190,6 +213,41 @@ export const PruneReportSchema = z.object({
   dryRun: z.boolean(),
 });
 export type PruneReport = z.infer<typeof PruneReportSchema>;
+
+export const BriefRefSchema = z.object({
+  generationId: z.string().min(1),
+  briefPath: z.string(),
+  templatePath: z.string(),
+  addresses: z.array(z.string()).default([]),
+});
+export type BriefRef = z.infer<typeof BriefRefSchema>;
+
+export const SubmissionSchema = z.object({
+  schema: z.literal("mockup/submission@1"),
+  reviewId: z.string().min(1),
+  assetId: z.string().min(1),
+  submittedAt: isoTimestamp,
+  packetDir: z.string().min(1),
+  briefDir: z.string().min(1),
+  prompt: z.string(),
+  generalNote: z.string().default(""),
+  annotationCount: z.number().int().nonnegative(),
+  openCount: z.number().int().nonnegative(),
+  annotations: z.array(
+    z.object({
+      id: z.string(),
+      generationId: z.string(),
+      file: z.string(),
+      note: z.string(),
+      kind: AnnotationKindSchema,
+      severity: SeveritySchema,
+      anchor: AnchorSchema,
+      cropPath: z.string().nullable(),
+    }),
+  ),
+  briefs: z.array(BriefRefSchema),
+});
+export type Submission = z.infer<typeof SubmissionSchema>;
 
 export function makeId(prefix: string): string {
   const time = Date.now().toString(36);

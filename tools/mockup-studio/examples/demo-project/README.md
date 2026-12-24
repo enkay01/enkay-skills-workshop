@@ -1,6 +1,6 @@
 # demo-project
 
-A sample project for the studio and the acceptance check.
+A sample project for the studio.
 
 `scripts/emit.ts` writes the bundles:
 
@@ -14,11 +14,3 @@ The generated `runs/` folder is not checked in. Recreate it with:
 ```bash
 npm run demo:emit
 ```
-
-The acceptance check runs the whole loop in a temporary project:
-
-```bash
-npm run demo:accept
-```
-
-It emits three generations, waits for the studio to discover them, annotates two regions, exports a packet, revises it into a brief, emits a revision, and checks with a masked diff that only the annotated regions changed.

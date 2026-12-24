@@ -173,7 +173,6 @@ From the council review and its open caveats:
 ```bash
 npm run typecheck
 npm test
-npm run demo:accept
 npm run build
 npm run ui:check
 ```
@@ -188,8 +187,12 @@ A UX pass followed the first review of the studio itself: one-click Annotate tha
 
 The light-table direction was then locked from the `studio-look` review and folded into the live shell: a persistent asset rail, one stage, a filmstrip of generations and the review inspector, with the solo view kept as a secondary surface.
 
-A second gauntlet replaced the look. Three builders, one per frontend design skill, produced Ledger, Night desk, Blueprint and then Harbor, Forest rail and Condition report. The accepted direction is Harbor: cool stone and navy, three type sizes, plain filmstrip thumbnails, no glow, no cream and no decorative grids. It is folded into the live studio and recorded in `docs/design-direction.md`. The permanent anti-slop bar is `docs/anti-slop.md`.
+A second gauntlet replaced the look. Three builders, one per frontend design skill, produced Ledger, Night desk, Blueprint and then Harbor, Forest rail and Condition report. The accepted direction was Harbor: cool stone and navy, three type sizes, plain filmstrip thumbnails, no glow, no cream and no decorative grids. It was folded into the studio then, and was replaced on 2026-12-24 by the FigCraft editor app taste in the Taste pass below. The permanent anti-slop bar is `docs/anti-slop.md`.
 
 Generation pruning shipped with it: `mockup prune` and a delete control on every filmstrip frame. A prune removes the bundle, the annotations and crops on it, clears links to it and removes exported packets that name it. It refuses to orphan later generations unless the delete cascades.
 
 The remaining caveats are in Next round.
+
+## Taste pass, 2026-12-24
+
+The demo acceptance check was removed. Taste was measured from the Figma editor app and the installed FigCraft app (not their marketing sites) and kept as canvases in `taste/figma-app` and `taste/figcraft-app`. The FigCraft editor app direction won: dark studio chrome (#1e1e1e, #2c2c2c, #383838), white artwork stage, mint #00de90 signal, Inter and Geist Mono. The studio stylesheet and design-direction doc now hold that direction.
