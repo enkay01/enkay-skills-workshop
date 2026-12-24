@@ -20,7 +20,6 @@ My personal repository of skills I use for my side projects. Focused on making r
   - `mockup-revise/`: Act on a Mockup Studio revision brief or review packet and emit the next generation bundle that answers every annotation.
   - `mockup-prune/`: Delete old generations and the annotations, crops and exported packets that point at them.
   - `come-again/`, `converge/`, `google-developer-docs-style/`, `speak-normal/`: writing and review helpers.
-  - `your-meat/`: Cut the advertising tagline couplet ("Real jobs, real results") from web UI text and rewrite it as a concrete claim.
 - `tools/mockup-studio/`: the local visual review studio behind the `mockup` CLI.
 
 Run `make install` to symlink the skills into your agent runtimes, link `design-system/` to `~/.agents/design-system`, write the HTML design system rules into the global instruction files for OpenCode, Codex and Antigravity, and put `mockup` on PATH. The `mockup` CLI needs `npm --prefix tools/mockup-studio run build` once.
