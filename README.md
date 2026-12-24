@@ -6,6 +6,9 @@ My personal repository of skills I use for my side projects. Focused on making r
 
 - `design-system/`: The Enkay design system and component store for local HTML documents. It holds `tokens.css`, `components.css`, `copy.js`, `serve.py` for HTTP-served pages, self-hosted Geist fonts, 16 copy-paste component snippets, `STYLE.md`, `BANS.md`, `sample.html` and rendered previews. `PRODUCT.md` at the repo root records its product truth.
 - `skills/`: Markdown skill definitions for Antigravity, Claude, Codex, OpenCode and other agent runtimes.
+  - `animation-mastery/`: End-to-end animation workflow built on first-principles color-coded proxy decomposition, camera-first matching, transfer/baking math, motion principles, look-dev/physics checklists, and orchestration across Blender/Baku, `llm-serve`, video/image models, Craft CLIs, and Mockup Studio.
+    - `references/`: `proxy-first-transfer.md`, `principles-and-motion-math.md`, `video-and-camera-extraction.md`, `tool-orchestration.md`, `lookdev-physics-and-optimization.md`, `video-case-study.md`.
+    - `scripts/anim_math.py`: stdlib utilities for squash/stretch volume preservation, `SmoothDamp` and underdamped springs, Rotation Minimizing (Bishop) frames, quaternion continuity checks, and timing/spacing charts.
   - `design-system/`: The skill wrapper that points agents at the installed Enkay system and the lint check.
   - `be-bold/`: Thorough analysis with recommendations that reach a large part of the goal, use a novel approach, or carry their own iterations to completion.
   - `council/`: A council of language-model subagents that confer about a request on a shared swarm board and settle on a recommendation.
