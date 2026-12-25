@@ -9,7 +9,7 @@ Long monolithic chats compact old context and quietly drop constraints (exact bo
 | **Master (Orchestrator)** | Scope, gate reviews, cross-stage conflicts, acceptance | Brief per stage + pass/fail decisions |
 | **Images** | Concept art, orthographic turnarounds, per-part images, keyframes | Approved PNG plates + style/palette contract |
 | **Video** | Continuous motion-bible clips from approved plates | Reference MP4 + timestamped acting/contact beat table |
-| **3D Models** | Part-split mesh generation, retopo, UVs, LODs, reassembly | Manifold `.glb`/`.blend` parts + triangle/UV diagnostics |
+| **3D Models** | Reference prep, coarse mesh, refiner cascade, part-split generation, retopo, UVs, colour bake, LODs, reassembly | Raw source + render LOD + runtime GLB/VRM + `glb_audit.py` report + close-up pairs |
 | **Animation & Camera** | Environment graybox, camera solve, rig + stress test, color-coded proxy animation, transfer/bake | Verified camera & hero actions + split-screen contact sheets + `scene.lint`/`clearance` receipts |
 | **Environment & Look-Dev** | Final dressed props, bevels, PBR roughness/normals, lighting, fog, post | Dressed scene + Reference vs Final comparison sheet |
 | **Logic & Physics** | Gameplay state machines, telegraphs, AI variation, impact-coupled fluid/cloth/rigid/SFX | Tested triggers + contact-synced physics caches |
@@ -49,7 +49,7 @@ Check availability first with `llm-serve status all` (or `llm-serve status gcp-l
 | Image generation alternative | `sense-nova-u1-6` | `comfyui` / 22 GiB | Alternate image model for style/iteration checks |
 | Text/image -> video + audio | `ltx-2-5` | `comfyui` / 32 GiB | Needs `gcp-a100`, `gcp-g4`, or `colab-g4` (exceeds 24 GB L4) |
 | Non-humanoid multi-part 3D mesh | `dust-9b` | `llama` / 12 GiB | Request separate untextured parts for mechanical/props/creatures |
-| Humanoid 3D mesh | `trellis-2` | `comfyui` / 8 GiB | Humanoids in T-pose / 45-degree A-pose |
+| Humanoid 3D mesh (coarse or direct) | `trellis-2` | `comfyui` / 8 GiB | One option, not the default finished character. Feed a clean A/T-pose image and plan a texture, retopo and rig stage. See `high-fidelity-characters.md`. |
 | Vision frame critique | `qwen4-35b-a3b` | `llama` / 20 GiB | Local vision model for automated sheet inspection |
 | Synced sound effects | `moss-soundeffect-2` | `moss` / 8 GiB | Contact impacts, footsteps, splashes, monster vocals |
 | Music beds | `ace-step-1-5` | `comfyui` / 6 GiB | Adaptive tension/horror/action stems |
@@ -62,6 +62,15 @@ Also available outside `llm-serve`:
   - **Tripo (2.5 / H-series / P-series):** Fastest drafts and cleanest baseline quad/triangle topology; textures can flatten glossy/metallic materials unless tuned.
   - **Meshy (7 / 7.5):** Strongest built-in end-to-end pipeline (auto-rigging, preset animations, watertight auto-repair).
 - **Commercial video reference:** Muse Video 2.0 (Higgsfield) produces 4 to 30 s clips with native audio/dialogue and multi-reference plates (up to 20 images, 5 videos, 5 audio clips).
+
+### High-fidelity character stack beyond llm-serve
+
+As of 25 December 2026, `llm-serve` exposes TRELLIS.2, Kimodo, GEM-X, Dust, image and media models. It does not expose VecShape, Direct3D-V3, HairDeck, openClothSim or the PixelArtistry graphs. Treat that as a local-service gap, not as evidence that TRELLIS.2 is the best character route.
+
+- **Geometry cascade:** VecShape or TRELLIS.2 or Pixal3D coarse mesh → Direct3D-V3 1.1 with a prepared clay or normal image → UltraTex or the 1.1 albedo bake. Run it on a CUDA target through ComfyUI or the upstream CLI. The PixelArtistry pack includes seven ComfyUI workflows and a Windows installer. On Apple Silicon, MLX ports exist but are slow; remote CUDA is the practical route.
+- **Authoring and rigging:** HairDeck for hair cards and chains; SkinTokens or UniRig for skeleton and weights; WAS Character Rig and Character Springs in ComfyUI; VRM Add-on for Blender and three-vrm for playback. Humanoit is an early browser authoring surface with an MCP server.
+- **Secondary motion:** openClothSim is the runtime cloth layer for skinned skirts, robes and capes in three.js, Unity and Unreal. AnimeVRM.engine cloth is a small three.js alternative for bone-less generated parts. KawaiiPhysics covers Unreal hair and skirts. Blender Cloth and `ba.cloth.solve` remain offline bake tools.
+- **Retopo and audit:** `scripts/glb_audit.py` first. Bake vertex colour to an atlas before aggressive decimation; use the generator's low-poly mode for many-island textured assets. AutoRemesher is a quad backup. Full links, licence caveats and limits are in `tool-catalog.md`.
 
 ### 2D, VFX, compositing, editing, and visual review
 

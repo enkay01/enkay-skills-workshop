@@ -1,5 +1,7 @@
 # Source video case study: Bad Decisions Studio (`d69bUha9C_o`)
 
+> **Scope note, December 2026.** This case study is where proxy-first came from. Its evidence applies to novel creature kinematics, coupled parts, camera and contact, which trackers and clip retargeters could not solve. The later schoolgirl arena run showed the limit: a proxy can organise motion, but it cannot repair primitive-built identity, missing anatomy, rigid cloth or a mesh without usable topology. Read this case alongside `high-fidelity-characters.md`. Do not generalise "direct rig animation fails" to every character or standard action.
+
 - **Title:** I Built a Horror Game With AI in 24 Hours
 - **Channel:** Bad Decisions Studio (`@badxstudio`, Farhad & Faraz Shababi, plus collaborator Prat)
 - **URL:** https://www.youtube.com/watch?v=d69bUha9C_o

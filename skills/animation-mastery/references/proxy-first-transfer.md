@@ -1,18 +1,33 @@
-# Proxy-first animation and motion transfer
+# Proxy-first motion design and transfer (scoped)
 
-## Why direct rig animation fails under AI control
+## When to use this method
 
-When an agent tries to pose and keyframe a finished high-poly creature directly against video frames, four failure modes compound at once:
+Proxy-first is a motion tool, not a character-construction pipeline. Use it when one of these is the bottleneck:
+
+- Standard trackers or retargeters break on non-standard anatomy, such as oversized heads, crawling transitions, serpentine necks, hinged jaws or swarming limbs.
+- The movement involves novel coupled kinematics, contact switches or timing you cannot yet judge on the finished rig.
+- A camera, silhouette, timing or ground-contact problem must be solved before authoring motion on an expensive rig.
+- An approved blockout must be transferred and baked onto an existing hero rig.
+
+Do not use it to decide face, hand, hair or cloth quality. Build or generate the hero identity and surface first; see `high-fidelity-characters.md`. Do not run a proxy for an ordinary walk when a fitting mocap or text-to-motion clip can be retargeted and cleaned.
+
+The method splits a hard motion problem into two parts: motion authoring on a proxy, and deterministic transfer. The four failure modes below explain why that split helps when motion is the bottleneck. They are not evidence that direct rig animation always fails.
+
+## Why a proxy can still help
+
+When an agent tries to pose and keyframe a finished high-poly creature directly against video frames, four failure modes can compound:
 
 1. **Tracker breakdown on non-standard anatomy:** Humanoid pose estimators (MediaPipe, SMPL-based trackers) assume upright two-legged proportions. Oversized heads, crawling transitions, serpentine necks, hinged jaws, and swarming limbs return garbled joints or drop out.
 2. **Occluded geometry and ambiguous orientation:** Complex textures, hair, clothing, and dark lighting hide left-right limb swaps, backward elbows, and twisted wrists in rendered checks.
 3. **Coupled error gradients:** High-DOF rigs amplify small local angle errors down the kinematic chain. Fixing a shoulder twists the elbow and pushes the hand through the torso, creating fix-1-break-10 loops.
 4. **Slow feedback cycles:** Evaluating skinning, subdivision, cloth, and shading on every blocking iteration stalls iteration before timing and silhouette are even right.
 
-Splitting animation into two separate problems eliminates all four failures:
+When these failure modes dominate, split the motion problem in two:
 
 1. **Motion authoring on a color-coded geometric proxy ("blockout puppet"):** Minimal primitives, zero skinning noise, instant visual read, exact pivot parity with the target rig.
 2. **Deterministic transfer and bake onto the hero rig:** Mechanical matrix/constraint transfer of already-verified motion, followed by deformation QA only.
+
+The hero rig still needs a proper mesh, weights and secondary-motion helpers. The proxy does not replace them.
 
 ## Color-coding rules
 

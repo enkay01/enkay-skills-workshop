@@ -19,6 +19,7 @@ My personal repository of skills I use for my side projects. Focused on making r
   - `mockup-studio/`: Put visual work in Mockup Studio. Emit a run bundle for any image, 3D model, UI mockup, type specimen or icon set, open the studio, and give the user the link to review, compare and annotate candidates.
   - `mockup-revise/`: Act on a Mockup Studio revision brief or review packet and emit the next generation bundle that answers every annotation.
   - `mockup-prune/`: Delete old generations and the annotations, crops and exported packets that point at them.
+  - `unslop-ui/`: Twenty rules for fixing interfaces that look AI-generated, from gokhan's (@gkurttech) "How to unslop your UI" (parts 1 and 2): colored left borders, extra text, nested modals, plain copy, deletion, exception badges, layout shift, clickable rows, real app conventions, matching skeletons, glows/gradients, emoji icons, fake live dots, eyebrow labels, scrollbars, specific button actions, fewer font sizes, unusual characters, invented numbers, and reused components.
   - `come-again/`, `converge/`, `google-developer-docs-style/`, `speak-normal/`: writing and review helpers.
 - `tools/mockup-studio/`: the local visual review studio behind the `mockup` CLI.
 

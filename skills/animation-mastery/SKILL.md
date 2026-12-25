@@ -1,53 +1,104 @@
 ---
 name: animation-mastery
-description: "End-to-end 3D and 2D animation workflow built on first-principles proxy decomposition: isolate context, build a concept-to-video motion bible, match the camera first, animate simple color-coded primitive proxies until timing, arcs, contact, and silhouette pass review, then transfer and bake the motion onto the hero rig with physics, look-dev, and QA. Use for character, creature, mechanical, non-humanoid, camera, or gameplay animation, video-to-3D motion extraction, rigging stress tests, animation critique, or orchestration across Blender/Baku, image/video/3D/motion models (Kimodo, GEM-X, LTX-2.5, Ideogram, Dust-9B, Trellis-2), FilmCraft/EffectCraft, and Mockup Studio."
+description: "High-fidelity 3D character and animation workflow built on three separate budgets: identity from prepared references and multi-stage generation, deformation from clean topology, textures, rig, hair and cloth helpers, and motion from mocap or text-to-motion with proxy blockouts only where needed. Use for AI character generation and refinement (VecShape, Direct3D-V3, TRELLIS.2, Pixal3D, Hunyuan3D, HairDeck), retopology and colour preservation, rigging, skirt and hair secondary motion, camera matching, animation transfer and validation across Blender/Baku, ComfyUI/MLX, VRM/glTF, three.js, Unity and Unreal."
 ---
 
 # Animation Mastery
 
-Direct animation of complex skinned meshes fails reliably under AI control: joint couplings hide errors, non-humanoid anatomy breaks off-the-shelf trackers, and fixing one bone breaks ten others. This skill fixes the shape of the problem. Break any subject into simple, color-coded geometric proxies first, animate and verify the proxy against a shot-by-shot reference until timing, arcs, ground contact, and silhouette hold up, then transfer and bake that verified motion onto the real rig.
+Character quality comes from three budgets that fail separately:
 
-## Modes of use
+- **Identity:** silhouette, face, hands, hair, clothing detail and surface texture. This is won before animation, from prepared reference inputs, a multi-stage generator and proper surface recovery.
+- **Deformation:** topology, UVs, skin weights, face shapes, hair cards, skirt and cape helpers, and colliders. A rigger only moves the geometry it is given. More bones do not repair mitten hands or a melted face.
+- **Motion:** timing, weight, contact and camera. Use a fitting learned motion clip when one exists. Use structured keyframes, or a motion proxy, for movement no clip contains.
 
-- **Standalone (no 3D tool open):** Produce shot breakdowns, motion bibles, timing and spacing charts, keyframe beat tables, proxy decomposition specs, math curves (`scripts/anim_math.py`), and frame-by-frame critiques of renders or video.
-- **Blender / Baku (`ba`, Blender 5.3 headless):** Build color-coded proxy rigs, match cameras with `ba.camera.fit`, key slotted actions in Psychoscript, bake constraints to visual keys, run `spatial.clearance` and `scene.lint`, generate split-screen contact sheets with `render.contact_sheet`, and solve coupled cloth/soft-body/rigid/fluid reactions. Fall back to plain Blender (`/Applications/Blender.app/Contents/MacOS/Blender`) when Baku is unavailable.
-- **Image, video, 3D, and motion models (`llm-serve` and cloud tools):** Generate concept plates and per-part textures (`ideogram-4-6-dev`, `sense-nova-u1-6`, Nano Banana), continuous motion-bible videos (`ltx-2-5`, Muse Video 2.0, Gemini video), part-split 3D meshes (`dust-9b` for multi-part non-humanoids, `trellis-2` for humanoids; or Rodin Gen-2.5 / Tripo / Meshy), text-to-motion (`kimodo`), video-to-motion SOMA-77 (`gem-x`), and synced audio (`moss-soundeffect-2`, `ace-step-1-5`, `tts-qwen3`, `tts-kokoro`).
-- **2D, VFX, editing, and visual review:** Assemble sequences and motion graphics with `filmcraft-cli`, `effectcraft-cli`, `photocraft-cli`, `vectorcraft-cli`, `ffmpeg`, or `ba edit`. Publish visual candidates, split-screen comparisons, and revision packets with `mockup` (Mockup Studio). In `speed-walk`, integrate with `tools/anim/*`, Motion Studio, and `bake_anim_vat.js`.
+The December 2026 arena run showed the cost of mixing these budgets. Three agents built the same schoolgirl. The two that modelled her from primitives produced doll-like faces, capsule hands and rigid cloth. The one that used TRELLIS.2 produced a closer outfit and a 5,018,784-triangle, vertex-coloured mesh that could not be reduced cleanly. Proxy-first motion transfer worked, but it could not manufacture identity.
+
+Keep proxy-first for what it solves: novel or coupled kinematics, camera matching, timing, ground contact and transfer onto an existing hero rig. Do not use it as the default way to build an organic character.
+
+## Choose the route first
+
+| Job | Primary stack | First gate |
+| --- | --- | --- |
+| Stylised or anime humanoid from one illustration | Prepare an A/T-pose colour image plus aligned grey-clay or normal image. Build a coarse mesh with VecShape, TRELLIS.2 or Pixal3D. Refine with Direct3D-V3 1.1 at 1536, 16 steps, FDG guidance 9, or compare Pixal3D and Hunyuan3D. Repaint with UltraTex, the Direct3D albedo model or Qwen projection. Use HairDeck for hair cards and bones. | Close-up of face, hands and hair before any rig work. If they fail, regenerate or swap the base mesh. |
+| Rig-first humanoid where face and hands are the hero | Start from a mesh with fingers, eyelids, lips and limb loops: MPFB2, VRoid, MetaHuman-compatible input, or a Charakuru-style split head and body workflow. | Base topology and face shapes, then texture and rig. |
+| One high-fidelity object, hand or garment with exact control | Procedural SDF or code-built geometry, authored pattern pieces, 4K procedural maps, baked lighting, and a blind critic gauntlet. The Lace Glove scene is the reference case: 16.5 hours and 38 rounds for one hand. | Only use when the iteration budget supports dozens of close-up comparisons. |
+| Walk, run or common action | Mocap or video-to-motion first: GEM-X, Kimodo, Mixamo or a game clip library. Retarget, clean foot plants and check joint limits. | Foot plant, hip jerk and contact sheet at normal speed. |
+| Novel kinematics: crawling transition, serpentine neck, hinged swarm, mechanical coupling | Colour-coded proxy blockout and transfer. Read `references/proxy-first-transfer.md`. | Split-screen proxy check, then baked transfer. |
+| Camera, timing or contact problem | Graybox, camera fit and timing charts before hero detail. | Camera and contact match against the reference. |
 
 ## Workflow
 
-Run these stages in order. Do not skip a gate or dump the whole shot into one prompt.
+Run the stages in order. Each stage has a gate. Skip a stage only when its gate is already proven.
 
-1. **Isolate context by domain.** Keep a thin orchestrator thread and separate worker threads (or subagents) for Images, Video, 3D Models, Animation and Camera, Environment, Logic and Physics, and Optimization. Pass compact artifact specs between them so long context histories never compact away earlier constraints.
-2. **Build the concept and motion bible.** Generate 4 concept variations per round until silhouette and material language lock. Turn the accepted plate into a continuous shot-by-shot reference video that spells out exact acting beats, gaze shifts, pauses, locomotion switches (for example walk failing into a quadruped crawl), and camera intent. That video governs animation, camera, layout, lighting, VFX timing, and sound.
-3. **Split articulated and detachable assets into parts before 3D generation.** Generate humanoid meshes in T-pose or 45-degree A-pose so limbs never fuse. For mechanical, hinged, or detachable subjects (jaws with popping teeth, trolleys, doors, robots), generate a separate reference image and a separate 3D mesh for each part, then reassemble in Blender/Baku. Monolithic meshes lose texel density, look plastic, and cannot separate or articulate.
-4. **Graybox the environment first.** Block out rooms, corridors, doors, props, and floor planes with simple boxes and planes to lock real-world scale, sightlines, and collision clearances before spending time on detail dressing.
-5. **Match and animate the camera first.** Extract or match camera position, orientation, focal length, and cut timing frame-by-frame against the reference video before animating the hero subject. Judge silhouettes and screen-space arcs through the real frustum.
-6. **Rig every moving part and stress-test before shooting.** Attach clean bone chains, IK targets/poles, Spline IK curves, or rigid hinges to every moving part. Run extreme-pose stress tests (multi-angle contact sheet plus `scene.lint` with `rig: true`) to catch weight bleed, jaw/collar clipping, inverted knees, and bad pole vectors before animating a real shot.
-7. **Build the color-coded primitive proxy rig.** Construct a lightweight blockout puppet using spheres, boxes, capsules, and cylinders with exact matching pivot points, segment lengths, rest axes, and approximate mass volumes. Assign a distinct flat color to every segment (separate left vs right, upper vs lower, individual spine/neck segments, upper vs lower jaw, detachable parts) so any axis flip, swap, or intersection shows up instantly in a wireframe or workbench render.
-8. **Animate the proxy and verify in split screen.** Use the best extractor for the anatomy:
-   - Humanoids: `gem-x` (SOMA-77) or MediaPipe from video, or `kimodo` from text, cleaned and locked to floor contacts.
-   - Stylized, serpentine, mechanical, or multi-part creatures: skip human pose trackers; block keyframes directly on the color-coded proxy against reference frames (pose-to-pose first for storytelling extremes, then breakdowns, arcs, overlap, and secondary spring motion).
-   - Render `Reference | Blockout` split screens and multi-angle sheets (`Hero`, `Macro`, `Side`, `Ground Contact`). Fix timing, weight, arcs, anticipation, follow-through, ground clearance, and intersections on the proxy only.
-9. **Transfer, bake, and verify on the hero rig.** Drive the hero rig from the validated proxy (`COPY_TRANSFORMS`, `COPY_ROTATION`, IK target/pole transfer, `SPLINE_IK` with Rotation Minimizing / Bishop frames, or rigid-part parenting). Bake to visual keys, clear live transfer constraints, check quaternion continuity, edge strain, fold-overs, self-crossings, and foot skate. Render `Blockout | Hero Rig` split screens. Trigger coupled physics (splashes, cloth, soft body, rigid debris) and SFX from exact measured contact frames.
-10. **Dress, look-dev, optimize, and test.** Replace graybox geometry with beveled, textured assets; run the look-dev checklist (roughness response, indirect lighting, contact shadows, bloom, fog, exposure); add gameplay telegraph windows (1 to 2 s anticipation before enemy strikes) and varied cadence; implement LODs and compressed textures (or VAT baking for crowds); profile and playtest at target FPS.
+1. **Write the delivery contract.** Name the file formats, runtime or viewer, triangle and texture budgets, bone and face requirements, animation length, camera and evidence. A browser GLB needs UVs, textures and animation that survive export. An offline film can keep the dense source mesh. VRM needs a humanoid skeleton, spring bones and expressions.
+2. **Prepare the reference properly.** Turn a mood image into generator inputs: neutral A/T pose, arms 35 to 45 degrees from the torso, empty hands, flat lighting, plain background, matched front, side, back and three-quarter views. Split head and body if the face is small in frame. Make an aligned grey-clay or surface-normal image for geometry conditioning. Keep the original illustration for colour and identity checks.
+3. **Prove identity on one hero frame.** Generate or build a candidate and render it in the final light and camera before building the set. Compare close-ups of face, hands, hair and silhouette against the reference. List the three worst differences. Fix those, or change route. A blind A/B comparison against the reference beats a numeric score.
+4. **Generate with a cascade.** One checkpoint rarely delivers a finished character. For geometry, feed VecShape or TRELLIS.2 a clean colour image, and feed Direct3D-V3 an aligned clay or normal image. Compare coarse bases under identical refiner settings, seeds, steps and resolution. Clean the coarse mesh with WTiVo or a remesh when needed, but keep enough shape for the refiner. Log the source image, seed, tokens, steps, resolution and raw output. Settings and hardware are in `references/high-fidelity-characters.md`.
+5. **Audit and recover the surface.** Run `scripts/glb_audit.py` on every export. Keep three tiers: raw source, render LOD and runtime LOD. For colour-only or many-island meshes, weld before reduction, then use the generator's low-poly workflow, or transfer colour to a clean low-poly and bake it to a 2K or 4K image before aggressive decimation. Quad remesh drops colour attributes; transfer or bake afterwards. A runtime humanoid should normally land at 30k to 100k triangles with baked PBR maps, not a 5M-triangle browser asset.
+6. **Fix anatomy before rigging.** Check separate fingers, eyelids, lips, ear and jaw shape, hair cards and cloth openings. Generate the head as its own part when needed. HairDeck makes stylised hair cards with UVs, colour, skinning and spring-bone chains. If the face and hands already fail in close-up, stop. Rigging, weights and expressions cannot add missing anatomy.
+7. **Rig and stress-test.** Fit a humanoid armature or use UniRig, SkinTokens, WAS Character Rig or a character kit. Add finger bones and face shapes. Name and label parts: `hair`, `skirt`, `cape`, `sleeve`. Audit evaluated weights, not only joint traces, then test extreme shoulder, hip, knee and finger poses. Export a test GLB or VRM and re-import it.
+8. **Add secondary motion with the right solver.** Use spring-bone chains for hair, ribbons and light sway: VRM SpringBone, KawaiiPhysics, Godot `SpringBoneSimulator3D`, Blender VRM add-on, or WAS Character Springs. Use a handle or runtime cloth layer for skirts, capes and robes: openClothSim or AnimeVRM.engine cloth. Use Blender Cloth or Chaos Cloth only for offline hero shots or engine-specific work. Add body and hand colliders, then check walking, sitting and turning.
+9. **Choose motion before blocking.** Retarget a learned clip for standard locomotion and actions. Use keyframes in Blender code when no clip fits and physics-based procedural stepping is adequate. Reserve the colour-coded proxy for novel, coupled or non-humanoid kinematics, or for camera and contact planning. Verify ground contact, foot slide, hip jerk, silhouette and timing on a contact sheet.
+10. **Transfer, bake, dress, export and verify.** If a proxy drives the hero rig, transfer with constraints, bake to visual keys, clear constraints and check quaternion continuity. Match camera and scale with `ba.camera.fit` or the camera extraction notes. Light and dress the set after the hero passes close-up review. Bake contact-coupled effects from measured contact frames. Round-trip the export, profile it in the target viewer, and record what failed.
 
-## High-bandwidth feedback rule
+## Hard rules
 
-When more than 3 defects appear in a render or clip, batch them instead of fixing one at a time. Use a cursor-annotated screen recording with voiceover, timestamped frame references, or Mockup Studio pin annotations so the next pass resolves all coupled defects together.
+- Do not build an organic hero character from primitives when a proper topology base or generation stack is available. Primitives are for proxies, deliberate low-poly style and blockouts.
+- Do not feed a corridor illustration or another busy scene directly into an image-to-3D generator and expect a clean character. Prepare the pose, views and conditioning image first.
+- Do not trust a single checkpoint to produce a finished character. The public high-fidelity workflow chains image preparation, coarse mesh, refinement, cleanup, texture and rigging.
+- Do not compare generators from labelled thumbnails. Match input image, pose, conditioning image, seed, steps and resolution. The VecShape-versus-TRELLIS.2 frame in the PixelArtistry video shows two Direct3D-V3 max-detail runs with different coarse bases.
+- Do not rig a mitten, a melted face or fused fingers. Change the base mesh, split the part or add the missing topology first.
+- Do not blind-decimate a vertex-colour-only mesh or a generated GLB with thousands of UV islands. Use the low-poly pipeline in the graph, or transfer and bake before reduction.
+- Do not rely on hand-keyed sinusoidal sway, painted skirt weights or offline Cloth as runtime secondary motion when spring-bone and runtime cloth helpers exist.
+- When a permissively licensed humanoid base with real face topology, blendshapes, fingers and a rig exists (CC0 VRoid/VRM samples, MPFB2, MHR), restyle that base before building a face or hands from primitives. Check the licence and record it.
+- For offline hero shots, lock stance feet with analytic IK before cloth: detect stance phases, anchor the toe, solve two-bone IK in armature space, allow a small hip drop for reach, and verify zero drift after GLB reimport. Then simulate the skirt against the corrected legs and bake to morph targets. Use runtime cloth or spring bones for shipped game characters.
+- Do not let a numeric audit redesign the art direction. Fix sight failures in close-up first; counts follow.
+- Do not let a proxy blockout own character identity. Proxies only hold motion, camera and contact.
+- Do not prefer a hand-written procedural walk when a fitting learned clip can be retargeted and cleaned.
+- Do not report checks that were not run. Audit the GLB, weights, contacts and re-imported file.
 
-## When a tool refuses or underperforms
+## Modes of use
 
-Do not stall on a single model. Compare generators side by side on the same input (for example Rodin Gen-2.5 vs Tripo vs Meshy, or `dust-9b` vs `trellis-2`) and swap models or fall back cleanly if a model refuses a safe game-asset task or produces weak geometry.
+- **Character build (primary):** `references/high-fidelity-characters.md` plus the generators and plugins in `references/tool-catalog.md`.
+- **Motion design and transfer:** `references/proxy-first-transfer.md` for scoped proxy use, archetypes, transfer math and Baku recipes.
+- **Motion and camera research:** `references/video-and-camera-extraction.md` and `references/principles-and-motion-math.md`.
+- **Look-dev, physics and shipping:** `references/lookdev-physics-and-optimization.md`, with `scripts/glb_audit.py` for export checks.
+- **Local tool execution:** `references/tool-orchestration.md` for Baku, Blender, `llm-serve`, ComfyUI, MLX and review tools available on this machine.
+- **Research evidence:** `references/research-2026-12-25.md` for the evidence log, repo survey and migration notes.
+
+## What changed in the December 2026 rewrite
+
+**Kept:** context isolation, camera-first planning, split-screen and close-up critique, high-bandwidth batching, motion math, transfer and bake formulas, contact-synchronised physics, LOD and export gates.
+
+**Demoted:** proxy-first. It is now a tool for novel or coupled kinematics, camera, contact and transfer. It is not the opening move for every character. `references/proxy-first-transfer.md` and `references/video-case-study.md` are scoped accordingly.
+
+**Removed or replaced:**
+
+- The claim that direct rig animation always fails and that every subject must start as a primitive rig.
+- Primitive-built organic hero characters as a normal route to final quality.
+- TRELLIS.2 as the default humanoid generator, with no mention of refinement, clay inputs, texture recovery or topology.
+- The assumption that auto-riggers and skinning tools fix face and hand quality.
+- Offline Blender Cloth as if it were portable secondary motion. Use spring bones or a runtime cloth helper for shipped characters.
+- Hand-keyed sinusoidal sway and painted skirt weights as the standard secondary-motion solution.
+- The static December 2026 tool matrix as a complete picture of available generators.
+
+**Verdict:** keep the skill, rebuild its centre of gravity. The motion, camera, transfer and critique parts remain useful. Abandon the universal proxy-first and primitive-first doctrine for character identity and topology.
 
 ## Reference library
 
 Read only the file that matches the current task:
 
-- `references/proxy-first-transfer.md`: Why direct rig animation fails, the color-coded proxy archetype library (humanoid, toddler, quadruped/crawl transition, serpentine/Spline IK, hinged/detachable mechanical, swarm, viewmodel, camera), transfer/baking math (rest deltas, quaternion continuity, analytic two-bone IK, Rotation Minimizing Frames), and Baku Psychoscript + `bpy` templates.
-- `references/principles-and-motion-math.md`: The 12 animation principles as executable numbers, timing/spacing charts at 24/30/60 fps, volume-preserving squash/stretch, critically damped `SmoothDamp` and underdamped springs, camera trauma shake, and the empirical defect taxonomy with thresholds.
-- `references/video-and-camera-extraction.md`: Writing shot-by-shot video motion-bible prompts, routing between `gem-x`, `kimodo`, MediaPipe, and proxy keyframing, monocular camera extraction (MegaSaM, VGGT, COLMAP/GLOMAP, optical flow, `ba.camera.fit`), and the split-screen / video-feedback critique protocol.
-- `references/tool-orchestration.md`: Multi-chat/worker context-isolation architecture, artifact contracts, exact CLI recipes for every reachable tool on this machine (Baku 5.3 traps, plain Blender, `llm-serve`, Craft CLIs, `ffmpeg`, `mockup`, Speed Walk toolkit), and 3D generator comparison.
-- `references/lookdev-physics-and-optimization.md`: The verbatim UE5 Realism Checklist mapped to Blender/Baku and Unity URP, bevel/roughness dressing, contact-frame reactive physics (`ba.fluid.solve`, `cloth`, `softbody`, `rigid`), gameplay telegraphs, and optimization/profiling gates.
-- `references/video-case-study.md`: Forensic breakdown of the source video (`d69bUha9C_o`, Bad Decisions Studio, 25:18, 2026-12-21) with timestamps, all three creature solutions, failure lessons, and captured visual checklists.
-- `scripts/anim_math.py`: Stdlib CLI/module for squash/stretch factors, `SmoothDamp` curves, Bishop/Rotation-Minimizing Frames along 3D polylines, quaternion sign-continuity fixing, angular velocity spike detection, and easing/spacing tables.
+- `references/high-fidelity-characters.md`: the current character pipeline from reference preparation through generation cascades, retopo and colour bake, base-mesh rules for faces and hands, hair, rigging, cloth follow, export contracts and hardware tables.
+- `references/tool-catalog.md`: curated repos, plugins, models and workflows with primary links, licence notes, agent fit and limits.
+- `references/research-2026-12-25.md`: the evidence dossier, five DeepSeek research summaries, local experiments and the migration record.
+- `references/proxy-first-transfer.md`: scoped proxy-first motion design, archetypes, transfer and bake math, and Baku recipes.
+- `references/principles-and-motion-math.md`: timing, spacing, squash and stretch, springs, camera shake and the defect taxonomy.
+- `references/video-and-camera-extraction.md`: motion bibles, motion extraction routing, camera matching and split-screen critique.
+- `references/tool-orchestration.md`: local Baku, Blender, `llm-serve`, ComfyUI and review-tool workflow.
+- `references/lookdev-physics-and-optimization.md`: look-dev checklist, contact-coupled physics, gameplay rules and optimisation gates.
+- `references/video-case-study.md`: the case study that produced proxy-first, with its scope and limits.
+
+## Scripts
+
+- `scripts/glb_audit.py`: standard-library GLB audit. Reports meshes, triangles, attributes, UVs, textures, skins, joints, animations and warnings. Tested on the three arena GLBs.
+- `scripts/anim_math.py`: squash and stretch, `SmoothDamp` and spring curves, Rotation Minimizing Frames, quaternion continuity and spacing tables.

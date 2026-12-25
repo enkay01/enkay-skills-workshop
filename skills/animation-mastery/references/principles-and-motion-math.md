@@ -41,6 +41,8 @@ Working on **1s / 2s / 3s**:
 
 ## Spring-damper math for secondary motion and cameras
 
+These curves are for keyframed springs, bone deserts, cameras and offline simulations. For an exported character, prefer VRM SpringBone, KawaiiPhysics or the engine's spring helper for hair, and openClothSim or runtime cloth for skirts and capes. Hand-keyed sinusoidal sway is a fallback, not the default. See `high-fidelity-characters.md` section 7.
+
 ### Critically damped spring (`SmoothDamp`)
 
 Fastest smooth return to target with **zero overshoot**. Ideal for cameras, IK smoothing, torso follow, UI transitions, and recoil recovery.

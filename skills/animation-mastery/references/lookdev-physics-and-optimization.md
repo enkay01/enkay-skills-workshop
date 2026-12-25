@@ -39,6 +39,16 @@ In the source video, giant dentures jumping on a wet corridor floor felt flat un
 4. Attach synced audio events (`moss-soundeffect-2` or WAV stems in `ba edit`) at exact sample offsets (`48 samples/ms`) matching each contact frame.
 5. Do not smooth or reposition a cached liquid mesh after solving; re-light the cache instead.
 
+### Secondary-motion portability gate
+
+Blender Cloth and `ba.cloth.solve` produce cached frames. They do not export as spring bones in FBX or glTF. Before dressing a character that must ship as GLB or VRM, choose a portable helper:
+
+- Hair and light accessories: VRM SpringBone, HairDeck chains, KawaiiPhysics or the Blender VRM add-on, with head and shoulder colliders.
+- Skirts, robes and capes: openClothSim or AnimeVRM.engine cloth at runtime, with bone hulls and hand probes.
+- Offline film only: Blender Cloth, Chaos Cloth, `ba.cloth.solve` or ppf-contact-solver. Bake from measured contact frames and keep the cache out of the runtime contract.
+
+Check clipping while walking, sitting, turning and raising a leg. A spring chain that passes through a knee at rest is not finished.
+
 ## 3. Gameplay-coupled animation rules
 
 Cinematics reward exact framing; gameplay rewards readability, responsiveness, and surprise:
