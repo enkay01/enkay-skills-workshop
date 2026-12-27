@@ -277,9 +277,11 @@ For an agent with 16 GB Apple Silicon and no CUDA, the practical split is: gener
 - The newer Blender retopology add-ons have little independent evidence and no documented batch API.
 - TailorRig code is unavailable and its dataset licence needs direct reading before use.
 - VecShape and Direct3D-V3 MLX routes exist, but were not benchmarked on this M1 16 GB machine within the research window.
-## 12. Third-pass route validated: restyled CC0 VRM base + baked cloth + IK foot lock (schoolgirl-v3, 25 Dec 2026)
+## 12. Scoped restyle fallback, not mesh generation: restyled CC0 VRM base + baked cloth + IK foot lock (schoolgirl-v3, 25 Dec 2026)
 
-When one illustration has to become a clean anime humanoid and no sculpt budget exists, start from a rigged anime base with real topology instead of building the head and hands from primitives. The schoolgirl-v3 run used the CC0 VRoid sample *Sendagaya Shino* (VRM 0.x, 158 bones, 33k triangles, 41 face blend shapes, 5 fingers per hand, separate nails, long hair mesh with hair joints, pleated skirt mesh). The base took minutes to obtain and immediately removed the three failures that two hand-built passes could not fix: a mask-like face, capsular fingers and wrist seams.
+**Scope limit added 25 Dec 2026 after user review.** This route is a fallback when a pre-made base already matches the target character's style, proportions and subject type. It does **not** create a mesh from an illustration and will not generalise to a different character. A restyled CC0 base proved the deformation, cloth, contact and export layer; it is not evidence for reference-to-mesh generation. Use it only for restyle work on a matching licensed base; for arbitrary characters use the reference package, part-wise image-to-3D generation (Pixal3D, TRELLIS.2 plus Direct3D-V3 1.1, or another current generator), retopology, texture bake and rigging route, and validate on at least two different characters including one outside the anime schoolgirl type.
+
+Within that scoped restyle case, the schoolgirl-v3 run used the CC0 VRoid sample *Sendagaya Shino* (VRM 0.x, 158 bones, 31,211 triangles, 41 face blend shapes, 5 fingers per hand, separate nails, long hair mesh with hair joints, pleated skirt mesh). The base removed the three failures that two hand-built passes could not fix on this matching character: a mask-like face, capsular fingers and wrist seams.
 
 What the restyle actually took:
 
