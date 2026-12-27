@@ -11,6 +11,7 @@ My personal repository of skills I use for my side projects. Focused on making r
     - `scripts/anim_math.py`: stdlib utilities for squash/stretch volume preservation, `SmoothDamp` and underdamped springs, Rotation Minimizing (Bishop) frames, quaternion continuity checks, and timing/spacing charts.
   - `design-system/`: The skill wrapper that points agents at the installed Enkay system and the lint check.
   - `be-bold/`: Thorough analysis with recommendations that reach a large part of the goal, use a novel approach, or carry their own iterations to completion.
+  - `move-37/`: First-principles thinking that finds the legal, non-obvious move which changes the shape of a problem, pushed to 1000x ambition. Manual invocation only.
   - `council/`: A council of language-model subagents that confer about a request on a shared swarm board and settle on a recommendation.
     - `templates/swarm-board.md`: the board the user reads.
     - `templates/member-brief.md`: the brief given to each council member.
