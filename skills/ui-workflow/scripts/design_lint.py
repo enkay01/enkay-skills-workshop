@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """ui-workflow lint: deterministic checks for AI-slop UI markers and craft-floor violations.
 
-Migrated from design-floor so Enkay design-system and ui-workflow share one deterministic floor.
 Scans UI source files (html, css, scss, js, jsx, ts, tsx, vue, svelte, astro) for
 two rule families:
 
@@ -14,11 +13,11 @@ two rule families:
 Exit codes: 0 clean, 2 findings, 1 usage/internal error.
 Output: human text by default, --format json for automation, --list-rules for the catalog.
 
-Suppressions, narrowest first (design-floor-disable* aliases remain supported):
+Suppressions, narrowest first:
   inline:  ui-workflow-disable <rule>            (whole file)
            ui-workflow-disable-line <rule>       (that line)
            ui-workflow-disable-next-line <rule>  (next line)
-  config:  ui-workflow.json (or legacy design-floor.json) in the project root (or --config path):
+  config:  ui-workflow.json in the project root (or --config path):
            { "ignoreRules": ["S003"], "ignoreValues": {"S002": ["Inter"]},
              "ignoreFiles": ["test/**", "src/fixtures/**"] }
 Suppressions need a reason recorded beside them; the tool never adds one for you.
@@ -113,7 +112,7 @@ class Finding:
 
 
 def load_config(path):
-    candidates = [path] if path else ["ui-workflow.json", "design-floor.json"]
+    candidates = [path] if path else ["ui-workflow.json"]
     for candidate in candidates:
         if not os.path.isfile(candidate):
             continue
@@ -138,7 +137,7 @@ def parse_inline_ignores(lines):
     file_ignored, line_ignored, next_line = set(), {}, {}
     for i, text in enumerate(lines):
         marker = re.search(
-            r"(?:ui-workflow|design-floor)-disable(?:-line|-next-line)?\s+([A-Z]\d{3})",
+            r"ui-workflow-disable(?:-line|-next-line)?\s+([A-Z]\d{3})",
             text,
         )
         if not marker:

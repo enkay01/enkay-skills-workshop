@@ -6,7 +6,7 @@ Run the linter on every file you write or edit, and pass app stylesheets as well
 
     python3 ~/.agents/skills/ui-workflow/scripts/design_lint.py <file-or-folder>
 
-Exit code 0 is required. Fix findings. If a finding is wrong for the specific file, suppress only that line with ui-workflow-disable-line <ID> (or legacy design-floor-disable-line <ID>) and a reason beside it. Never suppress a whole rule with a config file unless the reason is written in BANS.md.
+Exit code 0 is required. Fix findings. If a finding is wrong for the specific file, suppress only that line with ui-workflow-disable-line <ID> and a reason beside it. Never suppress a whole rule with a config file unless the reason is written in BANS.md.
 
 ## Slop markers
 

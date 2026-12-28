@@ -1,11 +1,11 @@
 ---
 name: ui-workflow
-description: "Coordinated UI and site-suite workflow replacing design-floor. Organizes reference capture, taste extraction, design-system memory, selective blind bar iteration, mode-routed anti-slop cleanup, motion polish, deterministic linting (design_lint.py), and periodic convergence across three cadences. Use when building, redesigning, auditing, or polishing a suite of sites, a web app, a landing page, a dashboard, docs, or an HTML artifact."
+description: "Coordinated UI and site-suite workflow. Organizes reference capture, taste extraction, design-system memory, selective blind bar iteration, mode-routed anti-slop cleanup, motion polish, deterministic linting (design_lint.py), and periodic convergence across three cadences. Use when building, redesigning, auditing, or polishing a suite of sites, a web app, a landing page, a dashboard, docs, or an HTML artifact."
 ---
 
 # UI workflow
 
-This skill replaces `design-floor` and coordinates the full frontend stack under one clear order of work. Each concern has one owner so tools do not fight each other.
+This skill coordinates the full frontend stack under one clear order of work. Each concern has one owner so tools do not fight each other.
 
 ## Check dependencies first
 
@@ -90,12 +90,12 @@ Architectural entropy creeps in across sibling sites: duplicated shells, driftin
 
 ## Using design_lint.py
 
-`scripts/design_lint.py` carries the full deterministic rule catalog migrated from `design-floor`: 18 slop markers (`S001` through `S018`, where 6 or more distinct rules flag a template verdict) and 6 craft-floor checks (`C001` through `C006`).
+`scripts/design_lint.py` carries the full deterministic rule catalog: 18 slop markers (`S001` through `S018`, where 6 or more distinct rules flag a template verdict) and 6 craft-floor checks (`C001` through `C006`).
 
 - Run: `python3 ~/.agents/skills/ui-workflow/scripts/design_lint.py <file-or-folder>` (pass app stylesheets alongside HTML because HTML-only scans do not follow linked CSS).
-- Flags: `--list-rules` prints the catalog; `--format json` outputs structured JSON; `--config <path>` loads a custom config (defaults to `ui-workflow.json`, falling back to `design-floor.json`).
+- Flags: `--list-rules` prints the catalog; `--format json` outputs structured JSON; `--config <path>` loads a custom config (defaults to `ui-workflow.json`).
 - Exit codes: `0` clean, `2` findings, `1` usage error.
-- Inline suppressions require a reason beside the marker: `ui-workflow-disable <ID>` (file), `ui-workflow-disable-line <ID>` (same line), or `ui-workflow-disable-next-line <ID>` (next line). Existing `design-floor-disable*` comments remain supported for backward compatibility.
+- Inline suppressions require a reason beside the marker: `ui-workflow-disable <ID>` (file), `ui-workflow-disable-line <ID>` (same line), or `ui-workflow-disable-next-line <ID>` (next line).
 
 ## Constraint
 

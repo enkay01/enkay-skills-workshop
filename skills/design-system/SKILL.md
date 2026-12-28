@@ -30,7 +30,7 @@ The Enkay design system is the local source of truth for every HTML document on 
 
        python3 ~/.agents/skills/ui-workflow/scripts/design_lint.py <file-or-folder>
 
-   It must exit 0. Pass app CSS too, because an HTML-only run does not follow linked external CSS. Fix findings, or suppress a single line with `ui-workflow-disable-line <ID>` (or legacy `design-floor-disable-line <ID>`) and a reason written beside it.
+   It must exit 0. Pass app CSS too, because an HTML-only run does not follow linked external CSS. Fix findings, or suppress a single line with `ui-workflow-disable-line <ID>` and a reason written beside it.
 
 ## Limits
 
