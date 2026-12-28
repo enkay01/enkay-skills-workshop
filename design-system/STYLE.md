@@ -194,7 +194,7 @@ It serves the folder and maps `/design/` to the installed design system, includi
 
 Dark is the default. For a long tutorial put data-theme="light" on the html element. A hero inside a light page keeps data-theme="dark" on its section. Keep values in tokens.css only. At 420px and below the header keeps the primary action and moves navigation to a scrollable second row. After writing or editing any HTML document or app stylesheet, run the linter on every file or on the folder:
 
-    python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file-or-folder>
+    python3 ~/.agents/skills/ui-workflow/scripts/design_lint.py <file-or-folder>
 
 It scans HTML, CSS and component script files. Pass app stylesheets as well as HTML, because an HTML-only run does not follow linked external CSS. It must exit 0. Every finding is fixed or suppressed with a reason beside it.
 

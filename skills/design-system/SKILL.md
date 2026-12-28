@@ -28,9 +28,9 @@ The Enkay design system is the local source of truth for every HTML document on 
 5. When a code block has a copy button, include `copy.js` with defer using the same URL base as the stylesheets: `<script src="file:///Users/iannkwocha/.agents/design-system/copy.js" defer></script>` from file pages, or `<script src="/design/copy.js" defer></script>` from HTTP pages.
 6. After writing or editing, run the linter on every HTML file and every app stylesheet:
 
-       python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file-or-folder>
+       python3 ~/.agents/skills/ui-workflow/scripts/design_lint.py <file-or-folder>
 
-   It must exit 0. Pass app CSS too, because an HTML-only run does not follow linked external CSS. Fix findings, or suppress a single line with `design-floor-disable-line <ID>` and a reason written beside it.
+   It must exit 0. Pass app CSS too, because an HTML-only run does not follow linked external CSS. Fix findings, or suppress a single line with `ui-workflow-disable-line <ID>` (or legacy `design-floor-disable-line <ID>`) and a reason written beside it.
 
 ## Limits
 

@@ -1,12 +1,12 @@
 # Banned patterns
 
-Every HTML document built under this system is checked against this catalog. IDs match the rules in ~/.agents/skills/design-floor/scripts/design_lint.py. Entries marked Manual come from the craft-floor list in ~/.agents/skills/impeccable/reference/craft-floor.md or from this system's own tokens.
+Every HTML document built under this system is checked against this catalog. IDs match the rules in ~/.agents/skills/ui-workflow/scripts/design_lint.py. Entries marked Manual come from the craft-floor list in ~/.agents/skills/impeccable/reference/craft-floor.md or from this system's own tokens.
 
 Run the linter on every file you write or edit, and pass app stylesheets as well as HTML because an HTML-only run does not follow linked external CSS:
 
-    python3 ~/.agents/skills/design-floor/scripts/design_lint.py <file-or-folder>
+    python3 ~/.agents/skills/ui-workflow/scripts/design_lint.py <file-or-folder>
 
-Exit code 0 is required. Fix findings. If a finding is wrong for the specific file, suppress only that line with design-floor-disable-line <ID> and a reason beside it. Never suppress a whole rule with a config file unless the reason is written in BANS.md.
+Exit code 0 is required. Fix findings. If a finding is wrong for the specific file, suppress only that line with ui-workflow-disable-line <ID> (or legacy design-floor-disable-line <ID>) and a reason beside it. Never suppress a whole rule with a config file unless the reason is written in BANS.md.
 
 ## Slop markers
 
