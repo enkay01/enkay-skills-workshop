@@ -2,6 +2,13 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$REPO_ROOT/scripts/install.ps1")"
+    ;;
+esac
+
 SKILLS_SRC="$REPO_ROOT/skills"
 DESIGN_SYSTEM_SRC="$REPO_ROOT/design-system"
 PRIMARY_DEST="$HOME/.agents/skills"

@@ -11,3 +11,4 @@ artifacts/
 scratch/
 fixture_log.txt
 **/.impeccable/config.local.json
+.opencode/goals/

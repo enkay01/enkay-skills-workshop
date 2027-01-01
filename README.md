@@ -33,3 +33,5 @@ My personal repository of skills I use for my side projects. Focused on making r
 - `taste/`: Measured taste sources from the Figma and FigCraft design editors, with the chosen FigCraft values and two canvas pages.
 
 Run `make install` to symlink the skills into your agent runtimes, link `design-system/` to `~/.agents/design-system`, write the HTML design system rules into the global instruction files for OpenCode, Codex and Antigravity, and put `mockup` on PATH. The `mockup` CLI needs `npm --prefix tools/mockup-studio run build` once.
+
+On Windows, run `./scripts/install.ps1` and `./scripts/ship.ps1` instead. They do the same work with directory junctions and a `mockup.cmd` shim, and need no `make`. Pass a commit message with `./scripts/ship.ps1 -Message "..."`.
