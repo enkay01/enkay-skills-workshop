@@ -34,4 +34,4 @@ My personal repository of skills I use for my side projects. Focused on making r
 
 Run `make install` to symlink the skills into your agent runtimes, link `design-system/` to `~/.agents/design-system`, write the HTML design system rules into the global instruction files for OpenCode, Codex and Antigravity, and put `mockup` on PATH. The `mockup` CLI needs `npm --prefix tools/mockup-studio run build` once.
 
-On Windows, run `./scripts/install.ps1` and `./scripts/ship.ps1` instead. They do the same work with directory junctions and a `mockup.cmd` shim, and need no `make`. Pass a commit message with `./scripts/ship.ps1 -Message "..."`.
+On Windows, run `./scripts/install.ps1` once from a fresh clone. It does the same work with directory junctions and adds `mockup`, `python3` and `make` shims to `~/.local/bin`, so `make install` and `make ship [MSG=...]` work from PowerShell too. The scripts also run directly: `./scripts/install.ps1` and `./scripts/ship.ps1 -Message "..."`.

@@ -10,6 +10,15 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def merged_env(updates):
+    env = dict(os.environ)
+    for key, value in updates.items():
+        for existing in [k for k in env if k.upper() == key.upper()]:
+            del env[existing]
+        env[key] = value
+    return env
+
+
 def run(cmd, env=None, cwd=None):
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
     if proc.returncode != 0:
@@ -63,7 +72,7 @@ def main():
             [
                 sys.executable, base, "run",
                 "--runs", "3", "--warmup", "0",
-                "--cmd", "true",
+                "--cmd", f'"{sys.executable}" -c pass',
                 "--cwd", tmp, "--out", after,
             ]
         )
@@ -88,23 +97,32 @@ def main():
         open(os.path.join(gh_repo, ".github", "workflows", "ci.yml"), "w").write("name: ci\n")
         fake_bin = os.path.join(tmp, "bin")
         os.makedirs(fake_bin)
-        fake_gh = os.path.join(fake_bin, "gh")
-        with open(fake_gh, "w", encoding="utf-8") as fh:
-            fh.write(
-                "#!/usr/bin/env python3\n"
-                "import json, datetime\n"
-                "now = datetime.datetime.now(datetime.timezone.utc)\n"
-                "def iso(m): return (now - datetime.timedelta(minutes=m)).isoformat().replace('+00:00','Z')\n"
-                "runs = [\n"
-                " {'databaseId':1,'workflowName':'ci','headSha':'abc','conclusion':'failure','createdAt':iso(30),'updatedAt':iso(20),'url':'u1'},\n"
-                " {'databaseId':2,'workflowName':'ci','headSha':'abc','conclusion':'success','createdAt':iso(15),'updatedAt':iso(13),'url':'u2'},\n"
-                " {'databaseId':3,'workflowName':'ci','headSha':'def','conclusion':'success','createdAt':iso(10),'updatedAt':iso(8),'url':'u3'},\n"
-                "]\n"
-                "print(json.dumps(runs))\n"
-            )
-        os.chmod(fake_gh, 0o755)
+        gh_body = (
+            "import json, datetime\n"
+            "now = datetime.datetime.now(datetime.timezone.utc)\n"
+            "def iso(m): return (now - datetime.timedelta(minutes=m)).isoformat().replace('+00:00','Z')\n"
+            "runs = [\n"
+            " {'databaseId':1,'workflowName':'ci','headSha':'abc','conclusion':'failure','createdAt':iso(30),'updatedAt':iso(20),'url':'u1'},\n"
+            " {'databaseId':2,'workflowName':'ci','headSha':'abc','conclusion':'success','createdAt':iso(15),'updatedAt':iso(13),'url':'u2'},\n"
+            " {'databaseId':3,'workflowName':'ci','headSha':'def','conclusion':'success','createdAt':iso(10),'updatedAt':iso(8),'url':'u3'},\n"
+            "]\n"
+            "print(json.dumps(runs))\n"
+        )
+        if os.name == "nt":
+            gh_script = os.path.join(fake_bin, "gh.py")
+            with open(gh_script, "w", encoding="utf-8") as fh:
+                fh.write(gh_body)
+            fake_gh = os.path.join(fake_bin, "gh.cmd")
+            with open(fake_gh, "w", encoding="utf-8") as fh:
+                fh.write(f'@echo off\r\n"{sys.executable}" "{gh_script}" %*\r\n')
+        else:
+            fake_gh = os.path.join(fake_bin, "gh")
+            with open(fake_gh, "w", encoding="utf-8") as fh:
+                fh.write("#!/usr/bin/env python3\n" + gh_body)
+            os.chmod(fake_gh, 0o755)
         gh_ci_out = os.path.join(tmp, "gh-ci.json")
-        env_gh = dict(os.environ, PATH=fake_bin + os.pathsep + os.environ.get("PATH", ""))
+        path_key = next((k for k in os.environ if k.upper() == "PATH"), "PATH")
+        env_gh = merged_env({path_key: fake_bin + os.pathsep + os.environ.get(path_key, "")})
         run(
             [
                 sys.executable, os.path.join(HERE, "ci_baseline.py"),
@@ -158,7 +176,10 @@ def main():
             for line in lines:
                 fh.write(json.dumps(line) + "\n")
         hist_out = os.path.join(tmp, "history.json")
-        env = dict(os.environ, HOME=fake_home)
+        env_updates = {"HOME": fake_home}
+        if os.name == "nt":
+            env_updates["USERPROFILE"] = fake_home
+        env = merged_env(env_updates)
         run(
             [
                 sys.executable, os.path.join(HERE, "session_audit.py"),

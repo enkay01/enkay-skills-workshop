@@ -20,7 +20,7 @@ One local system shared across agent runtimes. The repository owns every token, 
 
 ## Operating Context
 
-The owner works from the enkay-skills-workshop repository on macOS. Running make install or scripts/install.sh sets up the design system for local agents. HTML documents opened from file:// link the canonical tokens.css and components.css by absolute file URL from ~/.agents/design-system. Pages served over HTTP link same-origin /design/tokens.css and /design/components.css paths, which design-system/serve.py serves from the installed folder, including fonts. Agents read STYLE.md and BANS.md before writing HTML and run design_lint.py on HTML files and app stylesheets after editing. The repository also holds unrelated personal skills and tools; this product record covers the Enkay design system.
+The owner works from the enkay-skills-workshop repository on macOS and Windows. Running make install, scripts/install.sh on macOS or scripts/install.ps1 on Windows sets up the design system for local agents. HTML documents opened from file:// link the canonical tokens.css and components.css by absolute file URL from ~/.agents/design-system. Pages served over HTTP link same-origin /design/tokens.css and /design/components.css paths, which design-system/serve.py serves from the installed folder, including fonts. Agents read STYLE.md and BANS.md before writing HTML and run design_lint.py on HTML files and app stylesheets after editing. The repository also holds unrelated personal skills and tools; this product record covers the Enkay design system.
 
 ## Capabilities and Constraints
 

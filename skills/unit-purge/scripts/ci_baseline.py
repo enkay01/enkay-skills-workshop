@@ -113,10 +113,11 @@ def summarize_github(runs, since):
 
 
 def github(args, since):
-    if not shutil.which("gh"):
+    gh = shutil.which("gh")
+    if not gh:
         raise RuntimeError("gh CLI is not installed")
     fields = "databaseId,workflowName,headSha,headBranch,event,status,conclusion,createdAt,updatedAt,url"
-    cmd = ["gh", "run", "list", "--limit", "500", "--json", fields]
+    cmd = [gh, "run", "list", "--limit", "500", "--json", fields]
     if args.repo:
         cmd += ["--repo", args.repo]
     proc = subprocess.run(cmd, capture_output=True, text=True, cwd=args.cwd)

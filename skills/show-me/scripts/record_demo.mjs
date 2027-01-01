@@ -86,7 +86,12 @@ function findCachedChromium() {
   const cacheBases =
     process.platform === 'darwin'
       ? [path.join(os.homedir(), 'Library/Caches/ms-playwright')]
-      : [path.join(os.homedir(), '.cache/ms-playwright')];
+      : process.platform === 'win32'
+        ? [
+            path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'), 'ms-playwright'),
+            path.join(os.homedir(), '.cache', 'ms-playwright'),
+          ]
+        : [path.join(os.homedir(), '.cache/ms-playwright')];
 
   const subPaths = [
     'chrome-headless-shell-mac-arm64/chrome-headless-shell',
@@ -94,6 +99,12 @@ function findCachedChromium() {
     'chrome-mac/Chromium.app/Contents/MacOS/Chromium',
     'chrome-linux/headless_shell',
     'chrome-linux/chrome',
+    'chrome-headless-shell-win64/chrome-headless-shell.exe',
+    'chrome-headless-shell-win64/headless_shell.exe',
+    'chrome-headless-shell-win32/chrome-headless-shell.exe',
+    'chrome-win64/chrome.exe',
+    'chrome-win/chrome.exe',
+    'chrome-win/headless_shell.exe',
   ];
 
   for (const base of cacheBases) {
@@ -115,6 +126,19 @@ function findCachedChromium() {
     const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
     if (fs.existsSync(chrome)) return chrome;
   }
+  if (process.platform === 'win32') {
+    const roots = [
+      process.env.PROGRAMFILES,
+      process.env['PROGRAMFILES(X86)'],
+      process.env.LOCALAPPDATA,
+    ].filter(Boolean);
+    for (const root of roots) {
+      for (const rel of ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Application/msedge.exe']) {
+        const candidate = path.join(root, rel);
+        if (fs.existsSync(candidate)) return candidate;
+      }
+    }
+  }
   return undefined;
 }
 
@@ -124,7 +148,8 @@ function findFfmpeg(explicit) {
     return explicit;
   }
   try {
-    const found = execFileSync('which', ['ffmpeg'], { encoding: 'utf8' }).trim();
+    const locator = process.platform === 'win32' ? 'where' : 'which';
+    const found = execFileSync(locator, ['ffmpeg'], { encoding: 'utf8' }).trim().split(/\r?\n/)[0].trim();
     if (found) return found;
   } catch {
     // continue searching
@@ -132,12 +157,18 @@ function findFfmpeg(explicit) {
   for (const p of ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg']) {
     if (fs.existsSync(p)) return p;
   }
-  const cacheBase = path.join(os.homedir(), 'Library/Caches/ms-playwright');
-  if (fs.existsSync(cacheBase)) {
+  const cacheBases =
+    process.platform === 'darwin'
+      ? [path.join(os.homedir(), 'Library/Caches/ms-playwright')]
+      : [path.join(os.homedir(), '.cache/ms-playwright')];
+  for (const cacheBase of cacheBases) {
+    if (!fs.existsSync(cacheBase)) continue;
     const dirs = fs.readdirSync(cacheBase).filter((d) => d.startsWith('ffmpeg-')).sort().reverse();
     for (const d of dirs) {
-      const candidate = path.join(cacheBase, d, 'ffmpeg-mac');
-      if (fs.existsSync(candidate)) return candidate;
+      for (const name of ['ffmpeg-mac', 'ffmpeg-win64.exe', 'ffmpeg-linux']) {
+        const candidate = path.join(cacheBase, d, name);
+        if (fs.existsSync(candidate)) return candidate;
+      }
     }
   }
   throw new Error('ffmpeg not found. Install ffmpeg or pass --ffmpeg <path>.');
@@ -159,6 +190,14 @@ async function waitForServer(url, timeoutMs) {
 
 function killServerGroup(proc) {
   if (!proc || proc.exitCode !== null) return;
+  if (process.platform === 'win32') {
+    try {
+      execFileSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+      return;
+    } catch {
+      // fall through to proc.kill
+    }
+  }
   try {
     process.kill(-proc.pid, 'SIGTERM');
   } catch {
@@ -210,7 +249,7 @@ async function runActions(page, actions) {
 }
 
 function probeDurationSec(ffmpegPath, mp4Path) {
-  const ffprobePath = path.join(path.dirname(ffmpegPath), 'ffprobe');
+  const ffprobePath = path.join(path.dirname(ffmpegPath), process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe');
   if (!fs.existsSync(ffprobePath)) return null;
   try {
     const out = execFileSync(

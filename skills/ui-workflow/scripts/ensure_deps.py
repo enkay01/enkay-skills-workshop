@@ -195,9 +195,17 @@ def check_all(filter_names=None):
         status = find_skill(dep["name"])
         cmd = dep["install_cmd"]
         if dep["kind"] == "local-repo" and not status["in_agents"]:
-            install_script = REPO_ROOT / "scripts" / "install.sh"
-            if install_script.is_file():
-                cmd = ["bash", str(install_script)]
+            if os.name == "nt":
+                install_script = REPO_ROOT / "scripts" / "install.ps1"
+                if install_script.is_file():
+                    cmd = [
+                        "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                        "-File", str(install_script),
+                    ]
+            else:
+                install_script = REPO_ROOT / "scripts" / "install.sh"
+                if install_script.is_file():
+                    cmd = ["bash", str(install_script)]
         entry = {
             "name": dep["name"],
             "tier": dep["tier"],

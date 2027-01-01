@@ -84,16 +84,48 @@ foreach ($skillDir in Get-ChildItem -LiteralPath $SkillsSrc -Directory) {
   $installed++
 }
 
-$MockupBin = Join-Path $HomeDir '.local\bin'
-if (Test-Path -LiteralPath $MockupBin -PathType Container) {
+function Write-CommandShim {
+  param(
+    [string]$Path,
+    [string]$Command
+  )
+
+  $shim = "@echo off`r`n$Command %*`r`n"
+  [System.IO.File]::WriteAllText($Path, $shim, [System.Text.Encoding]::ASCII)
+}
+
+$LocalBin = Join-Path $HomeDir '.local\bin'
+if (Test-Path -LiteralPath $LocalBin -PathType Container) {
   $MockupCli = Join-Path $RepoRoot 'tools\mockup-studio\dist\cli.js'
-  $MockupCmd = Join-Path $MockupBin 'mockup.cmd'
-  $shim = "@echo off`r`nnode `"$MockupCli`" %*`r`n"
-  [System.IO.File]::WriteAllText($MockupCmd, $shim, [System.Text.Encoding]::ASCII)
+  $MockupCmd = Join-Path $LocalBin 'mockup.cmd'
+  Write-CommandShim -Path $MockupCmd -Command "node `"$MockupCli`""
   if (Test-Path -LiteralPath $MockupCli -PathType Leaf) {
     Write-Output "linked mockup -> $MockupCmd"
   } else {
     Write-Output "linked mockup -> $MockupCmd (build it first: npm --prefix tools/mockup-studio run build)"
+  }
+
+  $MakeScript = Join-Path $RepoRoot 'scripts\make.ps1'
+  $MakeCmd = Join-Path $LocalBin 'make.cmd'
+  Write-CommandShim -Path $MakeCmd -Command "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$MakeScript`""
+  Write-Output "linked make -> $MakeCmd"
+
+  $PythonExe = (Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+  $PythonSrc = Join-Path $RepoRoot 'scripts\python3_launcher.cs'
+  $PythonShim = Join-Path $LocalBin 'python3.exe'
+  if ($PythonExe -and (Test-Path -LiteralPath $PythonSrc -PathType Leaf)) {
+    $needsBuild = -not (Test-Path -LiteralPath $PythonShim -PathType Leaf)
+    if (-not $needsBuild) {
+      $needsBuild = (Get-Item -LiteralPath $PythonSrc).LastWriteTimeUtc -gt (Get-Item -LiteralPath $PythonShim).LastWriteTimeUtc
+    }
+    if ($needsBuild) {
+      $source = [System.IO.File]::ReadAllText($PythonSrc).Replace('__PYTHON_EXE__', $PythonExe)
+      $staleCmd = Join-Path $LocalBin 'python3.cmd'
+      if (Test-Path -LiteralPath $staleCmd) { Remove-Item -LiteralPath $staleCmd -Force }
+      if (Test-Path -LiteralPath $PythonShim) { Remove-Item -LiteralPath $PythonShim -Force }
+      Add-Type -TypeDefinition $source -OutputAssembly $PythonShim -OutputType ConsoleApplication
+    }
+    Write-Output "linked python3 -> $PythonShim"
   }
 }
 

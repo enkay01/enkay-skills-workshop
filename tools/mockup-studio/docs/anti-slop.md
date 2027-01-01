@@ -2,7 +2,7 @@
 
 Permanent. Every design produced in this project is barred from the patterns below. Source: https://impeccable.style/slop/ (Impeccable's 69 AI design tells), captured 2026-12-14. When a pattern is unavoidable, record the exception and the reason in the run notes. Silence is not an exception.
 
-Run the detector before presenting anything: `/Users/iannkwocha/.agents/skills/impeccable/scripts/impeccable detect <path>`. A finding is a failure unless the run notes justify it.
+Run the detector before presenting anything: `~/.agents/skills/impeccable/scripts/impeccable detect <path>`. A finding is a failure unless the run notes justify it.
 
 ## Your design system
 

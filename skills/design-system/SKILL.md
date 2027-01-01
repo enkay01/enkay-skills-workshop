@@ -10,12 +10,12 @@ The Enkay design system is the local source of truth for every HTML document on 
 ## Before writing HTML
 
 1. Read `~/.agents/design-system/STYLE.md` and `~/.agents/design-system/BANS.md`.
-2. Link the canonical stylesheets by absolute file URL in the document head. Use the URL written in your global rule file; on this machine it is `file:///Users/iannkwocha/.agents/design-system/`:
+2. Link the canonical stylesheets by absolute file URL in the document head. Use the URL written in your global rule file for this machine. On Windows it looks like `file:///C:/Users/you/.agents/design-system/`.
 
-       <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/tokens.css">
-       <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/components.css">
+       <link rel="stylesheet" href="file:///Users/you/.agents/design-system/tokens.css">
+       <link rel="stylesheet" href="file:///Users/you/.agents/design-system/components.css">
 
-   On another machine, run `make install` from the repository. It computes the URL from `HOME` and writes it into the global rule file for that machine.
+   Run `make install` from the repository on macOS or Windows. It computes the URL from your home directory and writes it into the global rule file for that machine.
 
    Pages served over HTTP, such as local dashboards, dev servers and preview servers, cannot load `file://` stylesheets. Link same-origin paths instead:
 
@@ -25,7 +25,7 @@ The Enkay design system is the local source of truth for every HTML document on 
    Run `python3 ~/.agents/design-system/serve.py [root] [--port 8000]` to serve a folder with the `/design/` route, including `fonts/`. If one document must work both from file and over HTTP, put the `/design/` links after the `file://` links; the blocked set is ignored and duplicates are harmless.
 3. Choose the theme. Dark is the default. Put `data-theme="light"` on `<html>` for long-form tutorials, and keep `data-theme="dark"` on a hero band inside a light page.
 4. Use the tokens and the snippets in `~/.agents/design-system/components/` instead of inventing colours, type, spacing, radii, shadows or motion. The snippets cover header, page shell, hero, buttons, cards, form, table, footer, tutorial, callout, code block, workbench, canvas, controls, feedback and overlays. `sample.html` shows the page components end to end and links the app component snippets.
-5. When a code block has a copy button, include `copy.js` with defer using the same URL base as the stylesheets: `<script src="file:///Users/iannkwocha/.agents/design-system/copy.js" defer></script>` from file pages, or `<script src="/design/copy.js" defer></script>` from HTTP pages.
+5. When a code block has a copy button, include `copy.js` with defer using the same URL base as the stylesheets: `<script src="file:///Users/you/.agents/design-system/copy.js" defer></script>` from file pages, or `<script src="/design/copy.js" defer></script>` from HTTP pages. Substitute the file URL base from the global rule file.
 6. After writing or editing, run the linter on every HTML file and every app stylesheet:
 
        python3 ~/.agents/skills/ui-workflow/scripts/design_lint.py <file-or-folder>

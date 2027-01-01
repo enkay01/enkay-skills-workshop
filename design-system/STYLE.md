@@ -137,7 +137,9 @@ sample.html at the system root uses the header, hero, cards, table, form, code b
 
 copy.js powers the .code-copy button in code-block.html, tutorial.html and sample.html. Link it with defer when a document includes a copy button:
 
-    <script src="file:///Users/iannkwocha/.agents/design-system/copy.js" defer></script>
+    <script src="file:///Users/you/.agents/design-system/copy.js" defer></script>
+
+Use the file URL base from the global rule file on this machine. It is a `file://` URL to your home directory's `.agents/design-system` folder, for example `file:///C:/Users/you/.agents/design-system/` on Windows.
 
 ## App and workbench components
 
@@ -175,10 +177,10 @@ These families serve editors, canvases, inspectors and dense tools. The page she
 
 ## Use
 
-Link the canonical CSS from any document using the absolute file URL for your home directory. On this machine that base is `file:///Users/iannkwocha/.agents/design-system/`. `make install` writes the right base into the global rule file for the current machine.
+Link the canonical CSS from any document using the absolute file URL for your home directory. Use the base URL written in the global rule file for this machine. `make install` writes the right base into that file on macOS and Windows.
 
-    <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/tokens.css">
-    <link rel="stylesheet" href="file:///Users/iannkwocha/.agents/design-system/components.css">
+    <link rel="stylesheet" href="file:///Users/you/.agents/design-system/tokens.css">
+    <link rel="stylesheet" href="file:///Users/you/.agents/design-system/components.css">
 
 Chrome blocks those `file://` stylesheets when a page is served over HTTP, which is how local dashboards, dev servers and preview servers run. Pages loaded from HTTP link a same-origin route instead:
 
