@@ -21,6 +21,11 @@ My personal repository of skills I use for my side projects. Focused on making r
     - `templates/member-brief.md`: the brief given to each council member.
     - `scripts/swarm.py`: creates the swarm directory outside the project, rebuilds the board from the entries, applies the consensus rule, and removes swarms that are done or abandoned.
     - `plugin/index.ts`: an opencode plugin that sweeps abandoned swarms after a session finishes a turn.
+  - `deep-seek/`: Run a swarm of research subagents where each starts from a different seed of rare context, so the search spreads past the obvious top results into archives, papers, niche engines and personal sites.
+    - `templates/agent-brief.md`: the brief given to each research agent.
+    - `templates/entry.md`: the entry format each agent returns.
+    - `references/seed-bank.md`: source families, search tactics, independent engines and link graph routes distilled from Gwern's Internet Search Tips and Benjamin Hollon's "A Secret Web".
+    - `scripts/swarm.py`: creates the swarm directory outside the project, rebuilds the board from the entries and notes, reports which agents have answered, and removes finished swarms.
   - `mockup-studio/`: Put visual work in Mockup Studio. Emit a run bundle for any image, 3D model, UI mockup, type specimen or icon set, open the studio, and give the user the link to review, compare and annotate candidates.
   - `mockup-revise/`: Act on a Mockup Studio revision brief or review packet and emit the next generation bundle that answers every annotation.
   - `mockup-prune/`: Delete old generations and the annotations, crops and exported packets that point at them.
